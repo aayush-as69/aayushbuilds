@@ -48,7 +48,7 @@ export const projects = [
     ],
     status: "Live demo · actively developed",
     github: "https://github.com/aayush-as69/Handover",
-    liveDemo: "https://handover-2hpd.onrender.com",
+    liveDemo: "https://handover-6s91.onrender.com",
     shot: "/projects/handover.webp",
     reflection:
       "Handover began with research, not code: five survey and eight interview responses before I built anything, so the product started from real handovers. The rule I'd carry into everything I build next is the one it enforces — an AI can propose a claim, but only a person can publish it. What I'd do differently is put it in front of someone outside the project sooner; a tool about handing work over should be tested by someone who wasn't there.",
