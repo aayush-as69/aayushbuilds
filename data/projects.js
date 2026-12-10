@@ -54,9 +54,81 @@ export const projects = [
       "Handover began with research, not code: five survey and eight interview responses before I built anything, so the product started from real handovers. The rule I'd carry into everything I build next is the one it enforces — an AI can propose a claim, but only a person can publish it. What I'd do differently is put it in front of someone outside the project sooner; a tool about handing work over should be tested by someone who wasn't there.",
   },
   {
+    name: "BriefReady",
+    slug: "briefready",
+    number: "02",
+    category: "AI · Client Intake",
+    tagline: "From vague client request to honest brief",
+    summary:
+      "Paste a client message and see what was said, what's vague and what nobody has decided — every confirmed point quotes the client's own words.",
+    problem:
+      "Client requests arrive vague, and a chatbot asked to turn one into a brief fills the gaps with plausible guesses that read as facts.",
+    description:
+      "An evidence-first brief builder I built solo as Team STARTEND for the CodeAstra hackathon. It sorts a pasted or uploaded request into Confirmed, Unclear and Missing: confirmed items carry the client's exact quote at its position in the message, a verifier checks every quote, and nothing vague or undecided is ever filled in.",
+    highlights: [
+      "Three labels — Confirmed with a position-checked quote, Unclear with the vague phrase and a question to ask, Missing with no quote at all",
+      "Deterministic rule-based extraction; an optional Claude mode is held to the same quote verifier",
+      "Answer-back: paste the client's reply, review every proposed change before it applies, and undo a whole reply in one click",
+      "Editable brief with per-requirement history, named sign-offs and an append-only audit log",
+      "Exports to PDF, Word, Markdown and text, with every quote re-checked on the server first",
+      "No accounts, no database, no stored requests — and 428 automated tests plus a 603-case evaluation corpus at Round 2",
+    ],
+    tech: [
+      "Python",
+      "Flask",
+      "JavaScript (no framework)",
+      "Pytest",
+      "Playwright",
+      "axe-core",
+      "Vercel",
+    ],
+    status: "Live demo · CodeAstra Round 2 build",
+    github: "https://github.com/aayush-as69/BriefReady",
+    liveDemo: "https://brief-ready-pied.vercel.app",
+    shot: null,
+    reflection: null,
+  },
+  {
+    name: "FlowForge",
+    slug: "flowforge",
+    number: "03",
+    category: "AI Agents · Business Automation",
+    tagline: "Automate the function, not just the task",
+    summary:
+      "One workflow engine that runs a whole back-office function from first request to finished outcome, with people in the loop where it matters.",
+    problem:
+      "Point tools automate one step, so people still carry work from intake to approval to audit — and approvals and policy can't be left to an AI's guess.",
+    description:
+      "An AI-native automation console built for the Homingo Hackathon, where AI proposes and deterministic code decides. A plain-language purchase request becomes a validated, approved purchase order with a full audit trail, and new functions ship as data on the same engine instead of new code.",
+    highlights: [
+      "Five functions on one engine — Procurement and Company Sourcing in code; Expense Approval, IT Access and Invoice Processing as Workflow Builder specs",
+      "Level 1 / 2 / 3 autonomy — auto-execute, review or human decision — chosen from policy and thresholds, with a full rule trace",
+      "Olostep market check: a price counts only if the cited page contains it, and a flagged price raises the request to human review",
+      "Crustdata company search with per-call credit ceilings and a rolling daily budget, checked before anything is spent",
+      "Exception engine, Approval Center with separation of duties and an append-only audit trail; destructive tools are never granted to AI",
+      "Rule-based fallback without an LLM key, plus rewind, retry and resume after a restart",
+    ],
+    tech: [
+      "Next.js 16",
+      "React 19",
+      "Tailwind CSS",
+      "FastAPI",
+      "PostgreSQL",
+      "Alembic",
+      "OpenAI-compatible LLM",
+      "Docker",
+      "GitHub Actions",
+    ],
+    status: "Live demo · hackathon build",
+    github: "https://github.com/aayush-as69/FlowForge",
+    liveDemo: "https://flowforge-0jl1.onrender.com",
+    shot: null,
+    reflection: null,
+  },
+  {
     name: "BrandGuard",
     slug: "brandguard",
-    number: "02",
+    number: "04",
     category: "AI · Brand Governance",
     tagline: "Brand consistency, grounded in evidence",
     summary:
@@ -91,7 +163,7 @@ export const projects = [
   {
     name: "MaskChat",
     slug: "maskchat",
-    number: "03",
+    number: "05",
     category: "Full-Stack · Social Good",
     tagline: "Privacy-first peer mentorship for campus communities",
     summary:
@@ -126,7 +198,7 @@ export const projects = [
   {
     name: "ExceptionPilot",
     slug: "exceptionpilot",
-    number: "04",
+    number: "06",
     category: "Full-Stack · Finance Ops",
     tagline: "Explainable invoice exception management",
     summary:
@@ -162,7 +234,7 @@ export const projects = [
   {
     name: "Meetloop",
     slug: "meetloop",
-    number: "05",
+    number: "07",
     category: "AI Agents · Productivity",
     tagline: "Meeting transcripts into confirmed execution",
     summary:
@@ -196,7 +268,7 @@ export const projects = [
   {
     name: "BharatCode Atlas",
     slug: "bharatcode-atlas",
-    number: "06",
+    number: "08",
     category: "Full-Stack · Developer Tools",
     tagline: "A research workspace for a 294-project build league",
     summary:
@@ -231,7 +303,7 @@ export const projects = [
   {
     name: "VoiceOps — ZentroMart",
     slug: "voiceops",
-    number: "07",
+    number: "09",
     category: "AI · Voice & RAG",
     tagline: "Grounded customer support through text and voice",
     summary:
@@ -265,7 +337,7 @@ export const projects = [
   {
     name: "TerraSync",
     slug: "terrasync",
-    number: "08",
+    number: "10",
     category: "AI · Civic Tech",
     tagline: "Civic complaints, triaged by AI and checked by a trust layer",
     summary:
@@ -293,7 +365,7 @@ export const projects = [
   {
     name: "CivicSync",
     slug: "civicsync",
-    number: "09",
+    number: "11",
     category: "Full-stack · Civic Tech",
     tagline: "From civic complaint to routed service ticket",
     summary:
