@@ -1,33 +1,10 @@
+import ProductEditions from "@/components/ProductEditions";
 import Arrow from "@/components/Arrow";
-import Link from "next/link";
 import { ProfileLinks } from "@/components/Footer";
-import ProjectPreview from "@/components/ProjectPreview";
-import ProjectLinks from "@/components/ProjectLinks";
 import { projects } from "@/data/projects";
 import { education, profile, siteUrl } from "@/data/site";
 
 export const metadata = { alternates: { canonical: "/" } };
-
-const selected = [
-  {
-    slug: "handover",
-    year: "2026",
-    description: "A project handover tool that links each claim to the original notes and lets a teammate review it before sharing.",
-    technologies: ["Python", "FastAPI", "PostgreSQL"],
-  },
-  {
-    slug: "flowforge",
-    year: "2026",
-    description: "A workflow engine that takes purchase requests from intake to approval, with explicit rules for when a person needs to step in.",
-    technologies: ["Next.js", "FastAPI", "PostgreSQL"],
-  },
-  {
-    slug: "voiceops",
-    year: "2026",
-    description: "A voice and text support prototype that answers from store policies and verifies callers before looking up an order.",
-    technologies: ["Python", "FastAPI", "Gnani.ai"],
-  },
-];
 
 const tools = [
   ["Languages", "Python, JavaScript, C"],
@@ -53,47 +30,21 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
 
       <section id="home" className="hero" aria-labelledby="hero-title">
-        <div className="hero-location meta">{profile.shortLocation}</div>
+        <div className="hero-copy"><div className="hero-location meta">{profile.shortLocation}</div>
         <h1 id="hero-title">{profile.name}<span aria-hidden="true">.</span></h1>
         <div className="hero-detail">
           <div>
-            <p className="hero-role">Software developer building thoughtful digital products.</p>
-            <p className="hero-intro">I study computer science and build software around problems I can see up close, from messy project handovers to AI tools that show their sources.</p>
+            <p className="hero-role">I build tools for the person who has to make the call.</p>
+            <p className="hero-intro">I’m a CSE student at GCET in Greater Noida. My projects grew out of questions I kept asking at hackathons: which brand rule did this break, who approved this purchase, and where did that decision come from?</p>
             <div className="hero-actions">
               <a className="button" href="#projects">Explore my work <Arrow direction="down" /></a>
               <a className="text-link" href="#contact">Get in touch <Arrow /></a>
             </div>
           </div>
+        </div>
           <ProfileLinks />
         </div>
-      </section>
-
-      <section id="projects" className="home-section work" aria-labelledby="work-heading">
-        <div className="section-heading">
-          <h2 id="work-heading">Selected work</h2>
-          <Link className="text-link" href="/projects">View all projects <Arrow /></Link>
-        </div>
-        {selected.map(({ slug, year, description, technologies }, index) => {
-          const project = projects.find((item) => item.slug === slug);
-          return (
-            <article key={slug} className={index === 0 ? "work-entry work-lead" : "work-entry work-split"}>
-              <Link className="work-image-link" href={`/projects/${slug}`} aria-label={`View ${project.name} case study`}>
-                <ProjectPreview
-                  project={project}
-                  priority={index === 0}
-                  sizes={index === 0 ? "(min-width: 1250px) 1060px, 92vw" : "(min-width: 1250px) 650px, (min-width: 800px) 54vw, 92vw"}
-                />
-              </Link>
-              <div className="work-details">
-                <p className="meta">{project.category}{year && <span> / {year}</span>}</p>
-                <h3><Link href={`/projects/${slug}`}>{project.name} <Arrow /></Link></h3>
-                <p className="work-description">{description}</p>
-                <p className="tech-line">{technologies.join(" · ")}</p>
-                <ProjectLinks project={project} />
-              </div>
-            </article>
-          );
-        })}
+        <ProductEditions products={projects.map(({ slug, name, summary }) => ({ slug, name, summary }))} />
       </section>
 
       <section id="about" className="home-section split-section" aria-labelledby="about-heading">
