@@ -85,6 +85,17 @@ test("homepage keyboard navigation, contact links, and persisted themes", async 
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.id), "main");
 
+  const editions = page.getByRole("group", { name: "Choose a project edition" });
+  for (const name of ["BrandGuard", "Handover", "FlowForge"]) {
+    const button = editions.getByRole("button", { name, exact: true });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    const study = page.getByRole("link", { name: `Read the ${name} case study` });
+    assert.equal(await study.getAttribute("href"), `/projects/${name.toLowerCase()}`);
+  }
+  assert.deepEqual((await page.locator("#projects article h3").allTextContents()).map((name) => name.trim()), ["BrandGuard", "Handover", "FlowForge"]);
+
   await page.getByRole("link", { name: "Explore my work" }).click();
   await page.waitForURL("**/#projects");
   await page.getByRole("link", { name: "Get in touch" }).click();

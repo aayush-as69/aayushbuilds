@@ -304,3 +304,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
   .resume-item + .resume-item { margin-top: 4pt; }
   .resume-sheet a { text-decoration: none; }
 }
+
+.hero { display: grid; align-items: center; gap: clamp(24px, 4vw, 55px); }
+.hero-copy > .link-list { margin-top: 8px; }
+.hero .hero-intro { max-width: 48ch; }
+.hero h1 { font-size: clamp(48px, 7.8vw, 110px); letter-spacing: -.073em; }
+@media (min-width: 800px) { .hero { grid-template-columns: 1.15fr 1fr; } }
+@media (max-width: 799px) { .hero > :last-child { max-width: 420px; justify-self: center; } }

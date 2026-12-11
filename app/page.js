@@ -1,3 +1,4 @@
+import ProductEditions from "@/components/ProductEditions";
 import Arrow from "@/components/Arrow";
 import Link from "next/link";
 import { ProfileLinks } from "@/components/Footer";
@@ -10,23 +11,24 @@ export const metadata = { alternates: { canonical: "/" } };
 
 const selected = [
   {
+    slug: "brandguard",
+    year: "2026",
+    description: "For CodeTitan, I worked with STARTEND on a review tool that checks campaign copy and artwork against a brand’s own rules. A reviewer can trace a flagged phrase or colour back to the guideline behind it.",
+    technologies: ["Flask", "Pillow", "NumPy"],
+  },
+  {
     slug: "handover",
     year: "2026",
-    description: "A project handover tool that links each claim to the original notes and lets a teammate review it before sharing.",
+    description: "I built Handover for CodeFrontier around one question: when someone leaves a team, can the next person find out why a decision was made? Each handover links back to the original notes.",
     technologies: ["Python", "FastAPI", "PostgreSQL"],
   },
   {
     slug: "flowforge",
     year: "2026",
-    description: "A workflow engine that takes purchase requests from intake to approval, with explicit rules for when a person needs to step in.",
+    description: "With FlowForge, I followed a purchase request from intake through vendor checks to approval. The interesting part was deciding which steps software could handle and which ones needed a person.",
     technologies: ["Next.js", "FastAPI", "PostgreSQL"],
   },
-  {
-    slug: "voiceops",
-    year: "2026",
-    description: "A voice and text support prototype that answers from store policies and verifies callers before looking up an order.",
-    technologies: ["Python", "FastAPI", "Gnani.ai"],
-  },
+
 ];
 
 const tools = [
@@ -53,19 +55,24 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
 
       <section id="home" className="hero" aria-labelledby="hero-title">
-        <div className="hero-location meta">{profile.shortLocation}</div>
+        <div className="hero-copy"><div className="hero-location meta">{profile.shortLocation}</div>
         <h1 id="hero-title">{profile.name}<span aria-hidden="true">.</span></h1>
         <div className="hero-detail">
           <div>
-            <p className="hero-role">Software developer building thoughtful digital products.</p>
-            <p className="hero-intro">I study computer science and build software around problems I can see up close, from messy project handovers to AI tools that show their sources.</p>
+            <p className="hero-role">I build tools for the person who has to make the call.</p>
+            <p className="hero-intro">I’m a CSE student at GCET in Greater Noida. My projects grew out of questions I kept asking at hackathons: which brand rule did this break, who approved this purchase, and where did that decision come from?</p>
             <div className="hero-actions">
               <a className="button" href="#projects">Explore my work <Arrow direction="down" /></a>
               <a className="text-link" href="#contact">Get in touch <Arrow /></a>
             </div>
           </div>
+        </div>
           <ProfileLinks />
         </div>
+        <ProductEditions products={selected.map(({ slug }) => {
+          const { name, category } = projects.find((item) => item.slug === slug);
+          return { slug, name, category };
+        })} />
       </section>
 
       <section id="projects" className="home-section work" aria-labelledby="work-heading">
