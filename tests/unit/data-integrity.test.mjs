@@ -4,8 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { projects, moreRepos, PROJECT_CATEGORIES } from "../../data/projects.js";
-import { profile, skillGroups, experience, credentials, navLinks } from "../../data/site.js";
+import { projects, moreRepos } from "../../data/projects.js";
+import { profile, experience, credentials, resumeData } from "../../data/site.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -28,7 +28,7 @@ test("enforces JavaScript/JSX-only codebase (no .ts or .tsx files)", () => {
   assert.deepEqual(tsFiles, [], `Unexpected TypeScript files: ${tsFiles.join(", ")}`);
 });
 
-test("all flagship and listed projects have unique slugs, numbers, valid shots, and rich case studies", () => {
+test("all flagship and listed projects have unique slugs, valid shots, and rich case studies", () => {
   const expectedSlugs = [
     "handover",
     "briefready",
@@ -44,8 +44,6 @@ test("all flagship and listed projects have unique slugs, numbers, valid shots, 
   }
 
   assert.equal(new Set(slugs).size, slugs.length, "Duplicate project slugs found");
-  const numbers = projects.map((p) => p.number);
-  assert.equal(new Set(numbers).size, numbers.length, "Duplicate project numbers found");
 
   for (const p of projects) {
     assert.ok(p.name && p.tagline && p.summary && p.problem && p.solution, `Incomplete copy on ${p.slug}`);
@@ -61,9 +59,6 @@ test("all flagship and listed projects have unique slugs, numbers, valid shots, 
     if (p.liveDemo) {
       assert.ok(p.liveDemo.startsWith("https://"), `Live demo must be https on ${p.slug}`);
     }
-    for (const cat of p.categories || []) {
-      assert.ok(PROJECT_CATEGORIES.includes(cat), `Unknown category "${cat}" on ${p.slug}`);
-    }
     if (p.shot) {
       const diskPath = path.join(ROOT, "public", p.shot.replace(/^\//, ""));
       assert.ok(fs.existsSync(diskPath), `Missing screenshot file: ${diskPath}`);
@@ -71,29 +66,17 @@ test("all flagship and listed projects have unique slugs, numbers, valid shots, 
   }
 });
 
-test("every skill group item references real projects and valid names", () => {
-  assert.ok(skillGroups.length >= 7);
-  const allProjectTech = new Set(projects.flatMap((p) => p.tech));
-
-  for (const group of skillGroups) {
-    assert.ok(group.title && group.blurb && group.items.length > 0);
-    for (const item of group.items) {
-      assert.ok(item.label && item.evidence);
-      for (const t of item.tech || []) {
-        assert.ok(
-          allProjectTech.has(t),
-          `Skill "${item.label}" references tech "${t}" not present in any project`
-        );
-      }
-    }
+test("résumé project links resolve to existing case studies", () => {
+  const slugs = new Set(projects.map(({ slug }) => slug));
+  for (const { slug } of resumeData.projects) {
+    assert.ok(slugs.has(slug), `Missing résumé project: ${slug}`);
   }
 });
 
-test("profile, navigation, experience, credentials, and secondary repos are well-formed", () => {
+test("profile, experience, credentials, and secondary repos are well-formed", () => {
   assert.equal(profile.email, "aayush669.as@gmail.com");
   assert.ok(profile.github.startsWith("https://github.com/"));
   assert.ok(profile.linkedin.startsWith("https://www.linkedin.com/"));
-  assert.ok(navLinks.some((l) => l.id === "projects"));
   assert.ok(experience.length >= 3);
   assert.ok(credentials.length >= 6);
   assert.ok(moreRepos.length >= 4);

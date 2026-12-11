@@ -3,6 +3,10 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 export async function launchBrowser() {
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) {
+    return chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+  }
+
   try {
     return await chromium.launch({ headless: true });
   } catch {
