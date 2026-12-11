@@ -2,23 +2,11 @@
 // Every metric, deployment URL, architecture boundary, and test count
 // reflects the actual GitHub repository state and verified documentation.
 
-export const PROJECT_CATEGORIES = [
-  "All",
-  "AI & Agents",
-  "Full-Stack Applications",
-  "Automation",
-  "Developer Tools",
-  "Civic Technology",
-];
-
 export const projects = [
   {
     name: "Handover",
     slug: "handover",
-    number: "01",
-    featured: true,
     category: "AI · Knowledge Transfer",
-    categories: ["AI & Agents", "Full-Stack Applications"],
     context: "Solo build · CodeFrontier Hackathon (Round 2)",
     tagline: "Evidence-backed project knowledge transfer",
     summary:
@@ -112,10 +100,7 @@ export const projects = [
   {
     name: "BriefReady",
     slug: "briefready",
-    number: "02",
-    featured: false,
     category: "AI · Client Intake",
-    categories: ["AI & Agents", "Developer Tools"],
     context: "Solo build · CodeAstra Hackathon (Round 2)",
     tagline: "From vague client request to honest brief",
     summary:
@@ -200,16 +185,15 @@ export const projects = [
     github: "https://github.com/aayush-as69/BriefReady",
     liveDemo: "https://brief-ready-pied.vercel.app",
     shot: "/projects/briefready.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
       "Designing BriefReady around a zero-trust verifier changed how every feature worked: instead of prompting an LLM to 'be careful', verifier.py mechanically rejects anything without an exact character offset. That makes the deterministic baseline predictable and testable across 603 checks, while keeping optional AI strictly advisory.",
   },
   {
     name: "FlowForge",
     slug: "flowforge",
-    number: "03",
-    featured: false,
     category: "AI Agents · Business Automation",
-    categories: ["AI & Agents", "Automation", "Full-Stack Applications"],
     context: "Team STARTEND · Homingo Hackathon",
     tagline: "Automate the function, not just the task",
     summary:
@@ -296,16 +280,15 @@ export const projects = [
     github: "https://github.com/aayush-as69/FlowForge",
     liveDemo: "https://flowforge-0jl1.onrender.com",
     shot: "/projects/flowforge.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
       "The sharpest lesson in FlowForge is that reliability in agentic apps has very little to do with prompt phrasing — it comes from conditional UPDATE locks, idempotency ledgers keyed by step and arguments, credit caps checked before spend, and deterministic code owning every threshold and approval boundary.",
   },
   {
     name: "BrandGuard",
     slug: "brandguard",
-    number: "04",
-    featured: false,
     category: "AI · Brand Governance",
-    categories: ["AI & Agents", "Automation"],
     context: "Team STARTEND · CodeTitan Hackathon (Round 2)",
     tagline: "Brand consistency, grounded in evidence",
     summary:
@@ -397,10 +380,7 @@ export const projects = [
   {
     name: "MaskChat",
     slug: "maskchat",
-    number: "05",
-    featured: false,
     category: "Full-Stack · Social Good",
-    categories: ["Full-Stack Applications"],
     context: "Independent MERN Architecture Rebuild",
     tagline: "Privacy-first peer mentorship for campus communities",
     summary:
@@ -485,16 +465,15 @@ export const projects = [
     github: "https://github.com/aayush-as69/MaskChat-MERN",
     liveDemo: "https://mask-chat-mern.vercel.app",
     shot: "/projects/maskchat.webp",
+    shotWidth: 1200,
+    shotHeight: 751,
     reflection:
       "The first version of MaskChat wiped chat sessions from memory when they ended. Rebuilding on MERN with persisted queues and audit trails forced us to reconcile anonymity with safety upfront: users stay pseudonymous to each other, while the server holds the audit record needed when abuse is reported.",
   },
   {
     name: "TerraSync",
     slug: "terrasync",
-    number: "06",
-    featured: false,
     category: "AI · Civic Tech",
-    categories: ["Civic Technology", "AI & Agents", "Full-Stack Applications"],
     context: "Team BitBenders (Backend Lead) · HackBase HackDays Ed. 2",
     tagline: "Civic complaints, triaged by AI and checked by a trust layer",
     summary:
@@ -582,10 +561,7 @@ export const projects = [
   {
     name: "Mentiq",
     slug: "mentiq",
-    number: "07",
-    featured: false,
     category: "AI · Adaptive EdTech",
-    categories: ["AI & Agents", "Full-Stack Applications"],
     context: "Independent Full-Stack EdTech Build",
     tagline: "AI that learns how you learn",
     summary:
@@ -669,16 +645,15 @@ export const projects = [
     github: "https://github.com/aayush-as69/mentiq",
     liveDemo: "https://mentiq-seven.vercel.app",
     shot: "/projects/mentiq.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
       "Separating the deterministic learning engine from the optional LLM tutor layer made Mentiq genuinely useful even without an API key. The biggest gap still on my roadmap is adding dedicated automated unit tests for src/engine itself so curriculum additions can't regress mastery math.",
   },
   {
     name: "ExceptionPilot",
     slug: "exceptionpilot",
-    number: "08",
-    featured: false,
     category: "Full-Stack · Finance Ops",
-    categories: ["Automation", "Full-Stack Applications"],
     context: "Independent Finance Workflow System",
     tagline: "Explainable invoice exception management",
     summary:
@@ -753,16 +728,15 @@ export const projects = [
     github: "https://github.com/aayush-as69/exceptionpilot",
     liveDemo: null,
     shot: "/projects/exceptionpilot.webp",
+    shotWidth: 1200,
+    shotHeight: 675,
     reflection:
       "The three-way matching gets the attention, but the part I'd defend hardest is the append-only audit trail, single-use approvals, and separation of duties — they're what make an exception decision explainable later. What I'd do differently is ship a hosted demo with seeded invoices so visitors can trace an exception without running PostgreSQL locally.",
   },
   {
     name: "BharatCode Atlas",
     slug: "bharatcode-atlas",
-    number: "09",
-    featured: false,
     category: "Full-Stack · Developer Tools",
-    categories: ["Developer Tools", "Full-Stack Applications"],
     context: "JavaScript-only Next.js 15 Research Workspace",
     tagline: "A research workspace for a 294-project build league",
     summary:
@@ -842,10 +816,7 @@ export const projects = [
   {
     name: "VoiceOps — ZentroMart",
     slug: "voiceops",
-    number: "10",
-    featured: false,
     category: "AI · Voice & RAG",
-    categories: ["AI & Agents"],
     context: "Team BitBenders · Academic Capstone Prototype",
     tagline: "Grounded customer support through text and voice",
     summary:
@@ -919,16 +890,15 @@ export const projects = [
     github: "https://github.com/aayush-as69/voiceops-zentromart",
     liveDemo: "https://voiceops-zentromart.vercel.app",
     shot: "/projects/voiceops.webp",
+    shotWidth: 1200,
+    shotHeight: 825,
     reflection:
       "VoiceOps follows one rule: say \"I don't know\" rather than guess. Plain TF-IDF kept retrieval explainable and hit 90/90 Recall@5 on the practice benchmark, though it will miss paraphrases. If I extend it, I'd benchmark hybrid embeddings against the exact same evaluation harness and let the numbers decide.",
   },
   {
     name: "Meetloop",
     slug: "meetloop",
-    number: "11",
-    featured: false,
     category: "AI Agents · Productivity",
-    categories: ["AI & Agents", "Automation"],
     context: "Time-Boxed 4-Hour Hackathon Prototype",
     tagline: "Meeting transcripts into confirmed execution",
     summary:

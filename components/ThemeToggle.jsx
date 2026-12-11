@@ -1,41 +1,43 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState("dark");
-  const [mounted, setMounted] = useState(false);
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
-    setMounted(true);
-    setTheme(document.documentElement.getAttribute("data-theme") || "dark");
+    setTheme(document.documentElement.dataset.theme || "light");
   }, []);
 
-  const toggle = () => {
+  function toggle() {
     const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
     try {
       localStorage.setItem("ab:theme", next);
     } catch {
-      // storage unavailable — theme just won't persist
+      // Theme changes still work when storage is unavailable.
     }
-    setTheme(next);
-  };
+  }
 
+  const dark = theme === "dark";
   return (
     <button
       type="button"
+      className="theme-toggle"
       onClick={toggle}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      title="Toggle theme"
-      className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-mute transition-colors hover:border-accent-border hover:text-accent"
+      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
     >
-      {mounted && theme === "light" ? (
-        <Sun size={16} aria-hidden="true" />
-      ) : (
-        <Moon size={16} aria-hidden="true" />
-      )}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        {dark ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" />
+          </>
+        ) : (
+          <path d="M20.7 14.2A8.9 8.9 0 0 1 9.8 3.3 9 9 0 1 0 20.7 14.2Z" />
+        )}
+      </svg>
     </button>
   );
 }
