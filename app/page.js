@@ -1,35 +1,10 @@
 import ProductEditions from "@/components/ProductEditions";
 import Arrow from "@/components/Arrow";
-import Link from "next/link";
 import { ProfileLinks } from "@/components/Footer";
-import ProjectPreview from "@/components/ProjectPreview";
-import ProjectLinks from "@/components/ProjectLinks";
 import { projects } from "@/data/projects";
 import { education, profile, siteUrl } from "@/data/site";
 
 export const metadata = { alternates: { canonical: "/" } };
-
-const selected = [
-  {
-    slug: "brandguard",
-    year: "2026",
-    description: "For CodeTitan, I worked with STARTEND on a review tool that checks campaign copy and artwork against a brand’s own rules. A reviewer can trace a flagged phrase or colour back to the guideline behind it.",
-    technologies: ["Flask", "Pillow", "NumPy"],
-  },
-  {
-    slug: "handover",
-    year: "2026",
-    description: "I built Handover for CodeFrontier around one question: when someone leaves a team, can the next person find out why a decision was made? Each handover links back to the original notes.",
-    technologies: ["Python", "FastAPI", "PostgreSQL"],
-  },
-  {
-    slug: "flowforge",
-    year: "2026",
-    description: "With FlowForge, I followed a purchase request from intake through vendor checks to approval. The interesting part was deciding which steps software could handle and which ones needed a person.",
-    technologies: ["Next.js", "FastAPI", "PostgreSQL"],
-  },
-
-];
 
 const tools = [
   ["Languages", "Python, JavaScript, C"],
@@ -69,38 +44,7 @@ export default function Home() {
         </div>
           <ProfileLinks />
         </div>
-        <ProductEditions products={selected.map(({ slug }) => {
-          const { name, category } = projects.find((item) => item.slug === slug);
-          return { slug, name, category };
-        })} />
-      </section>
-
-      <section id="projects" className="home-section work" aria-labelledby="work-heading">
-        <div className="section-heading">
-          <h2 id="work-heading">Selected work</h2>
-          <Link className="text-link" href="/projects">View all projects <Arrow /></Link>
-        </div>
-        {selected.map(({ slug, year, description, technologies }, index) => {
-          const project = projects.find((item) => item.slug === slug);
-          return (
-            <article key={slug} className={index === 0 ? "work-entry work-lead" : "work-entry work-split"}>
-              <Link className="work-image-link" href={`/projects/${slug}`} aria-label={`View ${project.name} case study`}>
-                <ProjectPreview
-                  project={project}
-                  priority={index === 0}
-                  sizes={index === 0 ? "(min-width: 1250px) 1060px, 92vw" : "(min-width: 1250px) 650px, (min-width: 800px) 54vw, 92vw"}
-                />
-              </Link>
-              <div className="work-details">
-                <p className="meta">{project.category}{year && <span> / {year}</span>}</p>
-                <h3><Link href={`/projects/${slug}`}>{project.name} <Arrow /></Link></h3>
-                <p className="work-description">{description}</p>
-                <p className="tech-line">{technologies.join(" · ")}</p>
-                <ProjectLinks project={project} />
-              </div>
-            </article>
-          );
-        })}
+        <ProductEditions products={projects.map(({ slug, name, summary }) => ({ slug, name, summary }))} />
       </section>
 
       <section id="about" className="home-section split-section" aria-labelledby="about-heading">

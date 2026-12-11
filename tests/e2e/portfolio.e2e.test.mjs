@@ -79,22 +79,21 @@ test("homepage keyboard navigation, contact links, and persisted themes", async 
 
   await page.goto(BASE_URL);
   assert.match(await page.locator("h1").innerText(), /Aayush Singh/);
-  assert.equal(await page.locator("#projects article").count(), 3);
+
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to main content");
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.id), "main");
 
-  const editions = page.getByRole("group", { name: "Choose a project edition" });
-  for (const name of ["BrandGuard", "Handover", "FlowForge"]) {
-    const button = editions.getByRole("button", { name, exact: true });
-    await button.focus();
-    await page.keyboard.press("Enter");
-    assert.equal(await button.getAttribute("aria-pressed"), "true");
-    const study = page.getByRole("link", { name: `Read the ${name} case study` });
-    assert.equal(await study.getAttribute("href"), `/projects/${name.toLowerCase()}`);
+  const next = page.getByRole("button", { name: "Next project" });
+  for (const project of projects) {
+    const card = page.getByRole("button", { name: project.name, exact: true });
+    assert.equal(await card.getAttribute("aria-pressed"), "true");
+    const link = page.getByRole("link", { name: `Read case study for ${project.name}` });
+    assert.equal(await link.getAttribute("href"), `/projects/${project.slug}`);
+    await next.press("Enter");
   }
-  assert.deepEqual((await page.locator("#projects article h3").allTextContents()).map((name) => name.trim()), ["BrandGuard", "Handover", "FlowForge"]);
+  assert.equal(await page.getByRole("button", { name: projects[0].name, exact: true }).getAttribute("aria-pressed"), "true");
 
   await page.getByRole("link", { name: "Explore my work" }).click();
   await page.waitForURL("**/#projects");
@@ -178,7 +177,7 @@ test("six responsive widths and reduced motion", async (t) => {
     }
   }
   await page.goto(BASE_URL);
-  const duration = await page.locator(".project-preview img").first().evaluate((image) => getComputedStyle(image).transitionDuration);
+  const duration = await page.locator("#projects button[aria-pressed=true]").evaluate((image) => getComputedStyle(image).transitionDuration);
   assert.equal(duration, "0s");
 });
 
