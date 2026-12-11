@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "AayushBuilds — Aayush Singh, Developer & Builder";
+export const alt = "AayushBuilds — Aayush Singh, Full-Stack & AI Systems Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,7 +17,7 @@ export default function OpengraphImage() {
           padding: "88px",
           backgroundColor: "#090B0A",
           backgroundImage:
-            "linear-gradient(rgba(40,51,44,0.55) 1px, transparent 1px), linear-gradient(90deg, rgba(40,51,44,0.55) 1px, transparent 1px)",
+            "linear-gradient(rgba(37,46,41,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(37,46,41,0.5) 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       >
@@ -26,20 +26,20 @@ export default function OpengraphImage() {
             display: "flex",
             alignItems: "center",
             gap: "16px",
-            color: "#39FF88",
+            color: "#39D98A",
             fontSize: 26,
             letterSpacing: 8,
           }}
         >
-          AAYUSHBUILDS
+          A/&gt; AAYUSHBUILDS
         </div>
         <div
           style={{
             display: "flex",
             marginTop: 28,
             color: "#F2F5F2",
-            fontSize: 76,
-            lineHeight: 1.12,
+            fontSize: 74,
+            lineHeight: 1.1,
             maxWidth: 980,
           }}
         >
@@ -48,12 +48,12 @@ export default function OpengraphImage() {
         <div
           style={{
             display: "flex",
-            marginTop: 30,
-            color: "#929B94",
-            fontSize: 30,
+            marginTop: 28,
+            color: "#9BA59F",
+            fontSize: 28,
           }}
         >
-          AI tools that show their evidence — and keep humans in the loop.
+          Full-stack engineering, deterministic verification, and human approval boundaries.
         </div>
         <div
           style={{
@@ -61,14 +61,14 @@ export default function OpengraphImage() {
             marginTop: 36,
             height: 2,
             width: 340,
-            backgroundColor: "#28332C",
+            backgroundColor: "#252E29",
           }}
         />
         <div
           style={{
             display: "flex",
             marginTop: 24,
-            color: "#83C99B",
+            color: "#7CC9A0",
             fontSize: 24,
             gap: 36,
           }}

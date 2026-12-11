@@ -1,22 +1,61 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
-export default function Reveal({ children, delay = 0, y = 18, className }) {
-  const reduce = useReducedMotion();
+/*
+ * Progressive reveal wrapper.
+ * Renders at full opacity by default on SSR and initial paint so anchor jumps,
+ * print views, and crawlers never hit invisible sections. On the client, once
+ * mounted with motion enabled, off-screen blocks get a subtle 10px rise when
+ * scrolled into view, falling back cleanly if IntersectionObserver is absent.
+ */
+
+export default function Reveal({ children, delay = 0, className = "" }) {
+  const ref = useRef(null);
+  const [entered, setEntered] = useState(true);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || typeof IntersectionObserver === "undefined") {
+      setEntered(true);
+      return undefined;
+    }
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96) {
+      setEntered(true);
+      return undefined;
+    }
+
+    setEntered(false);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setEntered(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -40px 0px", threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{
-        duration: reduce ? 0 : 0.55,
-        delay: reduce ? 0 : delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+    <div
+      ref={ref}
+      style={delay ? { transitionDelay: `${Math.round(delay * 1000)}ms` } : undefined}
+      className={`transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
+        entered ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-95"
+      } ${className}`}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

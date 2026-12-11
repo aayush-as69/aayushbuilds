@@ -1,11 +1,11 @@
 import MatrixLoader from "@/components/MatrixLoader";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Hobbies from "@/components/Hobbies";
-import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
+import About from "@/components/About";
+import Skills from "@/components/Skills";
 import Experience from "@/components/Experience";
+import Credentials from "@/components/Credentials";
 import GithubSection from "@/components/GithubSection";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -19,7 +19,7 @@ const jsonLd = {
   url: siteUrl,
   email: `mailto:${profile.email}`,
   sameAs: [profile.github, profile.linkedin],
-  jobTitle: "Developer & Builder",
+  jobTitle: profile.role,
   description: profile.tagline,
   alumniOf: {
     "@type": "CollegeOrUniversity",
@@ -39,11 +39,11 @@ export default function Home() {
       <Navbar />
       <main id="main">
         <Hero />
-        <About />
-        <Hobbies />
-        <Skills />
         <Projects />
+        <About />
+        <Skills />
         <Experience />
+        <Credentials />
         <GithubSection />
         <Contact />
       </main>

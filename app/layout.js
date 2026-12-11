@@ -25,7 +25,7 @@ export const viewport = {
   initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#090B0A" },
-    { media: "(prefers-color-scheme: light)", color: "#F5F7F5" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F7F5" },
   ],
 };
 
@@ -34,27 +34,28 @@ export const metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://aayushbuilds.vercel.app"
   ),
   title: {
-    default: "Aayush Singh | AayushBuilds — Developer & Builder",
+    default: "Aayush Singh | AayushBuilds — Full-Stack & AI Systems Engineer",
     template: "%s | AayushBuilds",
   },
   description:
-    "Aayush Singh's portfolio — AI tools that show their evidence and keep humans in the loop, plus the full-stack products around them.",
+    "Portfolio of Aayush Singh (AayushBuilds) — evidence-backed AI tools, deterministic verification systems, and full-stack software built with Python, FastAPI, Flask, Next.js, and PostgreSQL.",
   keywords: [
     "Aayush Singh",
     "AayushBuilds",
-    "developer portfolio",
+    "software engineer portfolio",
     "full-stack developer",
-    "AI systems",
-    "Next.js",
+    "AI systems engineering",
+    "FastAPI",
     "Flask",
-    "Python",
+    "Next.js",
+    "PostgreSQL",
   ],
   authors: [{ name: "Aayush Singh" }],
   creator: "Aayush Singh",
   openGraph: {
-    title: "Aayush Singh | AayushBuilds — Developer & Builder",
+    title: "Aayush Singh | AayushBuilds — Full-Stack & AI Systems Engineer",
     description:
-      "I build AI tools that show their evidence and keep humans in the loop — with the full-stack products around them.",
+      "I build AI tools that show their evidence and keep humans in the loop — across Python, Next.js, and PostgreSQL.",
     url: "/",
     siteName: "AayushBuilds",
     type: "website",
@@ -62,9 +63,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aayush Singh | AayushBuilds — Developer & Builder",
+    title: "Aayush Singh | AayushBuilds — Full-Stack & AI Systems Engineer",
     description:
-      "I build AI tools that show their evidence and keep humans in the loop — with the full-stack products around them.",
+      "I build AI tools that show their evidence and keep humans in the loop — across Python, Next.js, and PostgreSQL.",
   },
   alternates: {
     canonical: "/",
@@ -75,10 +76,10 @@ export const metadata = {
   },
 };
 
-// Runs before first paint: restores the saved theme and, when the boot
-// intro was already seen this session or the user prefers reduced motion,
-// marks the document so the Matrix overlay is skipped instantly.
-const themeInitScript = `(function(){try{var t=localStorage.getItem('ab:theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}var b=null;try{b=sessionStorage.getItem('ab:booted');}catch(e){}if(b||window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('boot-skip');}}catch(e){}})();`;
+// Runs before first paint: restores saved theme and skips the Matrix loader when
+// already viewed this session, when reduced motion is preferred, or when arriving
+// at a deep anchor / non-home route.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('ab:theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}var b=null;try{b=sessionStorage.getItem('ab:booted');}catch(e){}var h=window.location.hash;var deep=Boolean(h&&h!=='#home')||window.location.pathname!=='/';if(b||deep||window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('boot-skip');}}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (
@@ -93,7 +94,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <a href="#main" className="skip-link">
-          Skip to content
+          Skip to main content
         </a>
         {children}
         <ConsoleGreeting />

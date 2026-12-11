@@ -30,14 +30,9 @@ module.exports = {
         "7xl": "80rem",
       },
       boxShadow: {
-        glow: "0 0 0 1px var(--border), 0 0 44px -14px var(--glow)",
-        card: "0 1px 0 0 var(--border-soft), 0 24px 48px -24px var(--shadow)",
+        panel: "0 1px 0 0 var(--border-soft), 0 12px 32px -24px var(--shadow)",
       },
       keyframes: {
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(14px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
         "pulse-soft": {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.45" },
@@ -46,15 +41,10 @@ module.exports = {
           "0%, 45%": { opacity: "1" },
           "50%, 95%": { opacity: "0" },
         },
-        "gallery-scroll": {
-          "0%": { transform: "translateY(0)" },
-          "100%": { transform: "translateY(-25%)" },
-        },
       },
       animation: {
-        "pulse-soft": "pulse-soft 2.6s ease-in-out infinite",
+        "pulse-soft": "pulse-soft 2.8s ease-in-out infinite",
         "caret-blink": "caret-blink 1.1s steps(1) infinite",
-        gallery: "gallery-scroll 60s linear infinite",
       },
     },
   },

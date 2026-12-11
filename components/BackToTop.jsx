@@ -13,16 +13,14 @@ export default function BackToTop() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  if (!visible) return null;
+
   return (
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
       aria-label="Back to top"
-      className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-mute shadow-card transition-all duration-300 hover:border-accent-border hover:text-accent ${
-        visible
-          ? "translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-3 opacity-0"
-      }`}
+      className="no-print fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface text-mute shadow-panel transition-colors duration-150 hover:border-accent-border hover:text-accent"
     >
       <ArrowUp size={17} aria-hidden="true" />
     </button>

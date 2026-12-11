@@ -5,6 +5,10 @@ import { siteUrl } from "@/data/site";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+export function generateStaticParams() {
+  return projects.map((project) => ({ slug: project.slug }));
+}
+
 export async function generateImageMetadata({ params }) {
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
@@ -39,7 +43,7 @@ export default async function OpengraphImage({ params }) {
           padding: "64px 80px",
           backgroundColor: "#090B0A",
           backgroundImage:
-            "linear-gradient(rgba(40,51,44,0.55) 1px, transparent 1px), linear-gradient(90deg, rgba(40,51,44,0.55) 1px, transparent 1px)",
+            "linear-gradient(rgba(37,46,41,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(37,46,41,0.5) 1px, transparent 1px)",
           backgroundSize: "48px 48px",
         }}
       >
@@ -55,14 +59,14 @@ export default async function OpengraphImage({ params }) {
               display: "flex",
               alignItems: "center",
               gap: 14,
-              color: "#39FF88",
+              color: "#39D98A",
               fontSize: 22,
               letterSpacing: 6,
             }}
           >
             A/&gt; AAYUSHBUILDS
           </div>
-          <div style={{ display: "flex", color: "#83C99B", fontSize: 21 }}>
+          <div style={{ display: "flex", color: "#7CC9A0", fontSize: 21 }}>
             {project.number} · {project.category}
           </div>
         </div>
@@ -72,7 +76,7 @@ export default async function OpengraphImage({ params }) {
             style={{
               display: "flex",
               color: "#F2F5F2",
-              fontSize: 76,
+              fontSize: 72,
               fontWeight: 600,
               lineHeight: 1.1,
             }}
@@ -80,7 +84,7 @@ export default async function OpengraphImage({ params }) {
             {project.name}
           </div>
           <div
-            style={{ display: "flex", marginTop: 16, color: "#83C99B", fontSize: 32 }}
+            style={{ display: "flex", marginTop: 16, color: "#7CC9A0", fontSize: 30 }}
           >
             {project.tagline}
           </div>
@@ -89,8 +93,8 @@ export default async function OpengraphImage({ params }) {
               display: "flex",
               marginTop: 20,
               maxWidth: 960,
-              color: "#929B94",
-              fontSize: 24,
+              color: "#9BA59F",
+              fontSize: 23,
               lineHeight: 1.4,
             }}
           >
@@ -111,10 +115,10 @@ export default async function OpengraphImage({ params }) {
                 key={tech}
                 style={{
                   display: "flex",
-                  border: "1px solid #28332C",
-                  borderRadius: 999,
+                  border: "1px solid #252E29",
+                  borderRadius: 8,
                   padding: "8px 16px",
-                  color: "#929B94",
+                  color: "#9BA59F",
                   fontSize: 17,
                 }}
               >
@@ -122,7 +126,7 @@ export default async function OpengraphImage({ params }) {
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", color: "#39FF88", fontSize: 19 }}>
+          <div style={{ display: "flex", color: "#39D98A", fontSize: 19 }}>
             {host}
           </div>
         </div>

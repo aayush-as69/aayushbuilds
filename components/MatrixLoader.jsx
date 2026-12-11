@@ -1,68 +1,59 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /*
- * Matrix-inspired boot screen — a developer terminal boot sequence, not a
- * movie imitation. Subtle glyph rain on a nearly-black canvas, AayushBuilds
- * branding, a progress indicator and technical status lines.
+ * Matrix-inspired terminal boot overlay.
  *
- * Behaviour:
- * - Plays once per browser session (sessionStorage), then never again.
- * - Skipped entirely for prefers-reduced-motion users.
- * - Lightweight: capped FPS, capped DPR, fewer columns on small/low-power
- *   devices, paused when the tab is hidden.
- * - Always auto-completes (≈1.5s; ≈1s on screens under 640px, with a lower
- *   frame rate, fewer columns and shorter tails); a keyboard-accessible Skip
- *   button is shown.
- * - Falls back to a text-only boot if the canvas is unavailable.
+ * Designed as a fast, deliberate signature intro rather than a blocker:
+ * - Plays once per browser session (sessionStorage), never on back-navigation or deep hashes.
+ * - Skipped immediately under prefers-reduced-motion or data-saver mode.
+ * - Capped canvas DPR/FPS with fewer columns on narrow/low-power devices and
+ *   clean text-only fallback if 2D canvas is unavailable.
+ * - Keyboard-accessible Skip Intro button + Escape key support.
  */
 
 const GLYPHS =
-  "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホ0123456789ABCDEF<>{}[]/\\|=+*";
+  "0123456789ABCDEF<>[]{}/\\|=+*アイウエオカキクケコ";
 
 const BOOT_LINES = [
   "INITIALIZING ENVIRONMENT...",
-  "MOUNTING FILESYSTEM...",
-  "LOADING MODULES...",
-  "COMPILING SHADERS...",
-  "ESTABLISHING SESSION...",
-  "SYNCING REPOSITORIES...",
-  "LINKING RUNTIME...",
+  "VERIFYING TRUST BOUNDARIES...",
+  "MOUNTING CASE STUDIES...",
   "READY",
 ];
 
-const DURATION = 1500;
-const DURATION_LOW_POWER = 1100;
-const DURATION_NARROW = 1000;
-const FPS = 26;
-const FPS_NARROW = 18;
+const DURATION_DESKTOP = 950;
+const DURATION_COMPACT = 700;
+const FPS_DESKTOP = 24;
+const FPS_COMPACT = 16;
 
 export default function MatrixLoader() {
   const [phase, setPhase] = useState("visible"); // visible -> exiting -> done
   const [pct, setPct] = useState(0);
   const canvasRef = useRef(null);
-  const exitingRef = useRef(false);
+  const timersRef = useRef([]);
+  const rafRef = useRef(0);
+  const startedExitRef = useRef(false);
+
+  const completeBoot = useCallback((fast = false) => {
+    if (startedExitRef.current) return;
+    startedExitRef.current = true;
+    setPct(100);
+    setPhase("exiting");
+
+    const fadeMs = fast ? 180 : 320;
+    const t = setTimeout(() => {
+      document.body.classList.remove("booting");
+      window.dispatchEvent(new Event("ab:booted"));
+      setPhase("done");
+    }, fadeMs);
+    timersRef.current.push(t);
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    const raf = { id: 0 };
-    const timers = [];
-
-    const finish = (fast = false) => {
-      if (exitingRef.current) return;
-      exitingRef.current = true;
-      setPhase("exiting");
-      timers.push(
-        setTimeout(() => {
-          document.body.classList.remove("booting");
-          window.dispatchEvent(new Event("ab:booted"));
-          setPhase("done");
-        }, fast ? 300 : 450)
-      );
-    };
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const saveData = Boolean(navigator.connection?.saveData);
     let booted = false;
     try {
       booted = sessionStorage.getItem("ab:booted") === "1";
@@ -70,43 +61,57 @@ export default function MatrixLoader() {
       booted = false;
     }
 
-    if (reduced || booted || document.documentElement.classList.contains("boot-skip")) {
+    const skip =
+      reduced ||
+      saveData ||
+      booted ||
+      document.documentElement.classList.contains("boot-skip");
+
+    if (skip) {
+      document.body.classList.remove("booting");
       setPhase("done");
-      return () => {
-        cancelled = true;
-        cancelAnimationFrame(raf.id);
-        timers.forEach(clearTimeout);
-      };
+      window.dispatchEvent(new Event("ab:booted"));
+      return undefined;
     }
 
     document.body.classList.add("booting");
     try {
       sessionStorage.setItem("ab:booted", "1");
     } catch {
-      // private mode — the intro simply replays per page load, still bounded
+      // Storage unavailable (private mode) — intro still stays bounded.
     }
 
-    // Progress state (~12 fps is plenty for a progress bar)
-    const narrow = window.innerWidth < 640;
-    const duration = narrow
-      ? DURATION_NARROW
-      : (navigator.hardwareConcurrency || 8) <= 2
-        ? DURATION_LOW_POWER
-        : DURATION;
-    const fps = narrow ? FPS_NARROW : FPS;
-    const tails = narrow ? 2 : 3;
-    const start = performance.now();
-    const ui = setInterval(() => {
-      const p = Math.min(100, Math.round(((performance.now() - start) / duration) * 100));
-      if (!cancelled) setPct(p);
-      if (p >= 100) clearInterval(ui);
-    }, 80);
-    timers.push(ui);
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        completeBoot(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
 
-    // Canvas glyph rain (subtle by design)
+    const narrow = window.innerWidth < 640;
+    const lowPower = (navigator.hardwareConcurrency || 8) <= 2;
+    const compact = narrow || lowPower;
+    const duration = compact ? DURATION_COMPACT : DURATION_DESKTOP;
+    const fps = compact ? FPS_COMPACT : FPS_DESKTOP;
+    const tails = compact ? 2 : 3;
+    const start = performance.now();
+
+    const uiTimer = setInterval(() => {
+      const nextPct = Math.min(
+        100,
+        Math.round(((performance.now() - start) / duration) * 100)
+      );
+      setPct(nextPct);
+      if (nextPct >= 100) clearInterval(uiTimer);
+    }, 70);
+    timersRef.current.push(uiTimer);
+
+    const fallbackStop = setTimeout(() => completeBoot(false), duration + 160);
+    timersRef.current.push(fallbackStop);
+
     const canvas = canvasRef.current;
     let ctx = null;
-    if (canvas && canvas.getContext) {
+    if (canvas?.getContext) {
       try {
         ctx = canvas.getContext("2d");
       } catch {
@@ -114,13 +119,12 @@ export default function MatrixLoader() {
       }
     }
 
-    const lowPower = (navigator.hardwareConcurrency || 8) <= 2;
-    const colWidth = lowPower || narrow ? 26 : 18;
+    const colWidth = compact ? 28 : 20;
     let columns = [];
 
-    const setup = () => {
+    const setupCanvas = () => {
       if (!ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1 : 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.5);
       const w = window.innerWidth;
       const h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -133,22 +137,24 @@ export default function MatrixLoader() {
       const count = Math.ceil(w / colWidth);
       columns = Array.from({ length: count }, (_, i) => ({
         x: i * colWidth,
-        y: Math.random() * -h * 0.5,
-        speed: 70 + Math.random() * 90,
-        gap: 13 + Math.floor(Math.random() * 6),
+        y: Math.random() * -h * 0.4,
+        speed: 85 + Math.random() * 95,
+        gap: 14 + Math.floor(Math.random() * 5),
       }));
     };
 
-    setup();
-    window.addEventListener("resize", setup);
+    setupCanvas();
+    window.addEventListener("resize", setupCanvas);
 
     const font =
-      '13px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+      '12px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
     let last = 0;
+    let cancelled = false;
 
-    const step = (ts) => {
-      raf.id = requestAnimationFrame(step);
-      if (cancelled) return;
+    const tick = (ts) => {
+      if (cancelled || startedExitRef.current) return;
+      rafRef.current = requestAnimationFrame(tick);
+
       if (document.hidden) {
         last = ts;
         return;
@@ -159,24 +165,25 @@ export default function MatrixLoader() {
       if (ctx) {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        // Trail fade
-        ctx.fillStyle = "rgba(9, 11, 10, 0.15)";
+        ctx.fillStyle = "rgba(9, 11, 10, 0.18)";
         ctx.fillRect(0, 0, w, h);
         ctx.font = font;
+
         for (const col of columns) {
-          // Most columns stream every tick — dense, full-bleed rain
-          if (Math.random() > 0.8) continue;
+          if (Math.random() > 0.78) continue;
           col.y += col.speed / fps;
-          if (col.y > h + 80 && Math.random() > 0.985) {
-            col.y = Math.random() * -h * 0.4;
-            col.speed = 70 + Math.random() * 90;
+          if (col.y > h + 60 && Math.random() > 0.98) {
+            col.y = Math.random() * -h * 0.35;
           }
           if (col.y < 0) continue;
-          // Head
-          ctx.fillStyle = "rgba(140, 248, 178, 0.8)";
-          ctx.fillText(GLYPHS[(Math.random() * GLYPHS.length) | 0], col.x, col.y);
-          // Long dim tail — several glyphs below the head
-          ctx.fillStyle = "rgba(46, 143, 92, 0.32)";
+
+          ctx.fillStyle = "rgba(57, 217, 138, 0.78)";
+          ctx.fillText(
+            GLYPHS[(Math.random() * GLYPHS.length) | 0],
+            col.x,
+            col.y
+          );
+          ctx.fillStyle = "rgba(124, 201, 160, 0.28)";
           for (let t = 1; t <= tails; t += 1) {
             ctx.fillText(
               GLYPHS[(Math.random() * GLYPHS.length) | 0],
@@ -187,20 +194,23 @@ export default function MatrixLoader() {
         }
       }
 
-      if (ts - start >= duration) finish();
+      if (ts - start >= duration) {
+        completeBoot(false);
+      }
     };
 
-    raf.id = requestAnimationFrame(step);
+    rafRef.current = requestAnimationFrame(tick);
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(raf.id);
-      clearInterval(ui);
-      timers.forEach(clearTimeout);
-      window.removeEventListener("resize", setup);
+      cancelAnimationFrame(rafRef.current);
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current.forEach(clearInterval);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", setupCanvas);
       document.body.classList.remove("booting");
     };
-  }, []);
+  }, [completeBoot]);
 
   if (phase === "done") return null;
 
@@ -211,62 +221,62 @@ export default function MatrixLoader() {
 
   return (
     <div
-      className={`matrix-overlay fixed inset-0 z-[100] flex items-center justify-center bg-bg transition-opacity duration-[450ms] ease-out ${
+      className={`matrix-overlay no-print fixed inset-0 z-[100] flex items-center justify-center bg-bg transition-opacity duration-300 ease-out ${
         phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       role="status"
       aria-live="polite"
+      data-testid="matrix-loader"
     >
       <span className="sr-only">
         Loading AayushBuilds — initializing environment
       </span>
-      {phase === "visible" && (
+
+      {phase === "visible" ? (
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className="absolute inset-0 h-full w-full"
         />
-      )}
+      ) : null}
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 70% at 50% 46%, rgba(9,11,10,0) 0%, rgba(9,11,10,0.55) 100%)",
+            "radial-gradient(ellipse 78% 68% at 50% 48%, rgba(9,11,10,0.2) 0%, rgba(9,11,10,0.72) 100%)",
         }}
       />
 
       <div
-        className={`relative flex flex-col items-center px-6 text-center transition-all duration-500 ${
-          phase === "exiting" ? "translate-y-2 opacity-0" : "opacity-100"
+        className={`relative flex flex-col items-center px-6 text-center transition-all duration-300 ${
+          phase === "exiting" ? "translate-y-1.5 opacity-0" : "opacity-100"
         }`}
       >
-        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface2 px-3 py-2 font-mono text-sm text-accent">
+        <div className="flex items-center gap-2 rounded-md border border-line bg-surface2 px-3 py-1.5 font-mono text-sm text-accent">
           <span aria-hidden="true">A/&gt;</span>
         </div>
-        <h2 className="mt-6 font-mono text-lg tracking-[0.42em] text-ink sm:text-xl">
+        <p className="mt-5 font-mono text-base tracking-[0.36em] text-ink sm:text-lg">
           AAYUSHBUILDS
-        </h2>
+        </p>
 
-        <div className="mt-8 h-[2px] w-56 overflow-hidden rounded-full bg-surface2">
+        <div className="mt-6 h-[2px] w-52 overflow-hidden rounded-full bg-surface2">
           <div
-            className="h-full bg-accent transition-[width] duration-150 ease-linear"
+            className="h-full bg-accent transition-[width] duration-100 ease-linear"
             style={{ width: `${pct}%` }}
           />
         </div>
 
-        <p className="mt-4 h-4 font-mono text-[11px] tracking-[0.18em] text-mute">
+        <p className="mt-3.5 h-4 font-mono text-[11px] tracking-[0.16em] text-mute">
           {BOOT_LINES[statusIndex]}
         </p>
       </div>
 
       <button
         type="button"
-        onClick={() => {
-          exitingRef.current = false; // allow the skip path to run finish()
-          finish(true);
-        }}
-        className="absolute bottom-6 right-6 rounded-lg border border-line px-4 py-2 font-mono text-xs text-mute transition-colors hover:border-accent-border hover:text-accent"
+        onClick={() => completeBoot(true)}
+        className="absolute bottom-6 right-6 inline-flex min-h-[42px] items-center rounded-lg border border-accent-border bg-surface px-4 py-2 font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent"
       >
         Skip intro
       </button>

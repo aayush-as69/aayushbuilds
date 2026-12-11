@@ -5,7 +5,7 @@ export default function SectionHeader({
   eyebrow,
   title,
   description,
-  className = "mb-12 max-w-2xl sm:mb-16",
+  className = "mb-10 max-w-2xl sm:mb-12",
 }) {
   return (
     <Reveal className={className}>
@@ -16,9 +16,11 @@ export default function SectionHeader({
         </span>
         {eyebrow}
       </p>
-      <h2 className="mt-4 text-3xl font-semibold sm:text-4xl">{title}</h2>
+      <h2 className="mt-3 text-2xl font-semibold sm:text-3xl lg:text-4xl">
+        {title}
+      </h2>
       {description ? (
-        <p className="mt-4 text-base leading-relaxed text-mute sm:text-lg">
+        <p className="mt-3.5 text-base leading-relaxed text-mute">
           {description}
         </p>
       ) : null}
