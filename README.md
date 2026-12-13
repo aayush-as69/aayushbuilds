@@ -1,34 +1,135 @@
 # AayushBuilds
 
-[Aayush Singh’s personal portfolio](https://aayushbuilds.vercel.app/) brings together selected software and applied AI projects, engineering case studies, and a printable résumé.
+**[Aayush Singh](https://github.com/aayush-as69)’s personal portfolio: selected software and applied AI projects, engineering case studies, and a printable résumé.**
 
-## Run locally
+[![Live site](https://img.shields.io/badge/live-aayushbuilds.vercel.app-111111)](https://aayushbuilds.vercel.app/)
+![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?logo=nodedotjs&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Use Node.js 20 or later and npm.
+**Live site:** <https://aayushbuilds.vercel.app/>
+
+## Table of contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Routes](#routes)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Editing content](#editing-content)
+- [Scripts](#scripts)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Screenshots](#screenshots)
+- [License](#license)
+
+## Overview
+
+AayushBuilds is a statically rendered Next.js site that presents Aayush’s projects as an interactive card collection on the homepage, a project archive, and a detailed case study per project (problem, solution, architecture, decisions, challenges, security notes, results and future work). A résumé page mirrors the downloadable single-page PDF and has a print layout.
+
+All content is plain JavaScript data in `data/`, so updating the site means editing data files rather than components.
+
+## Features
+
+- **Project collection** on the homepage: an interactive card deck (click, arrow buttons or swipe) with a short description and a link to each case study.
+- **Case studies** for every project in `data/projects.js`, statically generated at `/projects/[slug]` with previous/next navigation and per-project Open Graph images.
+- **Project archive** at `/projects`, plus a “More on GitHub” list of related repositories.
+- **Résumé** page with a PDF download and a print button; the PDF can be regenerated from the page.
+- **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
+- **SEO**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all based on `NEXT_PUBLIC_SITE_URL`.
+- **Accessibility**: skip link, keyboard-reachable controls, live region for the card deck, reduced-motion support, and axe-core checks in the browser test suite.
+- **Performance**: Server Components by default, self-hosted Instrument Sans via `next/font/local`, `next/image` with AVIF/WebP output.
+- **Security headers** on every route: `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` (see `next.config.mjs`).
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Framework | [Next.js](https://nextjs.org/) 15.5 (App Router) |
+| UI | React 19, JavaScript/JSX only (TypeScript files are rejected by a unit test) |
+| Styling | Global CSS design tokens in `app/globals.css`, a CSS Module for the card deck |
+| Fonts | Instrument Sans (self-hosted, OFL), system monospace for metadata |
+| Linting | ESLint 9 with `eslint-config-next` |
+| Tests | Node’s built-in test runner (`node --test`), Playwright and axe-core for browser checks |
+| Hosting | Vercel |
+
+## Routes
+
+| Route | Content |
+| --- | --- |
+| `/` | Introduction, project collection (card deck), about, tools, and contact |
+| `/projects` | Case-study archive and related repositories on GitHub |
+| `/projects/[slug]` | Statically generated case study with project links and previous/next navigation; unknown slugs return 404 |
+| `/resume` | Résumé with PDF download and print layout |
+| `/sitemap.xml`, `/robots.txt` | Generated from `app/sitemap.js` and `app/robots.js` |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20 or later (Playwright 1.66 requires Node 20; Next.js 15 requires 18.18+)
+- npm
+
+### Install and run
 
 ```bash
+git clone https://github.com/aayush-as69/aayushbuilds.git
+cd aayushbuilds
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_SITE_URL` in `.env.local` to override the default host for canonical links and the sitemap.
+Open <http://localhost:3000>.
 
-## Routes and content
+## Configuration
 
-| Route | Content |
+The site needs no environment variables to run. One optional variable is supported; copy the example to set it locally:
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | No | `https://aayushbuilds.vercel.app` | Public site URL used for canonical links, the sitemap, `robots.txt` and Open Graph URLs |
+| `CHROMIUM_EXECUTABLE_PATH` | No | — | Browser binary for the Playwright e2e tests and the PDF script (see `scripts/launch-browser.mjs`) |
+
+## Editing content
+
+| What | Where |
 | --- | --- |
-| `/` | Introduction, three selected projects, about, tools, and contact |
-| `/projects` | Case-study archive and related repositories |
-| `/projects/[slug]` | Statically generated case study, project links, and previous/next navigation |
-| `/resume` | Downloadable PDF, print layout, experience, and selected milestones |
+| Case studies (copy, stack, architecture, links, screenshots) | `data/projects.js` (`projects`) |
+| Related repositories on `/projects` | `data/projects.js` (`moreRepos`) |
+| Profile, education, experience, credentials, résumé data | `data/site.js` |
+| Homepage copy and the tools list | `app/page.js` |
+| Card-deck descriptions and artwork positions | `components/ProductEditions.jsx`, `public/cards/engravings.webp` |
+| Project screenshots | `public/projects/` |
+| Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
 
-Project copy and URLs live in `data/projects.js`. The homepage’s shortlist lives in `app/page.js`, and profile and résumé content live in `data/site.js`. Project screenshots are in `public/projects/`.
+After changing résumé content, rebuild and regenerate the single-page PDF:
 
-## Design and implementation
+```bash
+npm run build
+node scripts/generate-resume-pdf.mjs   # starts `next start` on port 3198 and writes public/Aayush-Singh-Resume.pdf
+```
 
-The site uses Next.js App Router, React, and JavaScript/JSX. The editorial layout shares paper, ink, muted, and sage color tokens, fluid type, and responsive spacing in `app/globals.css`. Instrument Sans is self-hosted, with system monospace for project metadata. Light is the initial theme and the theme button remembers the visitor’s selection. Pages render as Server Components by default. The theme and print controls are small Client Components.
+The script fails if the PDF is not exactly one page.
 
-## Verify
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm test` | Unit tests: data integrity (`tests/unit`) |
+| `npm run test:e2e` | Browser tests against the production build (`tests/e2e`) |
+
+## Testing
 
 ```bash
 npm run lint
@@ -38,9 +139,44 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser suite runs against the production build. It checks project routes, keyboard navigation, theme persistence, reduced motion, résumé download and print controls, six viewport widths, and axe-core checks in both themes.
+- **Unit tests** check that the codebase is JavaScript-only, that project slugs are unique and every case study is complete, that screenshot files exist, that résumé projects link to existing case studies, and that profile and repository links are well-formed.
+- **Browser tests** start `next start` on port 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, every case-study URL and 404s, résumé print and PDF download, six viewport widths (320–1440 px) with reduced motion, and axe-core WCAG 2.x A/AA scans in both themes.
 
-Regenerate the single-page PDF after résumé content changes with `node scripts/generate-resume-pdf.mjs` after building the site.
+There is no CI workflow in this repository; run these locally before deploying.
+
+## Deployment
+
+The site is hosted on Vercel at <https://aayushbuilds.vercel.app/>. There is no `vercel.json`; Vercel’s default Next.js settings apply (`npm run build`). Set `NEXT_PUBLIC_SITE_URL` in the Vercel project if the site moves to another domain. If the repository is connected to Vercel’s Git integration, pushes to `main` redeploy production.
+
+## Project structure
+
+```text
+aayushbuilds/
+├── app/
+│   ├── layout.js               # root layout, fonts, metadata, theme init
+│   ├── page.js                 # homepage
+│   ├── globals.css             # design tokens and global styles
+│   ├── projects/
+│   │   ├── page.js             # archive
+│   │   └── [slug]/             # case study + Open Graph image
+│   ├── resume/page.js          # résumé
+│   ├── opengraph-image.jsx     # site Open Graph image
+│   ├── sitemap.js, robots.js, not-found.js, icon.svg
+├── components/                 # Navbar, Footer, ThemeToggle, ProductEditions, ProjectPreview, ...
+├── data/
+│   ├── projects.js             # case studies and related repos
+│   └── site.js                 # profile, education, experience, résumé data
+├── public/                     # fonts, project screenshots, card artwork, résumé PDF
+├── scripts/
+│   ├── generate-resume-pdf.mjs # regenerate the résumé PDF
+│   └── launch-browser.mjs      # Playwright browser launcher used by tests/scripts
+├── tests/
+│   ├── unit/                   # node --test data integrity
+│   └── e2e/                    # Playwright + axe-core
+├── docs/screenshots/           # README screenshots
+├── next.config.mjs, eslint.config.mjs, jsconfig.json
+└── .env.example
+```
 
 ## Screenshots
 
@@ -50,4 +186,4 @@ Regenerate the single-page PDF after résumé content changes with `node scripts
 
 ## License
 
-[MIT](LICENSE)
+Code is released under the [MIT License](LICENSE). Instrument Sans is licensed under the SIL Open Font License ([public/fonts/OFL-Instrument-Sans.txt](public/fonts/OFL-Instrument-Sans.txt)).
