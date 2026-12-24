@@ -2,17 +2,9 @@ import ProductEditions from "@/components/ProductEditions";
 import Arrow from "@/components/Arrow";
 import { ProfileLinks } from "@/components/Footer";
 import { projects } from "@/data/projects";
-import { education, profile, siteUrl } from "@/data/site";
+import { education, profile, resumeData, siteUrl } from "@/data/site";
 
 export const metadata = { alternates: { canonical: "/" } };
-
-const tools = [
-  ["Languages", "Python, JavaScript, C"],
-  ["Frontend", "React, Next.js, CSS"],
-  ["Backend", "Node.js, Express, FastAPI"],
-  ["Data & infrastructure", "PostgreSQL, MongoDB, Docker"],
-  ["AI & tooling", "LLM APIs, RAG, Git, GitHub Actions"],
-];
 
 const person = {
   "@context": "https://schema.org",
@@ -58,8 +50,8 @@ export default function Home() {
       <section id="skills" className="home-section split-section" aria-labelledby="tools-heading">
         <h2 id="tools-heading">What I work with</h2>
         <dl className="tool-list">
-          {tools.map(([group, items]) => (
-            <div key={group}><dt>{group}</dt><dd>{items}</dd></div>
+          {resumeData.skillCategories.map(({ name, items }) => (
+            <div key={name}><dt>{name}</dt><dd>{items.join(", ")}</dd></div>
           ))}
         </dl>
       </section>

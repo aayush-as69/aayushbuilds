@@ -131,7 +131,7 @@ test("archive, every case-study URL, pagination, metadata, and missing routes", 
   }
 
   await page.getByRole("link", { name: /Next project/ }).click();
-  await page.waitForURL("**/projects/handover");
+  await page.waitForURL(`**/projects/${projects[0].slug}`);
   await page.getByRole("link", { name: "All projects" }).click();
   await page.waitForURL("**/projects");
 

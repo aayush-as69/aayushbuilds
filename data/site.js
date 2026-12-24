@@ -63,10 +63,10 @@ export const experience = [
     track: "Independent Engineering",
     period: "github.com/aayush-as69",
     points: [
+      "FlowForge (Homingo Hackathon) — built Next.js + FastAPI procurement workflows solo, with Level 1/2/3 autonomy, Olostep price checks, Crustdata credit caps, and three-way invoice matching.",
       "AnnSetu (Winter Hacks, team of four) — worked on backend and infrastructure for a surplus-food rescue app with row-locked meal reservations, one-time handover codes, and private S3 evidence files.",
       "Handover (CodeFrontier Round 2) — built a FastAPI + PostgreSQL knowledge-transfer app solo with secret masking, quote checks, and Playwright E2E CI.",
       "BriefReady (CodeAstra Round 2) — built a zero-database Flask intake verifier solo, passing 693/693 synthetic evaluation checks plus axe-core audits.",
-      "FlowForge (Homingo Hackathon) — built Next.js + FastAPI procurement workflows solo, with Level 1/2/3 autonomy, Olostep price checks, Crustdata credit caps, and three-way invoice matching.",
       "BrandGuard (CodeTitan Round 2) — built brand governance with deterministic rules, Pillow/NumPy pixel checks, and Playwright browser tests.",
       "MaskChat & Mentiq — built privacy-first MERN campus mentorship with a college team of four, and a local-first adaptive study app in Next.js + Drizzle.",
     ],
@@ -202,7 +202,7 @@ export const resumeData = {
     },
     {
       name: "AI",
-      items: ["RAG", "Gemini API", "Quote Verifiers"],
+      items: ["LLM APIs (Gemini, OpenAI-compatible)", "RAG"],
     },
     {
       name: "Tools",
@@ -210,6 +210,20 @@ export const resumeData = {
     },
   ],
   projects: [
+    {
+      name: "FlowForge: Automate the Function, Not Just the Task",
+      slug: "flowforge",
+      period: "Dec 2026",
+      summary:
+        "A Next.js and FastAPI automation console backed by PostgreSQL that carries requests from plain-English intake to approved purchase orders. AI gathers market context, deterministic policy code picks the autonomy level, and every external tool call stays behind credit caps and audit logs.",
+    },
+    {
+      name: "AnnSetu: Surplus-Food Rescue Platform",
+      slug: "annsetu",
+      period: "Dec 2026",
+      summary:
+        "A Next.js and PostgreSQL platform that gets surplus food to shelters, built by a team of four for the Winter Hacks hackathon; I worked on the backend and infrastructure. It can split a batch between nearby shelters, sends a volunteer only after a shelter accepts, and confirms pickup and delivery with one-time codes.",
+    },
     {
       name: "Handover: Evidence-Backed Knowledge Transfer",
       slug: "handover",
@@ -222,21 +236,14 @@ export const resumeData = {
       slug: "briefready",
       period: "Dec 2026",
       summary:
-        "Turns messy client messages into honest briefs without guessing missing decisions. Every confirmed requirement quotes the client's exact words and position, vague lines become clear questions to ask, and the rules engine passes 603/603 checks alongside automated accessibility tests.",
-    },
-    {
-      name: "FlowForge: Automate the Function, Not Just the Task",
-      slug: "flowforge",
-      period: "Dec 2026",
-      summary:
-        "A Next.js and FastAPI automation console backed by PostgreSQL that carries requests from plain-English intake to approved purchase orders. AI gathers market context, deterministic policy code picks the autonomy level, and every external tool call stays behind credit caps and audit logs.",
+        "Turns messy client messages into honest briefs without guessing missing decisions. Every confirmed requirement quotes the client's exact words and position, vague lines become clear questions to ask, and the rules engine is tested against synthetic client requests alongside automated accessibility checks.",
     },
     {
       name: "BrandGuard: Explainable Brand Governance",
       slug: "brandguard",
       period: "Nov–Dec 2026",
       summary:
-        "Checks copy and images against a brand's approved rules and facts before launch. It flags mismatches in text and measured image pixels, shows the exact rule behind each finding, leaves the final decision to a person, and is backed by over 225 automated tests in CI.",
+        "Checks copy and images against a brand's approved rules and facts before launch. It flags mismatches in text and measured image pixels, shows the exact rule behind each finding, leaves the final decision to a person, and is backed by automated tests in CI.",
     },
   ],
   leadership: [
@@ -257,7 +264,7 @@ export const resumeData = {
         },
         {
           name: "MaskChat",
-          text: "Anonymous peer mentorship platform connecting college students with verified senior mentors in real time.",
+          text: "Anonymous peer mentorship platform, built in a team of four, connecting college students with verified senior mentors in real time.",
         },
       ],
     },

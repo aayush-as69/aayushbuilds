@@ -4,6 +4,109 @@
 
 export const projects = [
   {
+    name: "FlowForge",
+    slug: "flowforge",
+    category: "AI Agents · Business Automation",
+    context: "Solo build · Homingo Hackathon",
+    tagline: "Automate the function, not just the task",
+    summary:
+      "End-to-end business workflow engine where AI gathers context and deterministic policy code controls autonomy, approvals, and spend.",
+    problem:
+      "Point automations handle isolated prompts while humans still bridge intake, vendor checks, policy evaluation, exception handling, and ERP posting — and granting an LLM direct execution authority over financial approvals is unsafe.",
+    solution:
+      "FlowForge models entire business functions as durable, resumable workflows on a single PostgreSQL-backed engine. Procurement and Company Sourcing run as native handlers while Expense Approval, IT Access, and Invoice Processing ship as pure Workflow Builder data specs.",
+    description:
+      "A Next.js 16 and FastAPI automation console backed by PostgreSQL 16. A plain-English request becomes a policy-checked workflow with market price research, Level 1/2/3 autonomy, guarded external tool execution, and a hash-chained audit trail.",
+    highlights: [
+      "Single workflow engine supporting rewind, retry, and conditional skips; a sweep every 30 seconds resumes runs whose database ownership lease has expired",
+      "Five functions shipped: Procurement and Company Sourcing in code; Expense Approval, IT Access, and Invoice Processing as Workflow Builder data specs",
+      "Level 1 (auto_execute), Level 2 (review), and Level 3 (human_decision) autonomy computed from policies and thresholds with full rule traces",
+      "Olostep market research verifies prices on cited pages directly; Crustdata company sourcing enforces per-call and rolling 24h credit ceilings",
+      "Guarded tool layer enforcing allow-list, granted scopes, destructiveness blocks, idempotency keys, and audit logs",
+      "After the order goes out, the run waits for real input: the vendor confirms, declines, or invoices through a signed private link, and the requester or a manager records what arrived",
+      "Three-way match of order, delivery, and invoice on quantity, condition, unit price, and total; a difference goes to a manager, and a corrected invoice reruns the match",
+    ],
+    architecture: {
+      summary:
+        "Next.js 16 App Router console proxying to a FastAPI workflow engine backed by PostgreSQL 16, Alembic migrations, and background thread-pool runners.",
+      pipeline: [
+        { stage: "01 Intake & Plan", detail: "LLM or heuristic extraction, then a plan from live policies & vendors" },
+        { stage: "02 Policy & Market", detail: "Runtime policy rules + Olostep/Crustdata tools" },
+        { stage: "03 Guarded Tools", detail: "Allow-list, scopes, idempotency & credit ceiling" },
+        { stage: "04 Decision & ERP", detail: "Level 1/2/3 gate -> RBAC approval -> native ERP" },
+        { stage: "05 Vendor & Match", detail: "Vendor answer, delivery record & three-way invoice match" },
+      ],
+      boundaries: [
+        "Conditional UPDATE + unique workflows.request_id index guarantees two workers cannot start the same request twice.",
+        "The budget check and the reservation are one locked operation, made before the order is sent, so concurrent runs cannot overspend a cost centre together.",
+        "No workflow is granted accounting.release_payment, the only destructive tool, so any call to it is blocked and audited. FlowForge stops at a matched invoice; it does not pay vendors.",
+        "Without API keys, each part falls back and says so: rule-based extraction, a simulated market check that cannot change an outcome, and empty Crustdata results.",
+      ],
+    },
+    decisions: [
+      {
+        choice: "Model additional departments as data specs via Workflow Builder",
+        rationale:
+          "Proves the engine's abstractions generalize across functions (Expense, IT Access, Invoices) without duplicating state-machine or approval plumbing.",
+      },
+      {
+        choice: "Enforce tool credit ceilings and idempotency keys before external API calls",
+        rationale:
+          "Credit ceilings are checked before anything is spent, and once a call has completed, a retried step replays its stored result instead of paying Crustdata or sending the email again.",
+      },
+      {
+        choice: "Build PostgreSQL-backed native ERP/CRM/HR systems of record",
+        rationale:
+          "Makes end-to-end PO commitments, cost-center budgets, and replayable policy simulations fully verifiable without faking external SaaS webhooks.",
+      },
+    ],
+    challenges: [
+      "Preventing double execution when two clicks or background threads race on the same workflow required conditional atomic UPDATE claims plus renewable database leases for crash recovery.",
+      "Market benchmark checks via Olostep needed strict validation: figures not present verbatim on opened source pages are discarded rather than trusted from snippet text.",
+      "Password resets needed to bump session_version so previously issued JWT session cookies invalidate immediately.",
+      "An earlier version generated the vendor's confirmation and the invoice itself, so its three-way match compared a purchase order with its own total. The run now waits until the vendor, or a named member of staff, supplies them.",
+      "Crash recovery used to look for interrupted runs once, at start-up, while the dead process still held their leases, so those runs were skipped for good. The repeating sweep fixed that.",
+    ],
+    security: [
+      "bcrypt password hashing, JWT sessions with session_version invalidation, and DB-backed per-IP/account login throttling",
+      "Streamed request-body cap (256 KB) counting bytes during upload so chunked requests cannot slip past it",
+      "Strict tool registry checking step allow-lists, per-workflow scopes, and destructiveness locks before execution",
+      "Hash-chained append-only audit_events recording inputs, outputs, credit spend, and who decided each approval, with separation of duties on purchase approvals",
+      "Vendor links are signed over the order and its vendor, open that one order only, and stop working if the vendor is replaced",
+    ],
+    results: [
+      "GitHub Actions CI runs ESLint, frontend tests (@testing-library/react), Next.js production build, Ruff lint, backend pytest against SQLite AND real PostgreSQL 16, plus a Docker container smoke test.",
+      "Live demonstration deployed on Render (flowforge-0jl1.onrender.com).",
+      "Policy simulator replays threshold changes against historical runs without mutating database state.",
+    ],
+    future: [
+      "Promote the in-process thread-pool runner to a dedicated multi-worker queue when scaling across replicas.",
+      "Extend SMTP email delivery beyond at-least-once semantics for environments unable to use Resend idempotency keys.",
+      "Add real OAuth/connector adapters on top of the guarded tool interface, starting with HR: new-hire checks currently run against FlowForge's own directory.",
+      "Read invoices from PDFs or a mailbox; today the vendor or staff type them into a form.",
+    ],
+    tech: [
+      "Next.js 16",
+      "React 19",
+      "Tailwind CSS",
+      "FastAPI",
+      "Python",
+      "PostgreSQL",
+      "Alembic",
+      "OpenAI-compatible LLM",
+      "Docker",
+      "GitHub Actions",
+    ],
+    status: "Live demo · PostgreSQL 16 CI",
+    github: "https://github.com/aayush-as69/FlowForge",
+    liveDemo: "https://flowforge-0jl1.onrender.com",
+    shot: "/projects/flowforge.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
+    reflection:
+      "The sharpest lesson in FlowForge is that reliability in agentic apps has very little to do with prompt phrasing — it comes from conditional UPDATE locks, idempotency ledgers keyed by step and arguments, credit caps checked before spend, and deterministic code owning every threshold and approval boundary.",
+  },
+  {
     name: "AnnSetu",
     slug: "annsetu",
     category: "Full-Stack · Food Rescue",
@@ -291,109 +394,6 @@ export const projects = [
     shotHeight: 900,
     reflection:
       "Designing BriefReady around a zero-trust verifier changed how every feature worked: instead of prompting an LLM to 'be careful', verifier.py mechanically rejects anything without an exact character offset. That makes the deterministic baseline predictable and easy to test, while keeping optional AI strictly advisory.",
-  },
-  {
-    name: "FlowForge",
-    slug: "flowforge",
-    category: "AI Agents · Business Automation",
-    context: "Solo build · Homingo Hackathon",
-    tagline: "Automate the function, not just the task",
-    summary:
-      "End-to-end business workflow engine where AI gathers context and deterministic policy code controls autonomy, approvals, and spend.",
-    problem:
-      "Point automations handle isolated prompts while humans still bridge intake, vendor checks, policy evaluation, exception handling, and ERP posting — and granting an LLM direct execution authority over financial approvals is unsafe.",
-    solution:
-      "FlowForge models entire business functions as durable, resumable workflows on a single PostgreSQL-backed engine. Procurement and Company Sourcing run as native handlers while Expense Approval, IT Access, and Invoice Processing ship as pure Workflow Builder data specs.",
-    description:
-      "A Next.js 16 and FastAPI automation console backed by PostgreSQL 16. A plain-English request becomes a policy-checked workflow with market price research, Level 1/2/3 autonomy, guarded external tool execution, and a hash-chained audit trail.",
-    highlights: [
-      "Single workflow engine supporting rewind, retry, and conditional skips; a sweep every 30 seconds resumes runs whose database ownership lease has expired",
-      "Five functions shipped: Procurement and Company Sourcing in code; Expense Approval, IT Access, and Invoice Processing as Workflow Builder data specs",
-      "Level 1 (auto_execute), Level 2 (review), and Level 3 (human_decision) autonomy computed from policies and thresholds with full rule traces",
-      "Olostep market research verifies prices on cited pages directly; Crustdata company sourcing enforces per-call and rolling 24h credit ceilings",
-      "Guarded tool layer enforcing allow-list, granted scopes, destructiveness blocks, idempotency keys, and audit logs",
-      "After the order goes out, the run waits for real input: the vendor confirms, declines, or invoices through a signed private link, and the requester or a manager records what arrived",
-      "Three-way match of order, delivery, and invoice on quantity, condition, unit price, and total; a difference goes to a manager, and a corrected invoice reruns the match",
-    ],
-    architecture: {
-      summary:
-        "Next.js 16 App Router console proxying to a FastAPI workflow engine backed by PostgreSQL 16, Alembic migrations, and background thread-pool runners.",
-      pipeline: [
-        { stage: "01 Intake & Plan", detail: "LLM or heuristic extraction, then a plan from live policies & vendors" },
-        { stage: "02 Policy & Market", detail: "Runtime policy rules + Olostep/Crustdata tools" },
-        { stage: "03 Guarded Tools", detail: "Allow-list, scopes, idempotency & credit ceiling" },
-        { stage: "04 Decision & ERP", detail: "Level 1/2/3 gate -> RBAC approval -> native ERP" },
-        { stage: "05 Vendor & Match", detail: "Vendor answer, delivery record & three-way invoice match" },
-      ],
-      boundaries: [
-        "Conditional UPDATE + unique workflows.request_id index guarantees two workers cannot start the same request twice.",
-        "The budget check and the reservation are one locked operation, made before the order is sent, so concurrent runs cannot overspend a cost centre together.",
-        "No workflow is granted accounting.release_payment, the only destructive tool, so any call to it is blocked and audited. FlowForge stops at a matched invoice; it does not pay vendors.",
-        "Without API keys, each part falls back and says so: rule-based extraction, a simulated market check that cannot change an outcome, and empty Crustdata results.",
-      ],
-    },
-    decisions: [
-      {
-        choice: "Model additional departments as data specs via Workflow Builder",
-        rationale:
-          "Proves the engine's abstractions generalize across functions (Expense, IT Access, Invoices) without duplicating state-machine or approval plumbing.",
-      },
-      {
-        choice: "Enforce tool credit ceilings and idempotency keys before external API calls",
-        rationale:
-          "Credit ceilings are checked before anything is spent, and once a call has completed, a retried step replays its stored result instead of paying Crustdata or sending the email again.",
-      },
-      {
-        choice: "Build PostgreSQL-backed native ERP/CRM/HR systems of record",
-        rationale:
-          "Makes end-to-end PO commitments, cost-center budgets, and replayable policy simulations fully verifiable without faking external SaaS webhooks.",
-      },
-    ],
-    challenges: [
-      "Preventing double execution when two clicks or background threads race on the same workflow required conditional atomic UPDATE claims plus renewable database leases for crash recovery.",
-      "Market benchmark checks via Olostep needed strict validation: figures not present verbatim on opened source pages are discarded rather than trusted from snippet text.",
-      "Password resets needed to bump session_version so previously issued JWT session cookies invalidate immediately.",
-      "An earlier version generated the vendor's confirmation and the invoice itself, so its three-way match compared a purchase order with its own total. The run now waits until the vendor, or a named member of staff, supplies them.",
-      "Crash recovery used to look for interrupted runs once, at start-up, while the dead process still held their leases, so those runs were skipped for good. The repeating sweep fixed that.",
-    ],
-    security: [
-      "bcrypt password hashing, JWT sessions with session_version invalidation, and DB-backed per-IP/account login throttling",
-      "Streamed request-body cap (256 KB) counting bytes during upload so chunked requests cannot slip past it",
-      "Strict tool registry checking step allow-lists, per-workflow scopes, and destructiveness locks before execution",
-      "Hash-chained append-only audit_events recording inputs, outputs, credit spend, and who decided each approval, with separation of duties on purchase approvals",
-      "Vendor links are signed over the order and its vendor, open that one order only, and stop working if the vendor is replaced",
-    ],
-    results: [
-      "GitHub Actions CI runs ESLint, frontend tests (@testing-library/react), Next.js production build, Ruff lint, backend pytest against SQLite AND real PostgreSQL 16, plus a Docker container smoke test.",
-      "Live demonstration deployed on Render (flowforge-0jl1.onrender.com).",
-      "Policy simulator replays threshold changes against historical runs without mutating database state.",
-    ],
-    future: [
-      "Promote the in-process thread-pool runner to a dedicated multi-worker queue when scaling across replicas.",
-      "Extend SMTP email delivery beyond at-least-once semantics for environments unable to use Resend idempotency keys.",
-      "Add real OAuth/connector adapters on top of the guarded tool interface, starting with HR: new-hire checks currently run against FlowForge's own directory.",
-      "Read invoices from PDFs or a mailbox; today the vendor or staff type them into a form.",
-    ],
-    tech: [
-      "Next.js 16",
-      "React 19",
-      "Tailwind CSS",
-      "FastAPI",
-      "Python",
-      "PostgreSQL",
-      "Alembic",
-      "OpenAI-compatible LLM",
-      "Docker",
-      "GitHub Actions",
-    ],
-    status: "Live demo · PostgreSQL 16 CI",
-    github: "https://github.com/aayush-as69/FlowForge",
-    liveDemo: "https://flowforge-0jl1.onrender.com",
-    shot: "/projects/flowforge.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
-    reflection:
-      "The sharpest lesson in FlowForge is that reliability in agentic apps has very little to do with prompt phrasing — it comes from conditional UPDATE locks, idempotency ledgers keyed by step and arguments, credit caps checked before spend, and deterministic code owning every threshold and approval boundary.",
   },
   {
     name: "BrandGuard",
