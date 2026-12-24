@@ -106,7 +106,7 @@ export const projects = [
     context: "Solo build · CodeFrontier Hackathon (Round 2)",
     tagline: "Evidence-backed project knowledge transfer",
     summary:
-      "Every claim in a handover links to its source quote, passes mechanical verification, and waits for human approval before release.",
+      "Every claim in a handover links to its source quote, is checked mechanically and labelled, and waits for human approval before release.",
     problem:
       "When a teammate leaves a project, the code stays behind while ownership, rationale, and hidden risks vanish across meeting notes, chat threads, and task boards. Naive LLM summaries smooth over uncertainty and invent rationale that no team member actually wrote.",
     solution:
@@ -131,7 +131,7 @@ export const projects = [
       ],
       boundaries: [
         "Browser never calls external LLM providers directly; confidential chunks are withheld from remote extraction by default.",
-        "Authorization is enforced server-side across four clearances (admin, approver, viewer, restricted), failing closed on unknown sensitivity.",
+        "Authorization is enforced server-side for four roles (admin, approver, viewer, restricted), each with a sensitivity clearance, failing closed on unknown sensitivity.",
         "CSP restricts scripts and styles to 'self' (default-src 'self'; style-src 'self').",
       ],
     },
@@ -139,7 +139,7 @@ export const projects = [
       {
         choice: "Separate mechanical verification from extraction",
         rationale:
-          "Treats both rule-based and LLM extractors as untrusted proposers. Even a hallucinating model cannot promote an unsupported claim to Quote-verified.",
+          "Treats both rule-based and LLM extractors as untrusted proposers. Only the verifier sets labels, so a model that invents a quote cannot get its claim marked Quote-verified.",
       },
       {
         choice: "Server-rendered FastAPI + Jinja2 with strict CSP",
@@ -153,7 +153,7 @@ export const projects = [
       },
     ],
     challenges: [
-      "Evaluation testing caught a failure mode where an LLM echoed a secret inside a claim statement or quote, bypassing ingestion masking. Added post-extraction secret masking before database writes and logged masked counts.",
+      "Evaluation with scripted model replies caught a failure mode: a secret echoed inside a claim statement or quote would have bypassed ingestion masking. Added post-extraction secret masking before database writes and logged masked counts.",
       "Role clearance SQL ranking needed fail-closed defaults so malformed sensitivity strings escalate above viewer clearance instead of leaking down.",
       "Login throttling behind proxies required escaping SQL LIKE wildcards on attacker-controllable client IPs and tracking server-side session revocation records.",
     ],
@@ -161,17 +161,18 @@ export const projects = [
       "PBKDF2-HMAC-SHA256 password hashing with per-password salt and dummy-hash timing balance for unknown users",
       "Signed Starlette session cookies backed by revocable server-side user_sessions rows + constant-time CSRF checks",
       "Database-backed failed-login throttling plus process-local rate limiting and strict Permissions-Policy headers",
-      "Pattern-based secret and PII masking before storage and before optional remote LLM calls",
+      "Pattern-based secret masking before storage, so an optional remote LLM only sees masked text; emails and phone numbers are hidden from viewer and restricted roles in the handover",
     ],
     results: [
       "CI verifies the full suite against both SQLite and PostgreSQL 16 alongside Chromium Playwright E2E tests and pip-audit.",
-      "Documented rules-v1 evaluation baseline: 100% notes/tasks recall (5/5), 100% quote-check label accuracy (13/13), 6/6 scripted hallucinations blocked from Verified, and 0/8 secret leaks.",
+      "Extraction with the rules engine on the labelled set in data/eval: all 8 note and task items found, but none of the 9 chat items, so 8 of 17 overall (47%). Reading chat needs the optional LLM extractor, which has not been measured on a live model.",
+      "Trust checks on a small set of synthetic fixtures: 13/13 quote-check labels correct, 6/6 scripted hallucinations kept below Quote-verified, and no secret leaks in 8 cases.",
       "Live deployment running on Render with an interactive six-step /tour using synthetic CampusEvents data.",
     ],
     future: [
       "Benchmark live LLM extraction recall on chat transcripts (app.quality --engine llm) against the established rules baseline.",
       "Replace process-local request rate limiting with a shared store when scaling beyond a single web worker.",
-      "Automate backup-and-restore drills against the hosted PostgreSQL instance.",
+      "Run the weekly backup-and-restore workflow against the hosted PostgreSQL instance; the drill has only been run on local PostgreSQL 16 so far.",
     ],
     tech: [
       "Python",
@@ -190,6 +191,8 @@ export const projects = [
     github: "https://github.com/aayush-as69/Handover",
     liveDemo: "https://handover-6s91.onrender.com",
     shot: "/projects/handover.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
       "Handover began with research — five survey and eight interview responses before writing code — so the workflow matched real team transitions. The rule I carried forward is that AI can propose a claim, but only a person should publish it. Next time, I would put the workflow in front of someone outside the project much earlier: a handoff tool has to make sense to someone with zero prior context.",
   },
@@ -204,7 +207,7 @@ export const projects = [
     problem:
       "Client inquiries arrive full of undefined adjectives ('modern', 'ASAP', 'flexible budget') and missing scope boundaries. Typical AI brief generators invent plausible answers to fill gaps, hiding unresolved risks until development is already underway.",
     solution:
-      "BriefReady runs a deterministic rules engine (or optional Claude proposals) through an independent quote verifier that checks exact character positions in the source text. Confirmed items link to verbatim spans, vague terms become prioritized client questions, and client replies update open decisions through a diff-reviewed Answer-back loop.",
+      "BriefReady runs a deterministic rules engine (or optional proposals from Claude or an OpenAI-compatible model) through an independent quote verifier that checks exact character positions in the source text. Confirmed items link to verbatim spans, vague terms become prioritized client questions, and client replies update open decisions through a diff-reviewed Answer-back loop.",
     description:
       "A stateless Flask and vanilla-JavaScript intake workspace requiring no database or API key. Every requirement keeps its own edit history, named sign-off tracking flags stale wording changes, and an append-only hash-chained audit log records every edit.",
     highlights: [
@@ -213,19 +216,20 @@ export const projects = [
       "Answer-back loop matches client replies by topic, previews every change before applying, and supports single-click reply undo",
       "Exports re-verified briefs to Markdown, plain text, PDF, and Word (.docx) with client wording preserved separately from user edits",
       "Zero accounts, zero stored requests, optional local draft recovery, and built-in doctor health command",
+      "Early support for romanised Hinglish such as 'kuch modern sa' and 'Diwali se pehle', read as cautiously as English",
     ],
     architecture: {
       summary:
         "Stateless Python 3.11 + Flask backend paired with zero-build modular ES JavaScript and a Next.js preview host.",
       pipeline: [
         { stage: "01 Intake", detail: "In-memory text or .txt/.md/.eml/.docx parsing" },
-        { stage: "02 Extraction", detail: "Deterministic rules or masked Claude proposals" },
+        { stage: "02 Extraction", detail: "Deterministic rules or optional masked AI proposals" },
         { stage: "03 Quote Verifier", detail: "Exact substring & character-offset verification" },
         { stage: "04 Brief & Reply", detail: "Tension detection, Answer-back & re-verified export" },
       ],
       boundaries: [
         "Server stores nothing across requests; client state resides in memory (or opt-in browser storage).",
-        "When optional Claude mode is enabled, emails and phone numbers are masked before sending, and model output passes the exact same verifier.",
+        "When an optional AI mode is on (Claude or any OpenAI-compatible API), emails and phone numbers are masked before sending, and model output passes the exact same verifier.",
         "Exports re-verify client quotations against submitted source text on the server prior to rendering PDF/DOCX.",
       ],
     },
@@ -243,27 +247,29 @@ export const projects = [
       {
         choice: "Separate client wording from editor edits",
         rationale:
-          "Prevents user clarifications from ever being mislabeled as client-approved scope and invalidates prior sign-offs if wording shifts.",
+          "Prevents user clarifications from ever being mislabeled as client-approved scope and flags prior sign-offs if the wording changes afterwards.",
       },
     ],
     challenges: [
-      "Handling Answer-back corrections and retractions without false positives (e.g., distinguishing 'no longer need the mobile app' from 'don't forget mobile responsiveness') required strict correction-cue rules and comprehensive reply unit tests.",
-      "Ambiguous currencies, non-ISO dates ('04/05'), and relative phrases ('next Friday') had to be forced into Unclear rather than guessed silently.",
+      "Handling Answer-back corrections and retractions without false positives (e.g., distinguishing 'we no longer need the mobile app' from 'don't forget the deadline') required strict correction-cue rules and comprehensive reply unit tests.",
+      "Budgets with no currency ('around 50k'), ambiguous dates ('05/06/2027'), and relative phrases ('next Friday') had to be forced into Unclear rather than guessed silently.",
       "Preventing round-trip tampering meant verifier.py re-checks client-supplied items against raw source documents on every reply and export.",
+      "Two live-model runs showed models confirming values the rules read as ambiguous, such as '2-3 lakhs'. A rules veto now keeps those items Unclear, with their question.",
     ],
     security: [
       "Zero server-side persistence of pasted messages or uploaded .txt/.md/.eml/.docx files (read purely in memory)",
-      "Contact masking (email/phone) prior to optional Claude API calls",
-      "Hash-chained append-only audit log detecting external tampering in exported logs",
+      "Contact masking (email/phone) prior to optional AI calls",
+      "Append-only, hash-chained audit log that flags entries changed, removed, or reordered outside the app; it is a consistency check, not a signature",
       "Automated axe-core accessibility verification and per-process rate limiting",
     ],
     results: [
-      "603/603 checks passing across 66 synthetic test requests and 6 client replies via scripts/evaluate.py (rules-only baseline; synthetic test coverage, not real-world accuracy).",
-      "428 automated tests covering core parsing, verification invariants, Answer-back edge cases, browser E2E, JS modules, and axe-core accessibility checks.",
-      "Live preview deployed on Vercel (brief-ready-pied.vercel.app) alongside multi-job GitHub Actions CI.",
+      "693/693 checks passing across 74 synthetic test requests and 8 client replies via scripts/evaluate.py (rules-only baseline; synthetic test coverage, not real-world accuracy).",
+      "In recorded runs with two live models, every Confirmed quote stayed exact. Even with the rules as a safety net, they passed about 95% of the checks that the rules alone pass in full, so rules-only stays the default.",
+      "578 automated tests covering core parsing, verification invariants, Answer-back edge cases, browser E2E, JS modules, and axe-core accessibility checks.",
+      "Live demo on Vercel (brief-ready-ls6b-two.vercel.app), running rules-only, alongside multi-job GitHub Actions CI.",
     ],
     future: [
-      "Support multi-currency range parsing without explicit budget keywords (documented gap cur-gbp-range).",
+      "Widen Hinglish coverage beyond the common phrases it reads today.",
       "Expand non-Latin PDF glyph export beyond Western European character coverage.",
       "Evaluate against a consented, anonymized corpus of real agency intake threads.",
     ],
@@ -277,20 +283,20 @@ export const projects = [
       "node:test",
       "Vercel",
     ],
-    status: "Live demo · 603/603 eval checks",
+    status: "Live demo · 693/693 synthetic checks",
     github: "https://github.com/aayush-as69/BriefReady",
-    liveDemo: "https://brief-ready-pied.vercel.app",
+    liveDemo: "https://brief-ready-ls6b-two.vercel.app",
     shot: "/projects/briefready.webp",
     shotWidth: 1440,
     shotHeight: 900,
     reflection:
-      "Designing BriefReady around a zero-trust verifier changed how every feature worked: instead of prompting an LLM to 'be careful', verifier.py mechanically rejects anything without an exact character offset. That makes the deterministic baseline predictable and testable across 603 checks, while keeping optional AI strictly advisory.",
+      "Designing BriefReady around a zero-trust verifier changed how every feature worked: instead of prompting an LLM to 'be careful', verifier.py mechanically rejects anything without an exact character offset. That makes the deterministic baseline predictable and easy to test, while keeping optional AI strictly advisory.",
   },
   {
     name: "FlowForge",
     slug: "flowforge",
     category: "AI Agents · Business Automation",
-    context: "Team STARTEND · Homingo Hackathon",
+    context: "Solo build · Homingo Hackathon",
     tagline: "Automate the function, not just the task",
     summary:
       "End-to-end business workflow engine where AI gathers context and deterministic policy code controls autonomy, approvals, and spend.",
@@ -299,27 +305,31 @@ export const projects = [
     solution:
       "FlowForge models entire business functions as durable, resumable workflows on a single PostgreSQL-backed engine. Procurement and Company Sourcing run as native handlers while Expense Approval, IT Access, and Invoice Processing ship as pure Workflow Builder data specs.",
     description:
-      "A Next.js 16 and FastAPI automation console backed by PostgreSQL 16. A plain-English request becomes a policy-checked, market-verified workflow with Level 1/2/3 autonomy, guarded external tool execution, and a hash-chained audit trail.",
+      "A Next.js 16 and FastAPI automation console backed by PostgreSQL 16. A plain-English request becomes a policy-checked workflow with market price research, Level 1/2/3 autonomy, guarded external tool execution, and a hash-chained audit trail.",
     highlights: [
-      "Single workflow engine supporting rewind, retry, conditional skips, and crash-safe resume via DB ownership leases",
+      "Single workflow engine supporting rewind, retry, and conditional skips; a sweep every 30 seconds resumes runs whose database ownership lease has expired",
       "Five functions shipped: Procurement and Company Sourcing in code; Expense Approval, IT Access, and Invoice Processing as Workflow Builder data specs",
       "Level 1 (auto_execute), Level 2 (review), and Level 3 (human_decision) autonomy computed from policies and thresholds with full rule traces",
       "Olostep market research verifies prices on cited pages directly; Crustdata company sourcing enforces per-call and rolling 24h credit ceilings",
       "Guarded tool layer enforcing allow-list, granted scopes, destructiveness blocks, idempotency keys, and audit logs",
+      "After the order goes out, the run waits for real input: the vendor confirms, declines, or invoices through a signed private link, and the requester or a manager records what arrived",
+      "Three-way match of order, delivery, and invoice on quantity, condition, unit price, and total; a difference goes to a manager, and a corrected invoice reruns the match",
     ],
     architecture: {
       summary:
         "Next.js 16 App Router console proxying to a FastAPI workflow engine backed by PostgreSQL 16, Alembic migrations, and background thread-pool runners.",
       pipeline: [
-        { stage: "01 Intake & Plan", detail: "LLM or heuristic extraction into structured request" },
+        { stage: "01 Intake & Plan", detail: "LLM or heuristic extraction, then a plan from live policies & vendors" },
         { stage: "02 Policy & Market", detail: "Runtime policy rules + Olostep/Crustdata tools" },
         { stage: "03 Guarded Tools", detail: "Allow-list, scopes, idempotency & credit ceiling" },
         { stage: "04 Decision & ERP", detail: "Level 1/2/3 gate -> RBAC approval -> native ERP" },
+        { stage: "05 Vendor & Match", detail: "Vendor answer, delivery record & three-way invoice match" },
       ],
       boundaries: [
         "Conditional UPDATE + unique workflows.request_id index guarantees two workers cannot start the same request twice.",
-        "AI agents never receive destructive tools (accounting.release_payment is blocked unconditionally).",
-        "Without external API keys (LLM_API_KEY, OLOSTEP_API_KEY, CRUSTDATA_API_KEY), FlowForge drops into clearly labeled heuristic/simulated modes that cannot alter financial outcomes.",
+        "The budget check and the reservation are one locked operation, made before the order is sent, so concurrent runs cannot overspend a cost centre together.",
+        "No workflow is granted accounting.release_payment, the only destructive tool, so any call to it is blocked and audited. FlowForge stops at a matched invoice; it does not pay vendors.",
+        "Without API keys, each part falls back and says so: rule-based extraction, a simulated market check that cannot change an outcome, and empty Crustdata results.",
       ],
     },
     decisions: [
@@ -331,7 +341,7 @@ export const projects = [
       {
         choice: "Enforce tool credit ceilings and idempotency keys before external API calls",
         rationale:
-          "Prevents retry loops or concurrent requests from double-spending Crustdata credits or double-sending Resend/SMTP emails.",
+          "Credit ceilings are checked before anything is spent, and once a call has completed, a retried step replays its stored result instead of paying Crustdata or sending the email again.",
       },
       {
         choice: "Build PostgreSQL-backed native ERP/CRM/HR systems of record",
@@ -343,12 +353,15 @@ export const projects = [
       "Preventing double execution when two clicks or background threads race on the same workflow required conditional atomic UPDATE claims plus renewable database leases for crash recovery.",
       "Market benchmark checks via Olostep needed strict validation: figures not present verbatim on opened source pages are discarded rather than trusted from snippet text.",
       "Password resets needed to bump session_version so previously issued JWT session cookies invalidate immediately.",
+      "An earlier version generated the vendor's confirmation and the invoice itself, so its three-way match compared a purchase order with its own total. The run now waits until the vendor, or a named member of staff, supplies them.",
+      "Crash recovery used to look for interrupted runs once, at start-up, while the dead process still held their leases, so those runs were skipped for good. The repeating sweep fixed that.",
     ],
     security: [
       "bcrypt password hashing, JWT sessions with session_version invalidation, and DB-backed per-IP/account login throttling",
-      "Streamed request-body cap (256 KB) counting bytes during upload so chunked headers cannot exhaust memory",
+      "Streamed request-body cap (256 KB) counting bytes during upload so chunked requests cannot slip past it",
       "Strict tool registry checking step allow-lists, per-workflow scopes, and destructiveness locks before execution",
-      "Hash-chained append-only audit_events recording inputs, outputs, credit spend, and approval separation of duties",
+      "Hash-chained append-only audit_events recording inputs, outputs, credit spend, and who decided each approval, with separation of duties on purchase approvals",
+      "Vendor links are signed over the order and its vendor, open that one order only, and stop working if the vendor is replaced",
     ],
     results: [
       "GitHub Actions CI runs ESLint, frontend tests (@testing-library/react), Next.js production build, Ruff lint, backend pytest against SQLite AND real PostgreSQL 16, plus a Docker container smoke test.",
@@ -358,7 +371,8 @@ export const projects = [
     future: [
       "Promote the in-process thread-pool runner to a dedicated multi-worker queue when scaling across replicas.",
       "Extend SMTP email delivery beyond at-least-once semantics for environments unable to use Resend idempotency keys.",
-      "Add real OAuth/connector adapters on top of the guarded tool interface.",
+      "Add real OAuth/connector adapters on top of the guarded tool interface, starting with HR: new-hire checks currently run against FlowForge's own directory.",
+      "Read invoices from PDFs or a mailbox; today the vendor or staff type them into a form.",
     ],
     tech: [
       "Next.js 16",
@@ -406,9 +420,9 @@ export const projects = [
       summary:
         "Flask 3.x + SQLite workspace with deterministic rules/pixel modules, background AI thread with strict citation validation, and server-side RBAC.",
       pipeline: [
-        { stage: "01 Parse & Mask", detail: "DOCX/PDF/TXT ingestion + PII/handle masking" },
+        { stage: "01 Draft & Guidelines", detail: "Pasted copy + image files; guidelines imported from DOCX/PDF/TXT" },
         { stage: "02 Deterministic", detail: "Text rules + Pillow/NumPy pixel measurements" },
-        { stage: "03 Verified AI", detail: "Optional judge must cite real rule & content span" },
+        { stage: "03 Verified AI", detail: "Optional judge sees masked text, must cite real rule & span" },
         { stage: "04 Sign-Off", detail: "Server checks all findings resolved; locks draft" },
       ],
       boundaries: [
@@ -446,7 +460,7 @@ export const projects = [
       "PII/contact/handle masking prior to optional LLM tone review",
     ],
     results: [
-      "Automated test suite of ~225–285 tests (including test_quality.py, test_rewrite.py, test_pixels.py, and Playwright Chromium E2E) verified across Python 3.11, 3.12, and 3.13 in GitHub Actions plus pip-audit.",
+      "311 automated tests, including checked rewrites, pixel measurements, and Playwright browser journeys. GitHub Actions runs the suite on Python 3.11, 3.12, and 3.13, the browser tests in their own job, and pip-audit.",
       "Live Brewline Coffee demo deployed on Render (brandguard-demo.onrender.com) with guided tour and deployment smoke-test script.",
     ],
     future: [
@@ -470,36 +484,38 @@ export const projects = [
     github: "https://github.com/aayush-as69/BrandGuard",
     liveDemo: "https://brandguard-demo.onrender.com",
     shot: "/projects/brandguard.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
-      "BrandGuard's deterministic core made it easy to write strict regression tests for rules, checked rewrites, and pixel measurements (~225+ tests in CI). Deploying the live Brewline Coffee demo on Render turned out to be just as valuable — letting visitors walk a draft from finding to sign-off in one click instead of cloning locally.",
+      "BrandGuard's deterministic core made it easy to write strict regression tests for rules, checked rewrites, and pixel measurements. Deploying the live Brewline Coffee demo on Render turned out to be just as valuable — letting visitors walk a draft from finding to sign-off in the browser instead of cloning locally.",
   },
   {
     name: "MaskChat",
     slug: "maskchat",
     category: "Full-Stack · Social Good",
-    context: "Independent MERN Architecture Rebuild",
+    context: "College mini project · Team of four",
     tagline: "Privacy-first peer mentorship for campus communities",
     summary:
       "Anonymous real-time mentorship matching students with verified senior mentors without exposing personal identities.",
     problem:
       "Students often avoid asking academic or career questions when reaching out to seniors exposes their real name and profile — while open anonymous chats invite impersonation, spam, and unmoderated abuse.",
     solution:
-      "MaskChat separates internal identity from public session aliases on the server, verifies mentors via admin-reviewed institutional ID uploads, dispatches requests across a persisted matching queue (top 3 ranked mentors simultaneously), and runs real-time Socket.IO chat behind strict membership and content checks.",
+      "MaskChat separates internal identity from each user's stable public alias on the server, verifies mentors via admin-reviewed institutional ID uploads, dispatches requests across a persisted matching queue (top 3 ranked mentors simultaneously), and runs real-time Socket.IO chat behind strict membership and content checks.",
     description:
-      "A MERN-stack platform (React 18, Vite, Express, MongoDB, Socket.IO) engineered around the server as the trust boundary — supporting 1:1 mentoring, group sessions, institution-scoped forums, moderation evidence views, and optional Prometheus metrics.",
+      "A MERN-stack platform (React 19, Vite, Express, MongoDB, Socket.IO) engineered around the server as the trust boundary — supporting 1:1 mentoring, group sessions, institution-scoped forums, moderation evidence views, and optional Prometheus metrics.",
     highlights: [
       "Identity separation: stable anonymous aliases in chat while real profiles remain strictly server-side",
       "Persisted matching queue ranks mentors by institution, topic, language, and weekly slots, offering requests to top 3 mentors simultaneously",
-      "Mentor onboarding gates visibility behind signature-verified institutional ID uploads (stored outside web root) and admin approval",
+      "Mentor onboarding gates visibility behind institutional ID uploads (file type checked, stored outside web root) and admin approval",
       "Authenticated Socket.IO rooms re-check membership and mentor approval on every send and disconnect live sockets on logout or ban",
       "Contact-detail blocking across chat, notes, and forums plus moderation audit trails and optional Redis horizontal scaling",
     ],
     architecture: {
       summary:
-        "React 18 + Vite SPA communicating over REST + Socket.IO with an Express API, MongoDB/Mongoose persistence, matching worker, and optional Redis adapter.",
+        "React 19 + Vite SPA communicating over REST + Socket.IO with an Express API, MongoDB/Mongoose persistence, matching worker, and optional Redis adapter.",
       pipeline: [
-        { stage: "01 Auth & Alias", detail: "HttpOnly JWT cookie + CSRF + anonymous alias map" },
-        { stage: "02 Mentor Gate", detail: "Signature-checked ID upload -> admin approval" },
+        { stage: "01 Auth & Alias", detail: "HttpOnly JWT cookie + CSRF + anonymous alias" },
+        { stage: "02 Mentor Gate", detail: "ID upload with file-type check -> admin approval" },
         { stage: "03 Match Worker", detail: "Persisted queue offers top 3 ranked mentors" },
         { stage: "04 Realtime Chat", detail: "Socket.IO membership check + contact filter" },
       ],
@@ -513,10 +529,10 @@ export const projects = [
       {
         choice: "Rebuild from ephemeral in-memory sessions to persisted MERN queues & audit logs",
         rationale:
-          "Ephemeral rooms made moderation impossible after a session closed. Persisting conversation records and matching queues enables accountability alongside anonymity.",
+          "By default the first version kept chats in memory, so moderators had little to review once a session closed. Persisting conversation records and matching queues enables accountability alongside anonymity.",
       },
       {
-        choice: "Re-verify membership and revocation state on Socket.IO events",
+        choice: "Re-check membership on every message and disconnect sockets on logout or ban",
         rationale:
           "Prevents a banned or logged-out user with an open WebSocket from continuing to emit messages into an active mentorship room.",
       },
@@ -527,24 +543,24 @@ export const projects = [
       },
     ],
     challenges: [
-      "Balancing strict student anonymity with moderator accountability required keeping real identities decoupled in server storage while preserving immutable report evidence packets.",
+      "Balancing student anonymity with moderator accountability: moderators see aliases, the reported message, and a few messages either side of it, and every time they open that evidence it is written to the audit log.",
       "Two-sided rating validation: ensuring ratings can only be submitted after genuine two-way message exchange rather than one-sided spam.",
-      "Documented offline environment limitations during initial test verification where MongoDB-backed API integration suites require a dedicated MONGO_TEST_URI instance.",
+      "The first test report covered only a handful of unit tests; the API, MongoDB, and Socket.IO flows had not been run. CI now starts MongoDB, Redis, and an S3-compatible server so the integration tests run on every pull request.",
     ],
     security: [
       "bcrypt password hashing, HttpOnly JWT session cookies, Helmet headers, exact-origin CORS, and double-submit CSRF validation",
       "Zod schema validation on REST payloads + authentication rate limits + Socket.IO per-event throttling",
-      "Institutional ID signature validation (JPEG/PNG/PDF, 5 MB cap) and automatic document deletion upon rejection",
+      "File-signature check on institutional ID uploads (JPEG/PNG/PDF, 5 MB cap) and automatic document deletion upon rejection",
       "Server-side AI gateway keeping provider keys off the browser and rejecting email/phone patterns",
     ],
     results: [
-      "Deployed demo available (mask-chat-mern.vercel.app) alongside documented runbooks, security model, and feature-parity audit.",
-      "Pure-Node unit tests verify matching ranking logic and observability thresholds; production client bundle and MongoDB integration harnesses documented in docs/FINAL_TEST_REPORT.md.",
+      "Web client deployed on Vercel (mask-chat-mern.vercel.app), with documented runbooks, security model, and feature-parity audit in the repository.",
+      "CI runs server and client unit tests, integration tests against real MongoDB, Redis, and S3-compatible storage, a client build, and a smoke test of the API's Docker image.",
     ],
     future: [
-      "Connect live institutional OIDC/SSO provider verification (institutionVerifiedAt) for campus production rollout.",
-      "Execute full Socket.IO two-instance Redis adapter integration tests in CI with dedicated MongoDB + Redis services.",
-      "Add automated E2E coverage for the mentor approval and moderation escalation paths.",
+      "Test the built-in OIDC sign-in against a real college identity provider; so far it has only run against a mock one.",
+      "Add automated browser E2E coverage for the mentor approval and moderation escalation paths.",
+      "Run load tests and a small pilot with real students; neither has been done yet.",
     ],
     tech: [
       "React",
@@ -557,7 +573,7 @@ export const projects = [
       "GitHub Actions",
       "Vercel",
     ],
-    status: "Pilot-stage · live demo",
+    status: "Working prototype · live demo",
     github: "https://github.com/aayush-as69/MaskChat-MERN",
     liveDemo: "https://mask-chat-mern.vercel.app",
     shot: "/projects/maskchat.webp",
@@ -573,40 +589,40 @@ export const projects = [
     context: "Team BitBenders (Backend Lead) · HackBase HackDays Ed. 2",
     tagline: "Civic complaints, triaged by AI and checked by a trust layer",
     summary:
-      "Routes citizen text, voice, photo, and GPS reports to Greater Noida wards and departments through a server-side AI trust layer.",
+      "Routes citizen text, voice, photo, and GPS reports to wards and departments through a server-side AI trust layer.",
     problem:
       "Municipal complaints arrive incomplete, misrouted, or duplicated, while blindly trusting an LLM to dispatch city crews risks sending urgent safety issues to the wrong department or losing tracking history.",
     solution:
       "TerraSync treats Gemini strictly as an advisory recommender. Citizens submit complaints via text or browser voice with GPS and photos; Flask validates AI classifications against live database categories, departments, confidence gates, and duplicates before auto-routing, while low-confidence items drop cleanly to human triage.",
     description:
-      "A Flask and MySQL 8 civic operations platform built with Team BitBenders — spanning citizen reporting, ward polygon matching, supervisor command maps, field repair verification, SLA escalation workers, and a PII-anonymized transparency view.",
+      "A Flask and MySQL 8 civic operations platform built with Team BitBenders — spanning citizen reporting, optional ward polygon matching, supervisor command maps, field repair verification, SLA escalation workers, and a community feed that leaves out personal details.",
     highlights: [
       "Server-side AI trust policy checks schema, live DB categories/departments, duplicate signals, and confidence thresholds before auto-routing",
-      "Three-tier resilience: primary Gemini model -> fallback Gemini model -> deterministic local fallback so reporting never blocks on AI",
-      "Transactional MySQL notification_jobs and SLA escalation workers using row locks (SKIP LOCKED / atomic claims) and rate-limit backoff",
+      "Three-tier resilience: primary Gemini model -> fallback Gemini model -> deterministic local fallback so a report is still filed when AI is down",
+      "SMS jobs and SLA escalations run in a separate worker that claims MySQL rows with row locks (SKIP LOCKED) and backs off when the SMS provider rate-limits",
       "Full lifecycle (Reported -> Acknowledged -> In Progress -> Resolved -> Verified) with citizen verification of repair photos",
-      "Geospatial ward detection from WGS84 boundaries plus scoped supervisor dashboards and PII-suppressed heatmaps",
+      "Ward detection when a WGS84 boundary file is supplied (otherwise the citizen picks the ward), plus supervisor dashboards scoped by department",
     ],
     architecture: {
       summary:
         "Flask application + background CLI operations worker backed by MySQL 8, private evidence image storage, Gemini advisory API, and Console/Twilio SMS adapters.",
       pipeline: [
-        { stage: "01 Citizen Report", detail: "Text/voice + photo + GPS matched to ward" },
+        { stage: "01 Citizen Report", detail: "Text/voice + photo + GPS with a confirmed ward" },
         { stage: "02 Advisory AI", detail: "Budget-reserved Gemini call with prompt-injection quoting" },
         { stage: "03 Trust Policy", detail: "Schema, live FK, duplicate & confidence gates" },
         { stage: "04 Ops & Worker", detail: "MySQL case state, SLA worker & citizen verification" },
       ],
       boundaries: [
         "Browser never communicates with Gemini; per-citizen and global Gemini request budgets are reserved in MySQL before calling the provider.",
-        "Department supervisors only see their department's cases; public transparency endpoints suppress PII and cells with fewer than three distinct reporters.",
+        "Department supervisors only see their department's cases; the community feed leaves out names, descriptions, photos, and exact locations, and hotspot reports hide cells with fewer than three distinct reporters.",
         "Revision numbers protect staff updates from overwriting concurrent edits on stale tabs.",
       ],
     },
     decisions: [
       {
-        choice: "Replace daemon threads for SMS and escalations with transactional MySQL jobs",
+        choice: "Replace daemon threads for SMS with transactional MySQL jobs",
         rationale:
-          "Identified in engineering audit that process-local threads lost alerts when Gunicorn recycled workers; row-locked MySQL jobs survive restarts and retry cleanly on 429s.",
+          "An engineering audit found that process-local threads could lose alerts when Gunicorn recycled a worker; row-locked MySQL jobs survive restarts and retry on 429s.",
       },
       {
         choice: "Atomic row locking during OTP verification",
@@ -620,23 +636,24 @@ export const projects = [
       },
     ],
     challenges: [
-      "Hit MySQL error 3823 (a CHECK constraint conflicting with cascading foreign keys) during early schema expansion and resolved missing audit columns before building the supervisor SLA console.",
-      "Post-baseline audit uncovered hardcoded ward assumptions and thread-local SMS dispatch; resolved systematically via migration 006 and MASTER_RELEASE.md verification.",
-      "Preventing prompt injection inside citizen descriptions required quoting untrusted text and validating proposed category/department IDs strictly against live MySQL rows.",
+      "Hit MySQL error 3823 (a CHECK constraint conflicting with cascading foreign keys) during early schema expansion, and had to resolve it before building the supervisor SLA console.",
+      "A later audit found that reports were filed under the citizen's home ward instead of the incident's ward, and that SMS ran on in-process threads. The releases built around migrations 005 and 006 fixed both, and the release docs record the checks.",
+      "Limiting prompt injection inside citizen descriptions required quoting untrusted text and validating proposed category/department IDs strictly against live MySQL rows.",
     ],
     security: [
-      "CSRF protection, citizen/staff OTP & password flows with row-locked code verification",
+      "Same-origin checks on writes and SameSite cookies, plus citizen/staff OTP & password flows with row-locked code verification",
       "Prompt-injection quoting and strict schema/DB-lookup validation of Gemini JSON outputs",
       "Per-citizen and global AI call budgets reserved prior to provider invocation",
-      "Docker + Gunicorn + Caddy HTTPS deployment configuration",
+      "Docker, Gunicorn, and Caddy HTTPS configuration in the repository; there is no public deployment yet",
     ],
     results: [
-      "24 offline unit tests covering schema validation, deterministic fallback, timeouts, prompt-injection quoting, and review policy.",
-      "Superseded the earlier CivicSync prototype with full SLA tracking, operations analytics, and isolated simulated-outage demo mode.",
+      "28 automated tests: most run offline on the AI trust policy, and one walks a full case lifecycle against MySQL 8. CI runs them on a fresh and an upgraded schema, then drives the demo in Chromium.",
+      "Includes SLA tracking, operations reports, and an isolated demo mode that can simulate an AI outage. The demo runs locally with synthetic data.",
     ],
     future: [
-      "Automate live MySQL + worker container integration tests in GitHub Actions alongside existing offline unit tests.",
-      "Connect municipal GIS ward polygons directly to live department directory feeds.",
+      "Check the live Gemini, Twilio, and object storage paths, which the automated tests do not cover.",
+      "Load official ward boundaries, since matching a pin to a ward needs a boundary file that the project does not have yet.",
+      "Split app.py, still one large module, into Flask Blueprints.",
       "Add real-world load benchmarks for concurrent field-worker photo uploads.",
     ],
     tech: [
@@ -651,6 +668,8 @@ export const projects = [
     github: "https://github.com/aayush-as69/terrasync",
     liveDemo: null,
     shot: "/projects/terrasync.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
       "My biggest takeaway from TerraSync was that the AI trust layer only works as well as the database schema and job queues underneath it. Hitting MySQL error 3823 and later refactoring daemon-thread SMS dispatch into row-locked transactional MySQL jobs proved that boring backend foundations determine whether an AI feature is actually reliable.",
   },
@@ -659,92 +678,91 @@ export const projects = [
     slug: "mentiq",
     category: "AI · Adaptive EdTech",
     context: "Independent Full-Stack EdTech Build",
-    tagline: "AI that learns how you learn",
+    tagline: "A private study app that runs on your own computer",
     summary:
-      "Adaptive Class 10 Physics (CBSE / NCERT) tutor powered by a deterministic learner model, misconception detection, and spaced repetition.",
+      "Local-first study app with installable course packs, a deterministic learner model, misconception detection, and spaced repetition.",
     problem:
       "Generic AI chat tutors give students answers without remembering what concepts they missed yesterday or diagnosing systematic mistakes like sign errors or unit conversion slips.",
     solution:
-      "Mentiq isolates pedagogical state in a pure, deterministic JavaScript engine (src/engine) tracking mastery, difficulty calibration, spaced repetition intervals, and named misconceptions across 86 curated Class 10 Physics questions — keeping AI strictly as an optional enhancement for hints and explanations.",
+      "Mentiq isolates pedagogical state in a pure, deterministic JavaScript engine (src/engine) tracking mastery, difficulty calibration, and spaced repetition intervals across 18 bundled study packs, from Class 10 Physics to B.Tech subjects, plus named misconceptions in the packs that define them — keeping AI strictly as an optional enhancement. It runs on the student's own computer with no login.",
     description:
-      "A Next.js 16, React 19, and PostgreSQL/Drizzle application with dedicated student, teacher, and admin portals, timed full-syllabus mock exams, and deterministic fallbacks when no LLM API key is configured.",
+      "A Next.js 16 and React 19 application on embedded PostgreSQL (PGlite) with Drizzle, covering adaptive practice, timed mock exams, notes and documents, revision, and a tutor that works offline when no LLM API key is configured.",
     highlights: [
       "Pure deterministic src/engine: handles grading, mastery updates, difficulty calibration, spaced-review queues, and misconception detection without an LLM",
       "Tracks specific reasoning mistakes (e.g., cm -> m conversion errors) to steer subsequent question selection",
       "Diagnostic onboarding quiz seeds the student's learner model across chapters, followed by timed mock exams and prioritized study plans",
-      "Role-separated portals for students, teachers (class-wide mastery & per-student drill-downs), and admins (syllabus & question-bank CRUD)",
-      "Pluggable OpenAI / Anthropic tutor layer with input validation, rate limits, and full offline/no-key parity",
+      "No accounts: by default the app only answers requests from the same computer, and notes, files, and learning history stay in a local data folder",
+      "Offline tutor that cites the installed packs, with optional local models or the student's own OpenAI / Anthropic / Gemini key",
     ],
     architecture: {
       summary:
-        "Next.js 16 App Router full-stack app using Drizzle ORM + PostgreSQL, pure engine modules, Zod-validated REST handlers, and pluggable AI providers.",
+        "Next.js 16 App Router app served on localhost, using Drizzle ORM + embedded PostgreSQL (PGlite), pure engine modules, Zod-validated REST handlers, and pluggable AI providers.",
       pipeline: [
-        { stage: "01 Content Data", detail: "86 Physics questions organized by concept" },
+        { stage: "01 Study Packs", detail: "Schema-checked packs of concepts, questions & notes" },
         { stage: "02 Pure Engine", detail: "Deterministic grading, mastery & spaced review" },
-        { stage: "03 Services & DB", detail: "PostgreSQL + Drizzle learner snapshots" },
-        { stage: "04 AI Tutor", detail: "Optional OpenAI/Anthropic with fallback hints" },
+        { stage: "03 Services & DB", detail: "PGlite + Drizzle learner records in a local folder" },
+        { stage: "04 AI Tutor", detail: "Offline by default, optional local or own-key models" },
       ],
       boundaries: [
-        "All API handlers wrap authentication, role checks, Zod payload validation, and rate limits through shared lib/http.js middleware.",
-        "Grading and mastery state transitions never depend on LLM output, preventing hallucinated score adjustments.",
-        "Syllabus content lives as structured data (src/content/class10-physics), allowing new subjects without engine changes.",
+        "There is no login, so src/proxy.js checks every page and API request and refuses other hosts and cross-site writes.",
+        "Grading never uses an LLM. If a student turns AI on, it can tag a written explanation with a misconception from the pack's fixed list, which can lower the mastery credit for that answer.",
+        "Syllabus content lives in versioned packs (packs/*.json), allowing new subjects without engine changes.",
       ],
     },
     decisions: [
       {
-        choice: "Keep grading, mastery, and spaced repetition 100% deterministic in src/engine",
+        choice: "Keep grading, mastery, and spaced repetition in deterministic code (src/engine)",
         rationale:
           "Makes pedagogical progression reproducible, instant, and zero-cost, while avoiding LLM grading drift.",
       },
       {
         choice: "Store syllabus & misconceptions as modular content data",
         rationale:
-          "Decouples curriculum expansion (Chemistry, Maths, Classes 9/11/12) from core scheduling and calibration algorithms.",
+          "Decouples curriculum expansion from core scheduling and calibration algorithms; the app grew from one subject to 18 packs this way.",
       },
       {
-        choice: "Provide one-click seeded demo personas alongside classroom join codes",
+        choice: "Move from a hosted app with accounts to one that runs on the student's own computer",
         rationale:
-          "Lets educators and reviewers test the diagnostic onboarding, teacher analytics, and admin tools immediately.",
+          "Notes, files, and learning history stay private and work offline, and there is no server holding student data.",
       },
     ],
     challenges: [
       "Designing misconception patterns that distinguish arithmetic slips from conceptual formula confusion across multi-step numerical Physics problems.",
       "Synchronizing client-side timed mock exam state cleanly with server-side grading and spaced-repetition updates.",
-      "Documented open roadmap items honestly in the repository: expanding automated unit tests directly around src/engine and resolving remaining React-hooks lint warnings in exam components.",
+      "Keeping each subject's progress separate once several packs could be installed: learner models, study plans, and tutor messages first had no subject attached and needed a migration.",
     ],
     security: [
-      "Role-based access control separating student, teacher, and admin API routes",
-      "Zod input validation and centralized error/rate-limit handling in lib/http.js",
-      "Configurable secure session cookies (COOKIE_SECURE) and server-only AI provider keys",
+      "Host checks on page and API requests and Origin checks on writes, to block DNS rebinding and cross-site requests to the local server",
+      "Zod input validation and centralised error handling in lib/http.js",
+      "Saved AI provider keys sit in an encrypted local file and are left out of backups and exports",
     ],
     results: [
-      "Deployed live on Vercel (mentiq-seven.vercel.app) with Student, Teacher, and Admin demo walkthroughs and classroom code 10A-PHY.",
-      "GitHub Actions CI verifies ESLint and Next.js production builds on Node 22.",
+      "Starts with one command (npm start) and bundles 18 study packs, so there is no hosted demo.",
+      "GitHub Actions CI runs the unit, integration, and security tests, ESLint, study pack validation, and a Next.js production build on Node 22.",
     ],
     future: [
-      "Add comprehensive node:test unit suites covering every function inside src/engine.",
-      "Expand curriculum packs beyond Class 10 Physics into Chemistry and Mathematics.",
-      "Add teacher question-bank import/export and weekly progress summaries.",
+      "Run the Playwright end-to-end suite in CI; today it only runs locally.",
+      "Add Class 11 foundation packs and a Theory of Computation pack.",
+      "Sign the desktop installers and add automatic updates.",
     ],
     tech: [
       "Next.js 16",
       "React 19",
       "JavaScript (JSX-only)",
       "Tailwind CSS",
-      "PostgreSQL",
+      "PGlite (PostgreSQL)",
       "Drizzle ORM",
-      "OpenAI / Anthropic",
+      "OpenAI / Anthropic (optional)",
       "GitHub Actions",
-      "Vercel",
     ],
-    status: "Live demo · CI build verified",
+    status: "Runs locally, no login · CI tests and build",
     github: "https://github.com/aayush-as69/mentiq",
-    liveDemo: "https://mentiq-seven.vercel.app",
+    liveDemo: null,
     shot: "/projects/mentiq.webp",
     shotWidth: 1440,
     shotHeight: 900,
     reflection:
-      "Separating the deterministic learning engine from the optional LLM tutor layer made Mentiq genuinely useful even without an API key. The biggest gap still on my roadmap is adding dedicated automated unit tests for src/engine itself so curriculum additions can't regress mastery math.",
+      "Separating the deterministic learning engine from the optional LLM tutor layer made Mentiq genuinely useful even without an API key. Moving it from a hosted, signed-in app to the student's own computer keeps their data private, but it also means visitors have to install it before they can see it work.",
   },
   {
     name: "ExceptionPilot",
@@ -773,11 +791,12 @@ export const projects = [
       pipeline: [
         { stage: "01 Matching", detail: "PO / Invoice / GRN tolerance & risk scoring" },
         { stage: "02 Policy RAG", detail: "Effective-date filter -> lexical / pgvector" },
-        { stage: "03 Packet", detail: "Grounded investigation packet (LLM optional)" },
+        { stage: "03 Packet", detail: "Rule-based investigation with cited policy (no LLM)" },
         { stage: "04 Approval", detail: "Separation of duties -> append-only audit" },
       ],
       boundaries: [
-        "Financial state changes are enforced exclusively in backend domain logic (domain.ts), never via client state.",
+        "Invoice and exception state changes happen only on the server, where user actions are checked against the transition rules in domain.ts, never via client state.",
+        "Investigations are always rule-based; Gemini or OpenAI can only be switched on for policy search and for copilot answers that cite it.",
         "Retrieval confidence scores are explicitly documented as evaluation signals rather than calibrated truth probabilities.",
         "Simulation mode previews sensitive workflow steps without mutating financial state.",
       ],
@@ -789,13 +808,13 @@ export const projects = [
           "Prevents superseded accounting policies from surfacing in active exception investigations.",
       },
       {
-        choice: "Enforce append-only audit tables at the database/Drizzle layer",
+        choice: "Enforce the append-only audit trail with a PostgreSQL trigger",
         rationale:
-          "Ensures before-and-after exception resolutions remain inspectable during later financial reviews.",
+          "The database itself rejects updates and deletes on audit rows, so before-and-after records remain inspectable during later financial reviews.",
       },
     ],
     challenges: [
-      "Designing single-use approval locks and separation-of-duties constraints so the user creating or overriding an exception cannot sign off on its financial threshold.",
+      "Designing single-use approvals and separation of duties so the person who requests an approval cannot also decide it, and a decided approval cannot be replayed.",
       "Pairing optional semantic pgvector retrieval with deterministic lexical search so the application still works cleanly when no embedding provider is configured.",
     ],
     security: [
@@ -808,7 +827,7 @@ export const projects = [
     ],
     future: [
       "Publish a hosted demo environment with pre-seeded synthetic invoices and exceptions.",
-      "Calibrate retrieval confidence thresholds against a larger labeled finance-policy evaluation set.",
+      "Build a labelled set of finance-policy questions and calibrate the retrieval confidence signal against it; none exists yet.",
     ],
     tech: [
       "Next.js",
@@ -840,19 +859,19 @@ export const projects = [
     problem:
       "When hundreds of hackathon repositories ship simultaneously, discovering genuinely interesting implementations and understanding how teams structured them requires wading through noisy README claims.",
     solution:
-      "BharatCode Atlas indexes the 294-project dataset into a fast research workspace with ranked evidence signals — parsing real dependency manifests (package.json, requirements.txt, pyproject.toml, go.mod, Cargo.toml), path segments, and README text in strict order of trust.",
+      "BharatCode Atlas turns the league's published list of 294 projects into a research workspace. Search, filters, and rankings work from the published descriptions, votes, and stars. Opening or comparing a project reads its GitHub repository on demand, trusting dependency manifests (package.json, requirements.txt, pyproject.toml, go.mod, Cargo.toml) first, then file paths, then README text.",
     description:
       "A JavaScript-only Next.js 15 and React 19 workspace featuring multi-project architecture comparisons, local study tracking, hidden-gem rankings, and a retrieval-grounded AI Researcher.",
     highlights: [
-      "Search, signal filtering, hidden-gem discovery, and ranking across all 294 indexed repositories",
+      "Search, signal filtering, hidden-gem discovery, and ranking across all 294 projects",
       "Evidence hierarchy inspects manifests first, file paths second (by path segment), and README terms last",
       "Side-by-side comparison of 2–4 projects across architecture layers, dependencies, and raw source signals",
       "Browser-local Research Workspace tracking study progress (To Study -> Studying -> Learned -> Applied) without requiring login",
-      "Automated verification scripts checking JavaScript-only compliance (verify:js), dataset integrity (verify:data), and node:test suites",
+      "Automated checks for JavaScript-only source (verify:js) and dataset integrity (verify:data), plus node:test and Playwright suites",
     ],
     architecture: {
       summary:
-        "Next.js 15 App Router workspace enforcing strict JavaScript/JSX purity, offline corpus indexing, and fenced untrusted-data prompting for the optional AI Researcher.",
+        "Next.js 15 App Router workspace written only in JavaScript/JSX. The project list is a committed JSON file, repository evidence comes from the GitHub API on demand and is cached, and the optional AI Researcher receives retrieved records as fenced, untrusted data.",
       pipeline: [
         { stage: "01 Corpus Sync", detail: "294 hackathon records + data integrity checks" },
         { stage: "02 Inspector", detail: "Manifest > path segment > README signal extraction" },
@@ -860,7 +879,7 @@ export const projects = [
         { stage: "04 AI Researcher", detail: "Tokenized corpus retrieval passed as fenced data" },
       ],
       boundaries: [
-        "Derived Atlas signals are displayed strictly separate from official BharatCode metrics.",
+        "Derived scores are labelled as Atlas signals, never as official BharatCode metrics.",
         "Retrieved project descriptions are fenced as untrusted data when passed to the optional AI Researcher.",
       ],
     },
@@ -868,7 +887,7 @@ export const projects = [
       {
         choice: "Rank manifest evidence strictly above README text",
         rationale:
-          "Prevents buzzword-heavy READMEs from inflating technology detection scores when dependencies aren't actually installed.",
+          "Anyone can write anything in a README, so frameworks and databases are only reported from a manifest or file match. A few AI signals (LLM, RAG, agents, MCP) can still come from README wording alone, and their evidence is labelled README.",
       },
       {
         choice: "Enforce JavaScript/JSX-only repository discipline via CI check (verify:js)",
@@ -877,16 +896,16 @@ export const projects = [
       },
     ],
     challenges: [
-      "Source descriptions are truncated around 190 characters upstream, requiring careful quality flags (quality_flags) so downstream comparisons highlight incomplete metadata honestly.",
+      "Published descriptions are cut off at about 180 characters, so description-based signals only see that much. Projects with a very short description or a shared repository carry a quality flag, shown on their card.",
       "Eliminating false positives in path matching required matching exact path segments rather than naive substrings.",
     ],
     security: [
       "Zero authentication secrets stored client-side; optional public GitHub profile lookup uses standard read-only APIs",
       "Prompt-fencing retrieved corpus records as untrusted data in AI Researcher queries",
-      "CI enforces verify:js, verify:data, node:test, and next build",
+      "CI runs verify:js, verify:data, lint, node:test, next build, a production dependency audit, and Playwright browser tests",
     ],
     results: [
-      "Live workspace deployed on Vercel (bharat-code-atlas.vercel.app) indexing 294 projects with offline unit and route test suites.",
+      "Live workspace deployed on Vercel (bharat-code-atlas.vercel.app) covering 294 projects, with offline unit and route tests plus Playwright browser tests in CI.",
     ],
     future: [
       "Add deeper dependency graph analysis across multi-package monorepos in the dataset.",
@@ -899,6 +918,7 @@ export const projects = [
       "Node.js",
       "GitHub REST API",
       "node:test",
+      "Playwright",
       "GitHub Actions",
       "Vercel",
     ],
@@ -907,7 +927,7 @@ export const projects = [
     liveDemo: "https://bharat-code-atlas.vercel.app",
     shot: "/projects/bharatcode-atlas.webp",
     reflection:
-      "Atlas holds strictly to showing the evidence behind every signal: dependency manifests rank above file paths, which rank above README claims, and even the AI Researcher links directly to the retrieved projects behind every answer.",
+      "Atlas shows the evidence behind its repository signals: dependency manifests rank above file paths, which rank above README claims, and even the AI Researcher links directly to the retrieved projects behind every answer.",
   },
   {
     name: "VoiceOps — ZentroMart",
@@ -916,19 +936,19 @@ export const projects = [
     context: "Team BitBenders · Academic Capstone Prototype",
     tagline: "Grounded customer support through text and voice",
     summary:
-      "Retrieval-grounded support agent that answers from verified store policies, verifies callers before order lookup, and integrates Gnani.ai speech.",
+      "Retrieval-grounded support agent that answers from the store's policy documents, verifies callers before sharing order details, and integrates Gnani.ai speech.",
     problem:
       "Customer support chatbots frustrate callers when they hallucinate return windows or invent order statuses instead of checking policy documents and refusing unverified lookups.",
     solution:
-      "VoiceOps pairs TF-IDF/cosine lexical retrieval over ZentroMart's knowledge base with verification-gated order/ticket tools (requiring phone-suffix or delivery-pincode match) and Gnani.ai STT/TTS adapters for microphone and batch audio workflows.",
+      "VoiceOps pairs TF-IDF/cosine lexical retrieval over ZentroMart's knowledge base with the order and ticket tools supplied by the course, plus Gnani.ai STT/TTS adapters for microphone and batch audio workflows. Order details stay withheld until the caller matches the registered phone suffix or delivery pincode.",
     description:
       "A FastAPI customer-support prototype featuring synthetic evaluation benchmarks, explicit provider failure states, and a full automated pytest suite.",
     highlights: [
-      "Explainable TF-IDF / cosine similarity retrieval returning exact source and section metadata",
+      "TF-IDF / cosine similarity retrieval with hand-written query expansion and policy boosts, returning exact source and section metadata",
       "Order lookup tool gated behind phone-suffix or delivery-pincode verification",
       "Gnani.ai STT / TTS adapters supporting both browser mono 16-bit PCM WAV microphone input and batch audio (WAV/MP3/FLAC/M4A/OGG)",
       "Explicit failure/fallback states when voice or LLM providers error rather than fabricating order results",
-      "Evaluation scripts for retrieval Recall@5, single-turn QA, multi-turn conversations, and dataset integrity",
+      "Evaluation scripts for retrieval Recall@5, single-turn QA, and multi-turn conversations",
     ],
     architecture: {
       summary:
@@ -941,14 +961,14 @@ export const projects = [
       ],
       boundaries: [
         "All ZentroMart customers, orders, and audio clips are synthetic evaluation fixtures; dataset and keys are excluded from git.",
-        "Tool calls require caller verification before surfacing synthetic order status.",
+        "Order lookups require caller verification before any order details are shown; support tickets can be raised without it.",
       ],
     },
     decisions: [
       {
         choice: "Use TF-IDF/cosine lexical retrieval over dense embeddings initially",
         rationale:
-          "Keeps retrieval completely transparent, deterministic, zero-cost, and easy to inspect against Recall@5 gold IDs.",
+          "Keeps retrieval deterministic, free to run, and easy to inspect against the gold evidence IDs. The trade-off is that paraphrases rely on hand-written expansion rules, some of them added for scenarios seen in the evaluation.",
       },
       {
         choice: "Return explicit failure states on provider unavailability",
@@ -957,7 +977,7 @@ export const projects = [
       },
     ],
     challenges: [
-      "Lexical TF-IDF retrieval accurately hit 90/90 gold evidence IDs on the practice set, yet by design cannot bridge synonymous phrasing absent from the indexed terms.",
+      "Retrieval found 90/90 gold evidence IDs in the top five on the practice set, but the agent was tuned on those same questions and the evaluator adds the dataset's entity labels to each query. Wording that the hand-written rules do not cover can still miss.",
       "Browser microphone workflows required converting client audio cleanly into mono 16-bit PCM WAV prior to Gnani STT upload.",
     ],
     security: [
@@ -966,11 +986,13 @@ export const projects = [
       "Explicit refusal / uncertainty handling when knowledge-base evidence is missing",
     ],
     results: [
-      "20 Oct 2026 practice evaluation run: RAG evaluation 52/52 (100%) vs. LLM-only baseline 11/52 (21.1%), Retrieval Recall@5 90/90 gold IDs, 96/96 multi-turn conversation turns, 5/5 batch audio clips, and 113 passing pytest tests (synthetic practice scope).",
+      "Practice-set score from the Nov 2026 capstone report: 52/52 questions with retrieval, against 11/52 for the same LLM without documents. The agent was tuned on these same questions and the scorer was revised along the way, so unseen questions may score lower.",
+      "All five sample clips completed the Gnani STT -> agent -> Gnani TTS batch; the transcripts and reply audio are saved in the repository.",
+      "CI runs the offline pytest suite on pushes and pull requests; tests that need the private course dataset are skipped there.",
       "Live web interface hosted on Vercel (voiceops-zentromart.vercel.app).",
     ],
     future: [
-      "Benchmark hybrid dense-embedding + TF-IDF retrieval against the same 52-question and 96-turn evaluation harness.",
+      "Write a held-out question set, then benchmark hybrid dense-embedding + TF-IDF retrieval on it as well as on the practice questions.",
       "Measure end-to-end voice latency under real network jitter.",
     ],
     tech: [
@@ -982,14 +1004,14 @@ export const projects = [
       "Pytest",
       "Vercel",
     ],
-    status: "Live demo · 113 tests · 52/52 eval",
+    status: "Live demo · Capstone prototype",
     github: "https://github.com/aayush-as69/voiceops-zentromart",
     liveDemo: "https://voiceops-zentromart.vercel.app",
     shot: "/projects/voiceops.webp",
-    shotWidth: 1200,
-    shotHeight: 825,
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
-      "VoiceOps follows one rule: say \"I don't know\" rather than guess. Plain TF-IDF kept retrieval explainable and hit 90/90 Recall@5 on the practice benchmark, though it will miss paraphrases. If I extend it, I'd benchmark hybrid embeddings against the exact same evaluation harness and let the numbers decide.",
+      "VoiceOps follows one rule: say \"I don't know\" rather than guess. TF-IDF kept retrieval explainable, but the agent was tuned on the same practice questions it was scored on, so a perfect practice score says little about unseen ones. If I extend it, I'd write a held-out question set first, then benchmark hybrid embeddings on it and let the numbers decide.",
   },
   {
     name: "Meetloop",
@@ -1002,24 +1024,24 @@ export const projects = [
     problem:
       "Action items spoken during meetings vanish inside .vtt captions or informal chat notes, while auto-posting unreviewed AI extractions spams team issue trackers with duplicate or hallucinated tasks.",
     solution:
-      "Meetloop parses pasted, dictated, or .txt/.vtt transcripts, resolves relative deadlines in deterministic Python code, checks new decisions against stored meeting memory for contradictions, and gates GitHub issue creation behind idempotent human approval.",
+      "Meetloop parses pasted, voice-typed, or .txt/.vtt transcripts, resolves relative deadlines in deterministic Python code, asks an LLM whether new decisions contradict earlier stored ones, and creates GitHub issues only for action items a person has approved.",
     description:
-      "A Flask and SQLite meeting-to-execution agent supporting Gemini, Anthropic, or offline rule-based extraction with 24h/1h/overdue reminders and weekly per-person digests.",
+      "A Flask and SQLite meeting-to-execution agent supporting Gemini, Anthropic, or offline rule-based extraction with in-app 24h/1h/overdue reminders and weekly per-person digests.",
     highlights: [
       "Handles messy spoken input (.txt / .vtt, filler words, self-corrections, Name: sentence speaker attribution)",
-      "Cross-meeting memory detects potential contradictions against earlier stored decisions",
-      "Human approval gate + idempotency key guarantees approved items never post duplicate GitHub issues",
-      "Deterministic Python date resolution and rule-based fallback (MEETLOOP_EXTRACTOR=rules) when no LLM key is set",
-      "24h, 1h, and overdue reminder queues plus a simulated ?now= time parameter for demo testing",
+      "Cross-meeting memory uses the LLM to flag potential contradictions with earlier stored decisions (skipped when no LLM key is set)",
+      "Human approval gate plus an atomic claim on each item, so a double-click on Confirm cannot post the same GitHub issue twice",
+      "Deterministic Python date resolution, and a rule-based extractor that takes over when no LLM key is set or the LLM call fails",
+      "24h, 1h, and overdue reminders logged in the app (nothing is emailed), plus a simulated ?now= time parameter for demo testing",
     ],
     architecture: {
       summary:
-        "Flask + SQLite application separating LLM/rule extraction from deterministic date resolution, contradiction persistence, and idempotent GitHub Issues writes.",
+        "Flask + SQLite application separating LLM/rule extraction from deterministic date resolution, contradiction persistence, and approval-gated GitHub Issues writes.",
       pipeline: [
-        { stage: "01 Transcript", detail: "Paste, dictate or upload .txt / .vtt captions" },
+        { stage: "01 Transcript", detail: "Paste, voice-type or upload .txt / .vtt captions" },
         { stage: "02 Extract + Date", detail: "Gemini/Anthropic or rules; Python date math" },
-        { stage: "03 Memory Check", detail: "Cross-meeting conflict detection -> review" },
-        { stage: "04 GitHub Sync", detail: "Human sign-off -> idempotent GitHub issue" },
+        { stage: "03 Memory Check", detail: "LLM check against earlier decisions -> review" },
+        { stage: "04 GitHub Sync", detail: "Human sign-off -> one GitHub issue per item" },
       ],
       boundaries: [
         "Missing or ambiguous owners/deadlines are marked needs review instead of guessed.",
@@ -1030,12 +1052,12 @@ export const projects = [
       {
         choice: "Resolve relative deadlines ('next Tuesday') in Python rather than trusting LLM timestamps",
         rationale:
-          "Eliminates calendar arithmetic errors from language models by computing offsets against the recorded meeting date.",
+          "The model's date is checked against Python's own calculation from the quoted words and the meeting date. If they disagree, the calculated date wins; if the wording cannot be checked, the item is flagged for review.",
       },
       {
-        choice: "Enforce idempotency before GitHub Issues API calls",
+        choice: "Claim each item in SQLite before calling the GitHub Issues API",
         rationale:
-          "Prevents double-posting issues if a reviewer clicks confirm twice or retries a slow network request.",
+          "Two confirms cannot post the same item, and an item that already has an issue number is skipped. One gap remains: if GitHub creates the issue but its reply is lost, a retry can create a duplicate.",
       },
     ],
     challenges: [
@@ -1045,10 +1067,12 @@ export const projects = [
     security: [
       "GitHub API tokens and LLM keys stay strictly server-side in .env",
       "Explicit human confirmation required before any external GitHub mutation",
-      "Idempotent posting guards against duplicate issue creation",
+      "Atomic per-item claim guards against duplicate issues from repeated clicks",
+      "No login or access control, so it is meant to run locally",
     ],
     results: [
       "Functional hackathon prototype supporting offline rule-only mode, Gemini/Anthropic adapters, conflict logging, and deterministic ?now= reminder testing.",
+      "The unittest suite runs offline, with every LLM and GitHub call mocked.",
     ],
     future: [
       "Test end-to-end flows earlier during time-boxed builds and connect verified outbound email/Slack reminder delivery.",
@@ -1066,18 +1090,20 @@ export const projects = [
     github: "https://github.com/aayush-as69/meet-loop",
     liveDemo: null,
     shot: "/projects/meetloop.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
     reflection:
-      "I built Meetloop solo inside a four-hour hackathon window. Shipping the deterministic rule-based fallback saved the build so the entire flow runs without an API key. Next time in a time-boxed sprint, I would run the full end-to-end integration test much earlier instead of leaving live verification to the final stretch.",
+      "I built Meetloop solo inside a four-hour hackathon window. Shipping the deterministic rule-based fallback saved the build: extraction and review work without an LLM key, although the contradiction check still needs one. Next time in a time-boxed sprint, I would run the full end-to-end integration test much earlier instead of leaving live verification to the final stretch.",
   },
 ];
 
-// Secondary / related repositories featured in the GitHub integration section
-// and static fallback snapshot when GitHub API is unreachable or rate-limited.
+// Repositories listed under "More on GitHub" on /projects. Any repository that already
+// has a case study above is left out there.
 export const moreRepos = [
   {
     name: "DemoForge",
     description:
-      "Turns a GitHub repo, live site, or screen recording into a captioned MP4 product demo using Playwright, Gnani TTS, and FFmpeg.",
+      "Turns a GitHub repo, live site, or screen recording into a captioned MP4 product demo using Playwright, FFmpeg, and optional Gnani TTS.",
     tech: ["Next.js", "React 19", "PostgreSQL", "Playwright", "FFmpeg"],
     github: "https://github.com/aayush-as69/DemoForge",
     liveDemo: null,
@@ -1094,8 +1120,16 @@ export const moreRepos = [
     name: "AegisRun",
     description:
       "Fail-closed execution harness for autonomous developer workflows with Docker sandboxing, sealed oracle tests, and hash-chained audit logs.",
-    tech: ["JavaScript", "Docker", "PostgreSQL", "Sandbox"],
+    tech: ["Next.js 16", "Node.js", "PostgreSQL", "Docker"],
     github: "https://github.com/aayush-as69/AegisRun",
+    liveDemo: null,
+  },
+  {
+    name: "MedFlow",
+    description:
+      "Hospital operations platform running on synthetic data: rule-based agents propose bed, staffing, equipment, and transfer actions, a separate engine re-checks each one, and a person approves it before it is applied.",
+    tech: ["Next.js 16", "React 19", "PostgreSQL", "Drizzle ORM", "Zod"],
+    github: "https://github.com/aayush-as69/MedFlow",
     liveDemo: null,
   },
   {
@@ -1109,7 +1143,7 @@ export const moreRepos = [
   {
     name: "civicsync",
     description:
-      "Early civic complaint intake and routing prototype with Flask and MySQL; superseded by TerraSync.",
+      "Municipal operations platform that grew out of TerraSync: complaint intake, work orders, SLA tracking, and ward maps, with Gemini triage and a rule-based fallback. The demo runs on sample data.",
     tech: ["Python", "Flask", "MySQL", "Gemini", "Docker"],
     github: "https://github.com/aayush-as69/civicsync",
     liveDemo: "https://civicsync-cdrs.onrender.com",

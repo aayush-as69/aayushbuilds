@@ -10,9 +10,9 @@ export const descriptions = {
   brandguard: "BrandGuard checks campaign copy and artwork against a brand’s own guidelines.",
   maskchat: "MaskChat matches students with verified senior mentors for anonymous conversations.",
   terrasync: "TerraSync routes civic reports to the teams responsible for resolving them.",
-  mentiq: "Mentiq uses a student’s answers to choose which physics concepts to practise next.",
+  mentiq: "Mentiq runs on a student’s own computer and uses their answers to choose what to practise next.",
   exceptionpilot: "ExceptionPilot helps finance teams review exceptions and track their resolution.",
   "bharatcode-atlas": "BharatCode Atlas lets you explore hackathon projects and compare how their repositories are built.",
-  voiceops: "VoiceOps uses order records to answer customer support questions by voice.",
+  voiceops: "VoiceOps answers customer support questions from a store’s policy documents, by text or voice.",
   meetloop: "Meetloop turns meeting transcripts into decisions and tasks for people to review."
 };
