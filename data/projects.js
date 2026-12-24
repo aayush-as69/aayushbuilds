@@ -493,7 +493,7 @@ export const projects = [
     name: "MaskChat",
     slug: "maskchat",
     category: "Full-Stack · Social Good",
-    context: "College mini project · Team of four",
+    context: "Team leader, team of four · College mini project",
     tagline: "Privacy-first peer mentorship for campus communities",
     summary:
       "Anonymous real-time mentorship matching students with verified senior mentors without exposing personal identities.",
@@ -933,7 +933,7 @@ export const projects = [
     name: "VoiceOps — ZentroMart",
     slug: "voiceops",
     category: "AI · Voice & RAG",
-    context: "Team BitBenders · Academic Capstone Prototype",
+    context: "Solo build · Academic capstone",
     tagline: "Grounded customer support through text and voice",
     summary:
       "Retrieval-grounded support agent that answers from the store's policy documents, verifies callers before sharing order details, and integrates Gnani.ai speech.",

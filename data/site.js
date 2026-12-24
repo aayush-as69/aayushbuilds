@@ -50,10 +50,10 @@ export const experience = [
     track: "Team Leadership & Hackathons",
     period: "HackBase HackDays (Ed. 2) · Team Builds",
     points: [
-      "Led backend and agent architecture across our team's hackathon builds and capstone prototypes.",
+      "Led backend and agent architecture across our team's hackathon and college projects.",
       "TerraSync — built the Flask + MySQL backend, Gemini advisory trust policy, and row-locked SMS and escalation workers.",
       "CivicSync — rebuilt TerraSync as a larger Flask + MySQL municipal operations app with work orders, SLA tracking, and ward maps.",
-      "VoiceOps — ZentroMart — built the FastAPI TF-IDF support assistant on my own as a capstone, with caller verification before order details are shared.",
+      "MaskChat — led a college team of four building privacy-first MERN campus mentorship, with a persisted matching queue and real-time chat.",
     ],
     tags: ["Python", "Flask", "FastAPI", "MySQL", "Gemini API", "Pytest"],
   },
@@ -68,7 +68,8 @@ export const experience = [
       "Handover (CodeFrontier Round 2) — built a FastAPI + PostgreSQL knowledge-transfer app solo with secret masking, quote checks, and Playwright E2E CI.",
       "BriefReady (CodeAstra Round 2) — built a zero-database Flask intake verifier solo, passing 693/693 synthetic evaluation checks plus axe-core audits.",
       "BrandGuard (CodeTitan Round 2) — built brand governance with deterministic rules, Pillow/NumPy pixel checks, and Playwright browser tests.",
-      "MaskChat & Mentiq — built privacy-first MERN campus mentorship with a college team of four, and a local-first adaptive study app in Next.js + Drizzle.",
+      "VoiceOps — ZentroMart — built the FastAPI TF-IDF support assistant on my own as a capstone, with caller verification before order details are shared.",
+      "Mentiq — built a local-first adaptive study app in Next.js + Drizzle.",
     ],
     tags: ["Next.js", "FastAPI", "PostgreSQL", "Docker", "Playwright", "GitHub Actions"],
   },
@@ -245,6 +246,13 @@ export const resumeData = {
       summary:
         "Checks copy and images against a brand's approved rules and facts before launch. It flags mismatches in text and measured image pixels, shows the exact rule behind each finding, leaves the final decision to a person, and is backed by automated tests in CI.",
     },
+    {
+      name: "VoiceOps: Grounded Support by Text and Voice",
+      slug: "voiceops",
+      period: "Nov 2026",
+      summary:
+        "My solo academic capstone: a FastAPI support agent for a fictional store. It answers from the store's policy documents by text or voice, and checks who is calling before it shares order details.",
+    },
   ],
   leadership: [
     {
@@ -252,19 +260,15 @@ export const resumeData = {
       org: "Team BitBenders",
       period: "2026",
       intro:
-        "Led backend and agent architecture across our team's hackathon builds and capstone prototypes.",
+        "Led backend and agent architecture across our team's hackathon and college projects.",
       bullets: [
         {
           name: "TerraSync",
           text: "Gemini-assisted civic reporting platform built for HackBase HackDays (Edition 2) with server-side AI validation.",
         },
         {
-          name: "VoiceOps",
-          text: "AI voice and text customer-support capstone built on my own, evaluated on retrieval accuracy and caller checks.",
-        },
-        {
           name: "MaskChat",
-          text: "Anonymous peer mentorship platform, built in a team of four, connecting college students with verified senior mentors in real time.",
+          text: "Led a team of four building an anonymous peer mentorship platform that connects college students with verified senior mentors in real time.",
         },
       ],
     },
