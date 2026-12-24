@@ -26,7 +26,6 @@ export default function ResumePage() {
           <p>{profile.role} · Software Developer</p>
           <ul className="resume-contact">
             <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-            <li><a href={`tel:${profile.phone.replace(/\s+/g, "")}`}>{profile.phone}</a></li>
             <li>{profile.shortLocation}</li>
             <li><Link href="/">{profile.portfolioDisplay}</Link></li>
             <li><a href={profile.github}>GitHub</a></li>

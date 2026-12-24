@@ -7,7 +7,6 @@ export const profile = {
     "I build AI tools that show their evidence and keep humans in the loop.",
   location: "Greater Noida, Uttar Pradesh, India",
   shortLocation: "Greater Noida, Uttar Pradesh",
-  phone: "+91 9140345967",
   email: "aayush669.as@gmail.com",
   portfolioDisplay: "aayushbuilds.vercel.app",
   github: "https://github.com/aayush-as69",
