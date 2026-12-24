@@ -63,6 +63,7 @@ export const experience = [
     track: "Independent Engineering",
     period: "github.com/aayush-as69",
     points: [
+      "AnnSetu (Winter Hacks, team of four) — worked on backend and infrastructure for a surplus-food rescue app with row-locked meal reservations, one-time handover codes, and private S3 evidence files.",
       "Handover (CodeFrontier Round 2) — built a FastAPI + PostgreSQL knowledge-transfer app solo with secret masking, quote checks, and Playwright E2E CI.",
       "BriefReady (CodeAstra Round 2) — built a zero-database Flask intake verifier solo, passing 603/603 synthetic evaluation checks plus axe-core audits.",
       "FlowForge (Homingo Hackathon) — built Next.js + FastAPI procurement workflows with Level 1/2/3 autonomy, Olostep price checks, and Crustdata credit caps.",
@@ -86,6 +87,16 @@ export const experience = [
 
 // Strictly verified hackathon builds, academic credentials, and repository milestones.
 export const credentials = [
+  {
+    kind: "Hackathon Build",
+    title: "Winter Hacks (WeMakeDevs × AWS) — AnnSetu",
+    issuer: "Team STARTEND (Team of Four)",
+    meta: "Team of four · 17–20 Dec 2026",
+    detail:
+      "Next.js + PostgreSQL surplus-food rescue app with explained shelter matching, row-locked meal reservations, one-time handover codes, and 280 passing tests. I worked on backend and infrastructure.",
+    link: "/projects/annsetu",
+    linkLabel: "Read case study",
+  },
   {
     kind: "Education",
     title: "B.Tech in CSE & Intermediate (12th)",

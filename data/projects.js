@@ -4,6 +4,102 @@
 
 export const projects = [
   {
+    name: "AnnSetu",
+    slug: "annsetu",
+    category: "Full-Stack · Food Rescue",
+    context: "Team STARTEND (team of four) · Backend and infrastructure · Winter Hacks",
+    tagline: "Surplus food, matched to shelters and confirmed on arrival",
+    summary:
+      "Matches surplus event food with nearby shelters, sends a volunteer once a shelter accepts, and counts only the meals that shelter confirms.",
+    problem:
+      "Wedding halls cook for the guests they expect, so a banquet can close at 10 PM with trays of good food left over. Placing it means calling shelters with different diets, capacities, and opening hours, finding someone to drive, and checking that the food arrived.",
+    solution:
+      "Four of us built AnnSetu; I worked on backend and infrastructure. A kitchen describes its surplus, fixed rules screen it, and the matching engine splits the batch between shelters that can take it. A volunteer is sent only after a shelter accepts, and one-time codes confirm both pickup and delivery.",
+    description:
+      "A Next.js 16 and PostgreSQL food-rescue app with separate workspaces for donors, shelters, volunteers, and operators. Each demo visitor gets a private copy of the fictional data, including a guided 150-meal wedding rescue.",
+    highlights: [
+      "Screening puts a donation on hold when details are missing or the temperature is out of range; the thresholds are illustrative and labelled that way",
+      "Matching rules out shelters on diet, capacity, opening hours, distance, and time left, then scores the rest and stores the reasons with each allocation",
+      "Row locks, conditional updates, and database constraints stop the same meal being promised twice, even when matching runs overlap",
+      "The donor's code confirms pickup, the volunteer's code confirms delivery, and the shelter records how many meals it accepted or rejected",
+      "When a volunteer cancels, the app looks for a replacement straight away and leaves out the person who cancelled",
+    ],
+    architecture: {
+      summary:
+        "Next.js 16 App Router app with Drizzle ORM and PostgreSQL, a pure rules engine shared by browser and server, and private evidence files in Amazon S3.",
+      pipeline: [
+        { stage: "01 Intake", detail: "Typed or dictated details, screened by fixed rules" },
+        { stage: "02 Matching", detail: "Exclusions with reasons, weighted score, batch split" },
+        { stage: "03 Dispatch", detail: "Shelter accepts first, then a volunteer is assigned" },
+        { stage: "04 Handover", detail: "One-time codes, accepted and rejected counts, receipt" },
+      ],
+      boundaries: [
+        "Text and speech intake only pre-fills a draft for the donor to review; it cannot pass food as safe or change stock.",
+        "Routes declare their roles and services check ownership again, so anyone outside a donation gets a 404.",
+        "Screening runs again before meals are reserved and at pickup, and no food moves until a shelter has accepted it.",
+      ],
+    },
+    decisions: [
+      {
+        choice: "Reserve the meals, ask the shelter, then send a volunteer",
+        rationale:
+          "Nobody drives to collect food that may still be declined. An offer left unanswered for 30 minutes expires and its meals go back into matching.",
+      },
+      {
+        choice: "Match with fixed rules and a weighted score",
+        rationale:
+          "The same inputs always give the same plan, every exclusion has a reason a person can read, and the home page simulator runs the server's own code.",
+      },
+      {
+        choice: "Count a meal only after the shelter confirms it",
+        rationale:
+          "Donor estimates and confirmed meals are kept apart, so impact totals and monthly statements add up only the food a shelter accepted.",
+      },
+    ],
+    challenges: [
+      "A shelter whose open serving window was already full still ranked first, so meals sat unallocated while another shelter needed them. Planning now subtracts what each window has already taken.",
+      "Amazon API Gateway rewrites the Host header, so our cross-origin check refused genuine clicks. The first fix trusted the forwarded host; the final one accepts only the exact HTTPS hosts we configure.",
+      "The demo began as one shared world, so one visitor's reset changed what everyone saw. Each visitor now gets a private seeded copy, removed after eight unused hours and capped at 200.",
+    ],
+    security: [
+      "scrypt password hashing, with session tokens stored only as SHA-256 hashes and sent in HttpOnly, SameSite=Lax cookies",
+      "Six-digit handover codes derived with HMAC rather than stored, single use, valid for 30 minutes, and locked after five attempts",
+      "Uploads checked by file signature, capped at 3 MB, and opened only through five-minute signed URLs after a permission check",
+      "Origin checks on writes, a nonce-based Content-Security-Policy on signed-in pages, and rate limits shared through PostgreSQL",
+    ],
+    results: [
+      "280 automated tests in 29 files pass against PostgreSQL 16, covering simultaneous claims, replayed codes, expired offers, reassignment, and demo isolation.",
+      "The guided demo on Render runs a wedding rescue end to end on fictional data: 150 meals split 90 and 60, one volunteer cancelling, and both deliveries confirmed.",
+      "A local k6 run with 50 simulated users completed 6,081 requests with none failed; it measures one machine, not the hosted demo.",
+    ],
+    future: [
+      "Have a food-safety professional review the screening thresholds, and record who approved each policy version.",
+      "Turn on WhatsApp alerts once a business number is approved, with SMS as the fallback.",
+      "Let volunteers use handover codes on a weak signal and sync when the connection returns.",
+    ],
+    tech: [
+      "Next.js 16",
+      "React 19",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "JavaScript (JSX-only)",
+      "Tailwind CSS",
+      "Amazon S3",
+      "Amazon API Gateway",
+      "Vitest",
+      "Playwright",
+      "GitHub Actions",
+    ],
+    status: "Live demo · 280 tests",
+    github: "https://github.com/aayush-as69/AnnSetu",
+    liveDemo: "https://annsetu-winterhacks.onrender.com",
+    shot: "/projects/annsetu.webp",
+    shotWidth: 1440,
+    shotHeight: 900,
+    reflection:
+      "The main flow already worked when the code was reviewed on 19 December, and the review still found a full serving window that kept food from other shelters, receipt numbers short enough to collide, and one demo world shared by every visitor. All three fixes have regression tests. Food safety is the part code cannot settle: the thresholds are illustrative, and our roadmap asks for a professional review before any real food moves.",
+  },
+  {
     name: "Handover",
     slug: "handover",
     category: "AI · Knowledge Transfer",

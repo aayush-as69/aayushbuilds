@@ -20,7 +20,7 @@
   background: #112b24; box-shadow: 0 4px 12px #0006; overflow: hidden; }
 .face::before { content: ""; position: absolute; inset: 3%; border: 1px solid #b49154; border-radius: 4%; pointer-events: none; }
 .art { width: 100%; aspect-ratio: 1; min-height: 0; background-image: url('/cards/engravings.webp');
-  background-size: 400% 300%; background-position: calc(var(--col) * 100% / 3) calc(var(--row) * 50%); }
+  background-size: 400% 400%; background-position: calc(var(--col) * 100% / 3) calc(var(--row) * 100% / 3); }
 .title { width: 100%; border-top: 1px solid #ad8b50; padding-top: 4%; color: #f3dbab; font: 500 clamp(12px, 3.5cqw, 23px)/1.04 Georgia, serif; }
 .number { font: 500 clamp(9px, 2.3cqw, 13px)/1.1 monospace; color: #e4c381; }
 .card[data-drawn="true"] .face { animation: draw .5s cubic-bezier(.2,.78,.24,1); }

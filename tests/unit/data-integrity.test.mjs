@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { projects, moreRepos } from "../../data/projects.js";
 import { profile, experience, credentials, resumeData } from "../../data/site.js";
+import { descriptions, engravings } from "../../data/cards.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -30,6 +31,7 @@ test("enforces JavaScript/JSX-only codebase (no .ts or .tsx files)", () => {
 
 test("all flagship and listed projects have unique slugs, valid shots, and rich case studies", () => {
   const expectedSlugs = [
+    "annsetu",
     "handover",
     "briefready",
     "flowforge",
@@ -64,6 +66,14 @@ test("all flagship and listed projects have unique slugs, valid shots, and rich 
       assert.ok(fs.existsSync(diskPath), `Missing screenshot file: ${diskPath}`);
     }
   }
+});
+
+test("every project has its own card artwork and description", () => {
+  for (const { slug } of projects) {
+    assert.ok(engravings.includes(slug), `No card artwork for ${slug}, it would show the fallback star`);
+    assert.ok(descriptions[slug], `No card description for ${slug}`);
+  }
+  assert.equal(new Set(engravings).size, engravings.length, "A card tile is listed twice");
 });
 
 test("résumé project links resolve to existing case studies", () => {
