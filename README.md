@@ -103,9 +103,9 @@ cp .env.example .env.local
 | --- | --- |
 | Case studies (copy, stack, architecture, links, screenshots) | `data/projects.js` (`projects`) |
 | Related repositories on `/projects` | `data/projects.js` (`moreRepos`) |
-| Profile, education, experience, credentials, résumé data | `data/site.js` |
-| Homepage copy and the tools list | `app/page.js` |
-| Card-deck descriptions and artwork positions | `components/ProductEditions.jsx`, `public/cards/engravings.webp` |
+| Profile, education, experience, credentials, résumé data, and the skills list shown on the homepage and résumé | `data/site.js` |
+| Homepage copy | `app/page.js` |
+| Card-deck descriptions and artwork order | `data/cards.js`, `public/cards/engravings.webp` (four tiles per row) |
 | Project screenshots | `public/projects/` |
 | Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
 
@@ -139,7 +139,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-- **Unit tests** check that the codebase is JavaScript-only, that project slugs are unique and every case study is complete, that screenshot files exist, that résumé projects link to existing case studies, and that profile and repository links are well-formed.
+- **Unit tests** check that the codebase is JavaScript-only, that project slugs are unique and every case study is complete, that screenshot files exist, that every project has its own card artwork and description, that résumé projects link to existing case studies, and that profile and repository links are well-formed.
 - **Browser tests** start `next start` on port 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, every case-study URL and 404s, résumé print and PDF download, six viewport widths (320–1440 px) with reduced motion, and axe-core WCAG 2.x A/AA scans in both themes.
 
 There is no CI workflow in this repository; run these locally before deploying.
@@ -164,6 +164,7 @@ aayushbuilds/
 │   ├── sitemap.js, robots.js, not-found.js, icon.svg
 ├── components/                 # Navbar, Footer, ThemeToggle, ProductEditions, ProjectPreview, ...
 ├── data/
+│   ├── cards.js                # homepage card descriptions and artwork order
 │   ├── projects.js             # case studies and related repos
 │   └── site.js                 # profile, education, experience, résumé data
 ├── public/                     # fonts, project screenshots, card artwork, résumé PDF
