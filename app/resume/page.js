@@ -86,6 +86,15 @@ export default function ResumePage() {
                 <p className="resume-period">{education.prior.years} · {education.prior.score}</p>
               </div>
             </section>
+            <section aria-labelledby="resume-achievements">
+              <h3 id="resume-achievements">Achievements</h3>
+              {resumeData.achievements.map(({ title, detail, link }) => (
+                <div key={title} className="resume-item">
+                  <h4><a href={link}>{title}</a></h4>
+                  <p>{detail}</p>
+                </div>
+              ))}
+            </section>
             <section aria-labelledby="resume-skills">
               <h3 id="resume-skills">Skills</h3>
               <dl>

@@ -28,13 +28,13 @@
 
 ## Overview
 
-AayushBuilds is a statically rendered Next.js site. The homepage opens with every project as a card on a 3D table that you can turn, followed by the six main ones, a short About and my email address. Each project has a page written for people who don’t code: what it is, the problem, how it works in four steps, what I learned and where it is now. The technical side lives in each project’s own repository. A résumé page mirrors the downloadable single-page PDF and has a print layout.
+AayushBuilds is a statically rendered Next.js site. The homepage opens with every project as a card on a 3D table that you can turn, followed by the six main ones, a short About and my email address. Each project has a page written for people who don’t code: what it is, the problem, how it works in four steps, what I learned and where it is now. The six main ones also say how they were built: the hardest part, the choice I made and how it turned out, with results that can be checked. The code itself is explained in each project’s own repository. A résumé page mirrors the downloadable single-page PDF and has a print layout.
 
 All content is plain JavaScript data in `data/`, so updating the site means editing data files rather than components.
 
 ## Features
 
-- **A 3D card table** on the homepage, with my name engraved round it. Turn it by dragging, swiping, picking a card or using the arrow buttons. It is drawn with a small hand-written WebGL2 renderer that shades everything with engraved lines, like the card artwork, and it loads after the page is ready. Browsers without fast 3D graphics keep a flat card that flips, and without JavaScript the first card is still there.
+- **A 3D card table** on the homepage, with my name engraved round it. Turn it by dragging, swiping, picking a card or using the arrow buttons. It is drawn with a small hand-written WebGL2 renderer that shades everything with engraved lines, like the card artwork, and it loads after the page is ready. Until then, and wherever a browser can’t do 3D or JavaScript is off, there is a picture of the same table in exactly the same place, drawn ahead of time by the same renderer.
 - **Laptops that come alive.** Every project sits on a brass laptop with my AS mark on its lid. The laptops open as you scroll to them, then take turns acting out what the project does: one short scene for each of the four steps on its page, drawn on a canvas that is laid onto the tilted screen. Opening a project carries its card or its laptop across to the new page where the browser supports it.
 - **Sound** that is made in the browser with the Web Audio API, so there is nothing to download: typing, stamps, bells, a scooter, and a tick as the card table turns. It is off until someone presses a play button or a sound switch, at the top or beside the laptop that is playing. The switch is remembered.
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
@@ -105,7 +105,7 @@ cp .env.example .env.local
 
 | What | Where |
 | --- | --- |
-| Projects (description, steps, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places) |
+| Projects (description, steps, how it was built, results, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places) |
 | Profile, education, experience, hackathon entries, résumé data and the skills shown on the homepage | `data/site.js` |
 | Homepage copy | `app/page.js` |
 | Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
@@ -117,7 +117,7 @@ cp .env.example .env.local
 After changing a screenshot, a card, the mark or a project’s name, make the pictures that depend on it again:
 
 ```bash
-node scripts/draw-pictures.mjs                 # everything, or name what changed: opening preview flowforge
+node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table preview flowforge
 ```
 
 After changing résumé content, rebuild and regenerate the single-page PDF:
@@ -150,7 +150,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-- **Unit tests** check that the codebase is JavaScript-only, that every project has a unique page, card, screenshot, laptop and working links, that each one is explained in a few short sentences without technical terms, that the résumé PDF links to the live site, that a click on the 3D table finds the right card, and that every moment of every laptop’s story can be drawn.
+- **Unit tests** check that the codebase is JavaScript-only, that every project has a unique page, card, screenshot, laptop and working links, that each one is explained in a few short sentences without technical terms, that every result links to its source, that the résumé PDF links to the live site, that a click on the 3D table finds the right card, and that every moment of every laptop’s story can be drawn.
 - **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check keyboard navigation and theme persistence, the card table with and without 3D graphics, the laptops and their sound, every project page and 404s, the gallery, résumé print and PDF download, preview pictures, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
 
 GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
@@ -174,7 +174,7 @@ aayushbuilds/
 │   ├── opengraph-image.jpg     # the homepage’s preview picture
 │   ├── sitemap.js, robots.js, not-found.js, icon.svg
 ├── components/
-│   ├── Collection.jsx          # the cards on the homepage: flat, or on the 3D table
+│   ├── Collection.jsx          # the card table on the homepage: its picture, and the live 3D one
 │   ├── Laptop.jsx              # a project’s laptop, with its screen and play button
 │   ├── projects/               # gallery, previous/next links
 │   └── ...                     # Navbar, Footer, WorkGrid, SocialImage, ...
@@ -189,7 +189,7 @@ aayushbuilds/
 ├── assets/                     # card artwork and fonts for the preview pictures
 ├── public/                     # fonts, project screenshots, card artwork, résumé PDF
 ├── scripts/
-│   ├── draw-pictures.mjs       # make the laptops, small screenshots and the homepage’s preview picture
+│   ├── draw-pictures.mjs       # make the laptops, the card table, small screenshots and the homepage’s preview picture
 │   ├── generate-resume-pdf.mjs # regenerate the résumé PDF
 │   └── launch-browser.mjs      # Playwright browser launcher used by tests/scripts
 ├── tests/

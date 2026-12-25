@@ -1,11 +1,12 @@
 // Makes the site's pictures ahead of time, at the sizes they are shown at: every project's screenshot on a brass
 // laptop, in public/laptops, with a strip of frames of the laptop opening, a small copy of the screenshot for the
-// gallery, in public/projects/small, and the homepage's preview picture for links, in app/opengraph-image.jpg.
-// Run it after changing a screenshot, a card, the mark or the name:
-// node scripts/draw-pictures.mjs [opening] [preview] [slug ...]
+// gallery, in public/projects/small, the card table with each card in front, in public/table, and the homepage's
+// preview picture for links, in app/opengraph-image.jpg. Run it after changing a screenshot, a card, the mark or the name:
+// node scripts/draw-pictures.mjs [opening] [table] [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { numeral } from "../data/cards.js";
 import { projects } from "../data/projects.js";
 import { profile } from "../data/site.js";
@@ -15,6 +16,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "http://pictures.test";
 const TYPES = { ".js": "text/javascript", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const OPENING = { width: 520, height: 325, frames: 26 };
+// The sizes and reach here are also in components/Collection.module.css.
+const TABLE = {
+  wide: { card: 222, sides: [3.1, 3.4, 1, 1.8], detail: 1.35 },
+  narrow: { card: 172, sides: [1.22, 1.22, 1, 1.8], detail: 2 },
+};
 const wanted = process.argv.slice(2);
 const asked = (name) => !wanted.length || wanted.includes(name);
 
@@ -66,9 +72,10 @@ async function drawLaptops({ shot, width, height, frames = 1, start = 1, sizes =
   return sizes.map((wide) => window.shrink(strip, wide, "image/webp", quality));
 }
 
-async function drawPreview({ cards, name, line, width, height, card }) {
-  const [{ Renderer }, { buildScene, compose }, { cardBack, cardFace, signature }] = await Promise.all(
-    ["renderer", "scene", "pictures"].map((file) => import(`/lib/clockwork/${file}.js`)),
+// Gets the card table ready, and returns what draws it at rest with one of the cards in front.
+async function layTable({ cards, name }) {
+  const [{ Renderer }, { buildScene, compose }, { cardBack, cardFace, signature }, { STEP }] = await Promise.all(
+    ["renderer", "scene", "pictures", "objects/cards"].map((file) => import(`/lib/clockwork/${file}.js`)),
   );
   for (const [family, file] of [["Roman", "double-pica"], ["Sans", "instrument-sans"]]) {
     document.fonts.add(await new FontFace(family, `url(/public/fonts/${file}.woff2)`, family === "Sans" ? { weight: "400 700" } : {}).load());
@@ -77,22 +84,37 @@ async function drawPreview({ cards, name, line, width, height, card }) {
   const { mesh, groups } = await buildScene();
   renderer.setMesh(mesh);
   renderer.check();
-  renderer.resize(width * 2, height * 2);
   const faces = await Promise.all(cards.map(async (each) => renderer.picture(await cardFace({ ...each, roman: "Roman" }))));
-  renderer.render(compose(groups, {
-    width, height, pixels: 2, card, fade: [0.5, 0, 0.02, 0.1], ground: [0x0b / 255, 0x1f / 255, 0x19 / 255],
-    turn: 0, lean: [0, 0], lift: cards.map(() => 0), risen: cards.map(() => 1), forward: cards.map((_, i) => (i ? 0 : 1)),
-    faces, reverse: renderer.picture(await cardBack()), signature: renderer.picture(signature({ name, roman: "Roman" }), renderer.gl.REPEAT),
-  }));
-  return window.shrink(renderer.canvas, width, "image/jpeg", 0.92, (context) => {
+  const reverse = renderer.picture(await cardBack()), engraved = renderer.picture(signature({ name, roman: "Roman" }), renderer.gl.REPEAT);
+  window.drawTable = ({ width, height, card, front = 0, fade = [0, 0, 0, 0] }) => {
+    renderer.resize(width * 2, height * 2);
+    renderer.render(compose(groups, {
+      width, height, pixels: 2, card, fade, ground: [0x0b / 255, 0x1f / 255, 0x19 / 255], faces, reverse, signature: engraved,
+      turn: front * STEP, lean: [0, 0], lift: cards.map(() => 0), forward: cards.map((_, i) => Number(i === front)),
+    }));
+    return renderer.canvas;
+  };
+}
+
+// The table as the homepage shows it until the live one is ready. `sides` says how far the picture reaches from the
+// middle of the front card, in card widths: left, right, up and down.
+const stillTable = ({ front, card, sides: [left, right, up, down], detail }) => {
+  const width = Math.round((left + right) * card), height = Math.round((up + down) * card);
+  const drawn = window.drawTable({ width, height, front, card: { x: left * card, y: up * card, width: card } });
+  return window.shrink(drawn, Math.round(width * detail), "image/png");
+};
+
+async function drawPreview({ name, line, width, height, card }) {
+  const drawn = window.drawTable({ width, height, card, fade: [0.5, 0, 0.02, 0.1] });
+  return window.shrink(drawn, width, "image/jpeg", 0.92, (context) => {
     context.fillStyle = "#f4eedd";
     context.font = "640 112px Sans";
     context.letterSpacing = "-7px";
     name.split(" ").forEach((word, i) => context.fillText(word, 62, 250 + i * 103));
     context.fillStyle = "#f3dbab";
-    context.font = "46px Roman";
+    context.font = "42px Roman";
     context.letterSpacing = "0px";
-    line.forEach((part, i) => context.fillText(part, 66, 426 + i * 50));
+    line.forEach((part, i) => context.fillText(part, 66, 424 + i * 47));
   });
 }
 
@@ -115,7 +137,7 @@ await page.route(`${HOST}/**`, async (route) => {
 await page.addInitScript(() => {
   window.shrink = (large, width, type, quality, write = () => {}) => {
     const small = Object.assign(document.createElement("canvas"), { width, height: (width / large.width) * large.height });
-    const context = small.getContext("2d");
+    const context = small.getContext("2d", { alpha: false });
     context.imageSmoothingQuality = "high";
     context.drawImage(large, 0, 0, small.width, small.height);
     write(context);
@@ -142,10 +164,22 @@ if (asked("opening")) {
   const [first] = await page.evaluate(drawLaptops, { width: 1600, height: 1000, frames: 1, start: 0, sizes: [720] });
   await save("public/laptops/shut.webp", first);
 }
+if (asked("table") || asked("preview")) {
+  await page.evaluate(layTable, { name: profile.name, cards: projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) })) });
+}
+if (asked("table")) {
+  for (const [front, { slug }] of projects.entries()) {
+    for (const [folder, measures] of Object.entries(TABLE)) {
+      const drawn = sharp(Buffer.from(await page.evaluate(stillTable, { front, ...measures }), "base64"));
+      await save(`public/table/${folder}/${slug}.avif`, (await drawn.avif({ quality: 43, effort: 6 }).toBuffer()).toString("base64"));
+      // For browsers that can't read those. On a phone the page cuts out the middle of it.
+      if (folder === "wide") await save(`public/table/wide/${slug}.webp`, (await drawn.webp({ quality: 58 }).toBuffer()).toString("base64"));
+    }
+  }
+}
 if (asked("preview")) {
-  const cards = projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) }));
   await save("app/opengraph-image.jpg", await page.evaluate(drawPreview, {
-    cards, name: profile.name, line: ["I build web apps", "and AI tools."], width: 1200, height: 630, card: { x: 904, y: 262, width: 224 },
+    name: profile.name, line: ["I build software for", "things that get lost", "between people."], width: 1200, height: 630, card: { x: 920, y: 262, width: 224 },
   }));
 }
 await browser.close();

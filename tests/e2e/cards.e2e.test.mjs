@@ -27,7 +27,9 @@ const collection = (page) => page.getByRole("region", { name: "Project cards" })
 const caption = (page) => collection(page).locator("[aria-live]").getByRole("link");
 const next = (page) => page.getByRole("button", { name: "Next project" });
 const previous = (page) => page.getByRole("button", { name: "Previous project" });
-const flat = (page) => page.locator("[data-card]").first();
+// Marks where the front card stands.
+const place = (page) => page.locator("[data-card]").first();
+const picture = (page, slug) => collection(page).locator(`img[src$="/wide/${slug}.webp"]`).first();
 
 async function shows(page, name) {
   await caption(page).filter({ hasText: name }).waitFor();
@@ -56,9 +58,9 @@ async function rest(page) {
   }
 }
 
-// Where the front card stands, and how far away the next one is.
+// Where the front card stands, and how wide it is.
 async function front(page) {
-  const { x, y, width, height } = await flat(page).boundingBox();
+  const { x, y, width, height } = await place(page).boundingBox();
   return { x: x + width / 2, y: y + height / 2, width };
 }
 
@@ -100,7 +102,7 @@ test("the table turns by button, by dragging and by picking a card, and the fron
 test("on a phone, a swipe across turns the table and a swipe up scrolls the page", async (t) => {
   const page = await openTable(t, phone);
   if (!page) return;
-  await flat(page).scrollIntoViewIfNeeded();
+  await place(page).scrollIntoViewIfNeeded();
   const { x, y, width } = await front(page);
   const touch = await page.context().newCDPSession(page);
   const swipe = async (across, down) => {
@@ -135,7 +137,7 @@ test("the table comes back after the phone takes the graphics away, and can stil
     window.graphics = document.querySelector("canvas").getContext("webgl2").getExtension("WEBGL_lose_context");
     window.graphics.loseContext();
   });
-  await view("flat");
+  await view("picture");
   await page.evaluate(() => window.graphics.restoreContext());
   await view("table");
 
@@ -148,27 +150,37 @@ test("the table comes back after the phone takes the graphics away, and can stil
   assert.deepEqual(page.errors, []);
 });
 
-test("without 3D graphics there is one flat card, and everything still works", async (t) => {
+test("without 3D graphics there is a picture of the table, and everything still works", async (t) => {
   const page = await open(t, "/", { before: noGraphics });
   await page.waitForTimeout(1200);
-  assert.equal(await collection(page).getAttribute("data-view"), "flat");
-  for (const name of names) {
+  assert.equal(await collection(page).getAttribute("data-view"), "picture");
+  for (const { name, slug } of projects) {
     await shows(page, name);
-    assert.ok(await flat(page).getByText(name, { exact: true }).isVisible());
+    const shown = picture(page, slug);
+    await shown.waitFor();
+    assert.ok(await shown.evaluate((image) => image.complete && image.naturalWidth > 0), name);
     await next(page).press("Enter");
   }
   await shows(page, names[0]);
-  const { x, y } = await front(page);
+  const { x, y, width } = await front(page);
+  await page.mouse.click(x + width, y);
+  await shows(page, names[1]);
+  await page.mouse.click(x - width, y);
+  await shows(page, names[0]);
   await page.mouse.click(x, y);
   await page.waitForURL(`**/projects/${projects[0].slug}`);
   assert.deepEqual(page.errors, []);
 });
 
-test("without JavaScript the first card is there and no dead buttons are", async (t) => {
-  const page = await open(t, "/", { javaScriptEnabled: false });
-  await shows(page, names[0]);
-  assert.ok(await flat(page).getByText(names[0], { exact: true }).isVisible());
-  assert.equal(await page.locator("main button:visible").count(), 0);
+test("without JavaScript the picture of the table is there and no dead buttons are", async (t) => {
+  for (const [viewport, folder] of [[{ width: 1200, height: 800 }, "wide"], [{ width: 390, height: 844 }, "narrow"]]) {
+    const page = await open(t, "/", { javaScriptEnabled: false, viewport });
+    await shows(page, names[0]);
+    const { slug } = projects[0];
+    assert.ok(await picture(page, slug).isVisible());
+    assert.ok((await picture(page, slug).evaluate((image) => image.currentSrc)).endsWith(`/table/${folder}/${slug}.avif`));
+    assert.equal(await page.locator("main button:visible").count(), 0);
+  }
 });
 
 test("nothing below the cards moves when another one is chosen", async (t) => {
@@ -181,6 +193,6 @@ test("nothing below the cards moves when another one is chosen", async (t) => {
       assert.equal(await top(), start, `${name} at ${width}px`);
       await next(page).click();
     }
-    assert.equal(await page.evaluate(() => document.getAnimations().length), 0, "The card still flips");
+    assert.equal(await page.evaluate(() => document.getAnimations().length), 0, "Something still moves");
   }
 });

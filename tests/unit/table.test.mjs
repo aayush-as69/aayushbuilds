@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 
 import { projects } from "../../data/projects.js";
 import { point } from "../../lib/clockwork/math.js";
@@ -9,7 +10,7 @@ import { COUNT, FRONT, STEP, TALL, WIDE } from "../../lib/clockwork/objects/card
 const place = { width: 800, height: 600, card: { x: 420, y: 250, width: 190 }, lean: [0, 0] };
 const rest = (turn) => ({
   ...place, turn, pixels: 1, fade: [0, 0, 0, 0], ground: [0, 0, 0], faces: [],
-  forward: Array(COUNT).fill(0), risen: Array(COUNT).fill(1), lift: Array(COUNT).fill(0),
+  forward: Array(COUNT).fill(0), lift: Array(COUNT).fill(0),
 });
 const groups = { top: {}, foot: {}, crank: {}, card: { stand: {}, edge: {}, front: {}, back: {} } };
 
@@ -17,7 +18,7 @@ test("the table on the homepage has a place for every project", () => {
   assert.equal(projects.length, COUNT, "lib/clockwork/objects/cards.js and the slots in shaders.js are made for this many cards");
 });
 
-test("the front card stands exactly where the flat one was", () => {
+test("the front card stands exactly where the page wants it", () => {
   const { view } = compose(groups, rest(0));
   const seen = (corner) => {
     const [x, y, z] = corner;
@@ -41,4 +42,20 @@ test("a click finds the card under it, wherever the table has turned to", () => 
     assert.equal(at(-1), (front + COUNT - 1) % COUNT, "The one before stands to the left");
   }
   assert.equal(pick({ ...place, turn: 0, front: 0 }, [5, 595]), null);
+});
+
+test("there is a picture of the table for every card, in the shape the page gives it", () => {
+  const styles = fs.readFileSync(new URL("../../components/Collection.module.css", import.meta.url), "utf8");
+  const [wide, narrow] = [...styles.matchAll(/ width: calc\(var\(--card\) \* ([\d.]+)\)/g)].map(([, cards]) => Number(cards));
+  const [, tall] = styles.match(/ height: calc\(var\(--card\) \* ([\d.]+)\); max-width/);
+  for (const [folder, kind, across, most] of [["wide", "avif", wide, 80_000], ["wide", "webp", wide, 130_000], ["narrow", "avif", narrow, 50_000]]) {
+    for (const { slug } of projects) {
+      const image = fs.readFileSync(new URL(`../../public/table/${folder}/${slug}.${kind}`, import.meta.url));
+      // Where each kind of file keeps its size.
+      const at = image.indexOf("ispe") + 8;
+      const [width, height] = kind === "avif" ? [image.readUInt32BE(at), image.readUInt32BE(at + 4)] : [26, 28].map((place) => image.readUInt16LE(place) & 0x3fff);
+      assert.ok(Math.abs(width / height - across / tall) < 0.004, `Run node scripts/draw-pictures.mjs table: ${folder}/${slug}.${kind} is ${width} by ${height}`);
+      assert.ok(image.length < most, `${folder}/${slug}.${kind} is ${image.length} bytes`);
+    }
+  }
 });

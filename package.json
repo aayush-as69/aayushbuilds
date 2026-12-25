@@ -21,7 +21,8 @@
     "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6"
   },
   "overrides": {
     "postcss": "^8.5.23"

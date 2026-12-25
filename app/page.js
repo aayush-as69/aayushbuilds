@@ -2,6 +2,7 @@ import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import Collection from "@/components/Collection";
 import CopyEmail from "@/components/CopyEmail";
+import Seal from "@/components/Seal";
 import WorkGrid from "@/components/WorkGrid";
 import { featured, projects } from "@/data/projects";
 import { education, profile, resumeData, siteUrl } from "@/data/site";
@@ -17,9 +18,11 @@ const person = {
   sameAs: [profile.github, profile.linkedin],
   jobTitle: profile.role,
   affiliation: { "@type": "CollegeOrUniversity", name: education.school },
+  award: resumeData.achievements.map(({ title, detail }) => `${title}, ${detail}`),
 };
 
 const cards = projects.map(({ slug, name, tagline }) => ({ slug, name, tagline }));
+const ranked = projects.find(({ result }) => result);
 
 export default function Home() {
   return (
@@ -29,7 +32,7 @@ export default function Home() {
       <section className={`band ${styles.intro}`} aria-labelledby="intro-heading">
         <div className={`shell ${styles.inner}`}>
           <div className={styles.words}>
-            <h1 id="intro-heading">Hi, I’m Aayush. <br />I build web apps and AI&nbsp;tools.</h1>
+            <h1 id="intro-heading"><span>Hi, I’m Aayush.</span> <span>I build software for things that get lost between people.</span></h1>
             <p>I’m a Computer Science student in Greater Noida, India, and I’m looking for a software engineering internship.</p>
             <div className="actions">
               <a className="button" href="#work">See my work <Arrow direction="down" /></a>
@@ -37,6 +40,10 @@ export default function Home() {
             </div>
           </div>
           <Collection cards={cards} signature={profile.name} />
+          <div className={styles.result}>
+            <Seal number={ranked.result.rank} />
+            <p><strong>{ranked.result.title}</strong> at a national hackathon with 6,100+ participants, for <Link href={`/projects/${ranked.slug}`}>{ranked.name}</Link>, which I built on my own.</p>
+          </div>
         </div>
       </section>
 
@@ -51,7 +58,8 @@ export default function Home() {
           <h2 id="about-heading">About</h2>
           <div className="copy">
             <p>I’m a B.Tech Computer Science student at {education.school} in Greater Noida, India. I build full-stack web apps and AI tools, and I’m looking for a software engineering internship.</p>
-            <p>Most of my projects began at hackathons. Some I built on my own, from the first sketch to deployment. In others I led the team or its backend work.</p>
+            <p>Most of my projects are about things that get lost between people: spare food that never reaches a shelter, the reasons behind a decision when someone leaves, or what a client really meant.</p>
+            <p>Many of them began at hackathons. Some I built on my own, from the first sketch to deployment, and in others I led the team or its backend work. FlowForge ranked 45th of 179 shortlisted teams at Homingo, and BriefReady reached the final round of CodeAstra.</p>
             <dl className={styles.skills}>
               {resumeData.skillCategories.map(({ name, items }) => (
                 <div key={name}><dt>{name}</dt><dd>{items.join(", ")}</dd></div>

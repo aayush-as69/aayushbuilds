@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
 import Laptop from "@/components/Laptop";
+import Seal from "@/components/Seal";
 import Neighbours from "@/components/projects/Neighbours";
 import { numeral } from "@/data/cards";
 import { projects } from "@/data/projects";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }) {
   return pageMetadata({ title: project.name, description: project.about, path: `/projects/${slug}`, type: "article" });
 }
 
-function Header({ project: { slug, name, about, github, liveDemo, context, tech } }) {
+function Header({ project: { slug, name, about, github, liveDemo, context, tech, result } }) {
   return (
     <header className={styles.header}>
       <Link className={`text-link ${styles.back}`} href="/projects"><Arrow direction="left" /> All work</Link>
@@ -39,6 +40,12 @@ function Header({ project: { slug, name, about, github, liveDemo, context, tech 
           <a className={liveDemo ? "text-link" : "button"} href={github} aria-label={`${name} on GitHub`}>GitHub <Arrow /></a>
         </div>
       </div>
+      {result && (
+        <div className={styles.result}>
+          <Seal number={result.rank} />
+          <p><strong>{result.title}</strong> {result.event}. <a href={result.proof}>See the official rankings<Arrow /></a></p>
+        </div>
+      )}
       <dl className={styles.facts}>
         <div><dt>How it was built</dt><dd>{context}</dd></div>
         <div><dt>Made with</dt><dd>{tech.join(", ")}</dd></div>
@@ -53,7 +60,7 @@ export default async function ProjectPage({ params }) {
   if (index === -1) notFound();
 
   const project = projects[index];
-  const { name, about, problem, steps, learned, now, github, tech } = project;
+  const { name, about, problem, steps, build, learned, now, github, tech, result } = project;
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -64,6 +71,7 @@ export default async function ProjectPage({ params }) {
     author: { "@type": "Person", name: profile.name, url: siteUrl },
     codeRepository: github,
     keywords: tech.join(", "),
+    award: result && `${result.title}, ${result.event}`,
   };
 
   return (
@@ -100,6 +108,17 @@ export default async function ProjectPage({ params }) {
               ))}
             </ol>
           </section>
+
+          {build && (
+            <section aria-labelledby="build-heading">
+              <h2 id="build-heading">How {build.team ? "we" : "I"} built it</h2>
+              <div className={styles.build}>
+                <div><h3>The hardest part</h3><p>{build.hardest}</p></div>
+                <div><h3>The choice {build.team ? "we" : "I"} made</h3><p>{build.choice}</p></div>
+                <div><h3>How it turned out</h3><p>{build.outcome}</p></div>
+              </div>
+            </section>
+          )}
 
           <section className="split copy" aria-labelledby="learned-heading">
             <h2 id="learned-heading">What I learned</h2>

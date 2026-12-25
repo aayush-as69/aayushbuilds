@@ -58,10 +58,10 @@ export const experience = [
     role: "Hackathon and independent projects",
     org: "STARTEND",
     points: [
-      "FlowForge (Homingo Hackathon) — built on my own. It takes an office purchase from request to invoice.",
+      "FlowForge (Homingo Hackathon) — built on my own, and ranked 45th of 179 shortlisted teams. It takes an office purchase from request to invoice.",
       "AnnSetu (Winter Hacks, team of four) — worked on the backend and infrastructure of an app that brings leftover food to shelters.",
       "Handover (CodeFrontier Round 2) — built on my own. It helps someone new take over a project.",
-      "BriefReady (CodeAstra Round 2) — built on my own. It turns a messy client message into a clear brief.",
+      "BriefReady (CodeAstra, final round) — built on my own. It turns a messy client message into a clear brief.",
       "BrandGuard (CodeTitan Round 2) — built on my own. It checks adverts against a brand’s own rules.",
       "VoiceOps — my college capstone, built on my own. It answers customer questions by text or voice.",
       "Mentiq — a private study app that runs on the student’s own computer.",
@@ -79,11 +79,11 @@ export const experience = [
 
 // Hackathon entries and coursework, listed on the résumé page.
 export const entries = [
+  { event: "Homingo Hackathon", project: "FlowForge", note: "Solo build · 45th of 179 shortlisted teams, 6,100+ participants", link: "/projects/flowforge" },
   { event: "Winter Hacks (WeMakeDevs × AWS)", project: "AnnSetu", note: "Team STARTEND, four of us · 17–20 Dec 2026", link: "/projects/annsetu" },
   { event: "CodeFrontier Hackathon", project: "Handover", note: "Team STARTEND, solo build · Round 2", link: "/projects/handover" },
-  { event: "CodeAstra Hackathon", project: "BriefReady", note: "Team STARTEND, solo build · Round 2", link: "/projects/briefready" },
+  { event: "CodeAstra Hackathon", project: "BriefReady", note: "Team STARTEND, solo build · Final round", link: "/projects/briefready" },
   { event: "CodeTitan Hackathon", project: "BrandGuard", note: "Team STARTEND, solo build · Round 2", link: "/projects/brandguard" },
-  { event: "Homingo Hackathon", project: "FlowForge", note: "Team STARTEND, solo build · Business automation", link: "/projects/flowforge" },
   { event: "HackBase HackDays (Edition 2)", project: "TerraSync", note: "Team BitBenders, backend and agent lead · Civic tech", link: "/projects/terrasync" },
   { event: "VibeX Codes", project: "VibeX Shield", note: "Cyber safety track · Next.js and a Chrome/Edge extension", link: "https://github.com/aayush-as69/vibex" },
   { event: "Academic capstone", project: "VoiceOps", note: "Solo build, registered as Team BitBenders · Nov 2026", link: "/projects/voiceops" },
@@ -119,41 +119,45 @@ export const resumeData = {
       items: ["Git", "Docker", "GitHub Actions", "Playwright"],
     },
   ],
+  achievements: [
+    { title: "45th of 179 shortlisted teams", detail: "Homingo Hackathon 2026 (6,100+ participants), with FlowForge, built solo", link: "https://hackathon.homingo.co.in/hackathons/edition-01/rankings" },
+    { title: "Final round", detail: "CodeAstra India 2026, with BriefReady, built solo", link: "/projects/briefready" },
+  ],
   projects: [
     {
       name: "FlowForge: Automate the Function, Not Just the Task",
       slug: "flowforge",
       period: "Dec 2026",
       summary:
-        "A Next.js and FastAPI automation console backed by PostgreSQL that carries requests from plain-English intake to approved purchase orders. AI gathers market context, deterministic policy code picks the autonomy level, and every external tool call stays behind credit caps and audit logs.",
+        "A Next.js and FastAPI automation console backed by PostgreSQL that carries requests from plain-English intake to approved purchase orders. AI gathers market context, deterministic policy code picks the autonomy level, and every external tool call stays behind credit caps and audit logs. Budgets hold even when orders arrive at the same moment. 500+ automated tests.",
     },
     {
       name: "AnnSetu: Surplus-Food Rescue Platform",
       slug: "annsetu",
       period: "Dec 2026",
       summary:
-        "A Next.js and PostgreSQL platform that gets surplus food to shelters, built by a team of four for the Winter Hacks hackathon; I worked on the backend and infrastructure. It can split a batch between nearby shelters, sends a volunteer only after a shelter accepts, and confirms pickup and delivery with one-time codes.",
+        "A Next.js and PostgreSQL platform that gets surplus food to shelters, built by a team of four for the Winter Hacks hackathon; I worked on the backend and infrastructure. It can split a batch between nearby shelters, sends a volunteer only after a shelter accepts, and confirms pickup and delivery with one-time codes. Row locks keep the same meals from being promised twice. 280 automated tests.",
     },
     {
       name: "Handover: Evidence-Backed Knowledge Transfer",
       slug: "handover",
       period: "Nov–Dec 2026",
       summary:
-        "A web app that helps a team hand a project over to someone new. Project context is usually scattered across notes, repos and chats; Handover gathers it into one record where every statement points back to its source quote, gets verified mechanically, and needs a person's approval before it is published.",
+        "A web app that helps a team hand a project over to someone new. Project context is usually scattered across notes, repos and chats; Handover gathers it into one record where every statement points back to its source quote, gets verified mechanically, and needs a person's approval before it is published. 580+ automated tests.",
     },
     {
       name: "BriefReady: From Vague Request to Clear Brief",
       slug: "briefready",
       period: "Dec 2026",
       summary:
-        "Turns messy client messages into honest briefs without guessing missing decisions. Every confirmed requirement quotes the client's exact words and position, vague lines become clear questions to ask, and the rules engine is tested against synthetic client requests alongside automated accessibility checks.",
+        "Turns messy client messages into honest briefs without guessing missing decisions. Every confirmed requirement quotes the client's exact words and position, and vague lines become clear questions to ask. On 66 sample requests, my rules engine passed all 589 checks and the best of two LLM setups passed 564.",
     },
     {
       name: "BrandGuard: Explainable Brand Governance",
       slug: "brandguard",
       period: "Nov–Dec 2026",
       summary:
-        "Checks copy and images against a brand's approved rules and facts before launch. It flags mismatches in text and measured image pixels, shows the exact rule behind each finding, leaves the final decision to a person, and is backed by automated tests in CI.",
+        "Checks copy and images against a brand's approved rules and facts before launch. It flags mismatches in text and measured image pixels, shows the exact rule behind each finding, leaves the final decision to a person, and is backed by 300+ automated tests in CI.",
     },
     {
       name: "VoiceOps: Grounded Support by Text and Voice",

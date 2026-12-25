@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { featured, projects } from "../../data/projects.js";
+import { resumeData } from "../../data/site.js";
 
 const words = (text) => text.split(/\s+/).length;
 const sentences = (text) => text.match(/[.](?= |$)/g).length;
@@ -29,8 +30,24 @@ test("every project is explained in a few short, plain sentences", () => {
   }
 });
 
-test("the homepage shows six projects", () => {
+test("the homepage shows six projects, and each of them says how it was built", () => {
   assert.equal(featured.length, 6);
+  for (const { slug, build: { hardest, choice, outcome } } of featured) {
+    for (const text of [hardest, choice, outcome]) {
+      assert.doesNotMatch(text, JARGON, `${slug}: ${text}`);
+      assert.doesNotMatch(text, /[—'"]/, `Em dash or straight quote, ${slug}: ${text}`);
+      assert.match(text, /^[\p{Lu}\d“][^]*[.]$/u, `Not a full sentence, ${slug}: ${text}`);
+      assert.ok(words(text) <= 46, `Too long, ${slug}: ${words(text)} words in ${text}`);
+    }
+  }
+});
+
+test("every result can be checked at its source", () => {
+  for (const { slug, result } of projects.filter((project) => project.result)) {
+    assert.match(result.title, new RegExp(`^${result.rank}(st|nd|rd|th) `), slug);
+    assert.match(result.proof, /^https:\/\//, slug);
+    assert.ok(resumeData.achievements.some(({ title, link }) => title === result.title && link === result.proof), `The résumé tells it differently: ${slug}`);
+  }
 });
 
 test("a page only mentions a live demo if it links to one", () => {

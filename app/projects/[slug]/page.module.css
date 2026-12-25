@@ -1,7 +1,7 @@
 /* Header: a card beside its details, like an entry in a catalogue */
 .header {
   display: grid;
-  grid-template: "back back" "name name" "card lead" "facts facts" / 92px minmax(0, 1fr);
+  grid-template: "back back" "name name" "card lead" "result result" "facts facts" / 92px minmax(0, 1fr);
   gap: 18px;
   padding-block: clamp(22px, 3.4vw, 46px) clamp(30px, 4vw, 52px);
 }
@@ -11,6 +11,11 @@
 .lead { grid-area: lead; }
 .lead > p { max-width: 38ch; font-size: clamp(1.08rem, 2.1vw, 1.45rem); line-height: 1.38; letter-spacing: -.018em; text-wrap: pretty; }
 .actions { margin-top: 16px; }
+.result { grid-area: result; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 18px; align-items: center; padding-top: 18px; border-top: 1px solid var(--line); }
+.result p { max-width: 52ch; line-height: 1.45; text-wrap: pretty; }
+.result strong { display: block; font-size: 1.3rem; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
+.result a { white-space: nowrap; }
+.result a svg { margin-left: .35em; }
 .facts { grid-area: facts; display: grid; gap: 10px 32px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .95rem; line-height: 1.45; text-wrap: pretty; }
 .facts dt { color: var(--muted); }
 
@@ -27,15 +32,21 @@
 .steps h3 { font-size: 1.16rem; font-weight: 600; letter-spacing: -.02em; }
 .steps p { color: var(--muted); line-height: 1.48; text-wrap: pretty; }
 
+.build { display: grid; gap: 26px clamp(24px, 3.4vw, 48px); margin-top: clamp(18px, 2.4vw, 30px); }
+.build > div { padding-top: 16px; border-top: 2px solid var(--gold); }
+.build h3 { font-size: 1.16rem; font-weight: 600; letter-spacing: -.02em; }
+.build p { max-width: 60ch; margin-top: 8px; text-wrap: pretty; }
+
 @media (min-width: 640px) {
   .header { grid-template-columns: 132px minmax(0, 1fr); column-gap: 28px; }
   .facts { grid-template-columns: 1fr 1.4fr; }
   .steps { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 800px) {
-  .header { grid-template: "back back" "card name" auto "card lead" auto "card facts" 1fr / 232px minmax(0, 1fr); gap: 20px 56px; }
+  .header { grid-template: "back back" "card name" auto "card lead" auto "card result" auto "card facts" 1fr / 232px minmax(0, 1fr); gap: 20px 56px; }
   .facts { align-self: end; }
 }
+@media (min-width: 860px) { .build { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1040px) {
   .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .steps li { grid-template-columns: 1fr; align-content: start; padding: 22px 22px 26px; }

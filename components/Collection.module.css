@@ -1,25 +1,30 @@
-/* On a phone the picture belongs to this section. On wider screens it fills the whole green band. */
-.collection { position: relative; min-width: 0; }
+/* On a phone the live table belongs to this section. On wider screens it fills the whole green band. */
+.collection { --card: min(43vw, 178px); position: relative; min-width: 0; }
+
+/* The table drawn ahead of time by scripts/draw-pictures.mjs, which has these measures too: from the middle of the front
+   card it reaches 3.1 cards to the left, 3.4 to the right, 1 up and 1.8 down, or 1.22 to each side on a phone. */
+.pictures { position: relative; z-index: 0; height: 0; }
+.pictures img {
+  position: absolute; top: calc(var(--card) * -.12); left: calc(50% - var(--card) * 3.1); width: calc(var(--card) * 6.5); height: calc(var(--card) * 2.8); max-width: none;
+  mask-image: linear-gradient(transparent, #000 9%, #000 68%, transparent);
+}
+.pictures picture + picture img { animation: appear 360ms ease backwards; }
+@keyframes appear { from { opacity: 0; } }
+/* The backup for older browsers is the wide picture, so on a phone this keeps only the part around the front card. */
+@media (max-width: 430px) { .pictures img { left: calc(50% - var(--card) * 1.22); width: calc(var(--card) * 2.44); object-fit: cover; object-position: 46.3% 0; } }
+
 .canvas {
   position: absolute; z-index: 0; top: -14px; left: calc(-1 * var(--gutter));
   width: calc(100% + 2 * var(--gutter)); height: calc(100% + 40px);
-  opacity: 0; transition: opacity 420ms ease;
+  opacity: 0;
 }
-.surface { --card: min(43vw, 178px); position: relative; z-index: 1; height: calc(var(--card) * 2.26); touch-action: pan-y pinch-zoom; user-select: none; }
-.flat, .open { position: absolute; top: calc(var(--card) * .18); left: 50%; width: var(--card); aspect-ratio: 5 / 7; border-radius: 5% / 3.6%; translate: -50%; }
-.flat { perspective: 900px; }
+.surface { position: relative; z-index: 1; height: calc(var(--card) * 2.26); cursor: pointer; touch-action: pan-y pinch-zoom; user-select: none; }
+.front, .open { position: absolute; top: calc(var(--card) * .18); left: 50%; width: var(--card); aspect-ratio: 5 / 7; border-radius: 5% / 3.6%; translate: -50%; }
+.front:not([data-leaving]) { opacity: 0; }
 
-/* The two faces of the flat card, which flips over when another project is chosen. */
-.sides { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: flip 520ms cubic-bezier(.77, 0, .175, 1) backwards; }
-.sides > * { position: absolute; inset: 0; backface-visibility: hidden; }
-.back { width: 100%; height: 100%; border-radius: inherit; transform: rotateY(180deg); }
-@keyframes flip { from { transform: rotateY(var(--from, 0deg)); } }
-
-/* Once the table is drawn, its own front card stands exactly where the flat one was. */
-.collection[data-view="table"] .canvas { opacity: 1; }
-.collection[data-view="table"] .flat { opacity: 0; transition: opacity 200ms ease 320ms; }
-.collection[data-view="table"] .flat[data-leaving] { opacity: 1; transition: none; }
-.collection[data-view="table"] .sides { animation: none; }
+/* The live table comes in over the picture, which can go once it is covered. */
+.collection[data-view="table"] .canvas { opacity: 1; transition: opacity 420ms ease; }
+.collection[data-view="table"] .pictures { visibility: hidden; transition: visibility 0s 420ms; }
 .collection[data-view="table"] .surface { cursor: grab; }
 .collection[data-view="table"] .surface[data-over="card"] { cursor: pointer; }
 .collection[data-view="table"] .surface[data-held], .surface[data-held] .open { cursor: grabbing; }
@@ -37,13 +42,15 @@
 
 @media (min-width: 520px) { .caption p { min-height: 3.2em; } }
 @media (min-width: 1000px) {
-  .collection { position: static; }
+  .collection { --card: clamp(176px, 15.4vw, 222px); position: static; }
+  /* Fades out under the words beside it. */
+  .pictures img { mask-image: linear-gradient(transparent, #000 9%, #000 68%, transparent), linear-gradient(90deg, transparent 15%, #000 29%); mask-composite: intersect; }
   .canvas { top: 0; right: 0; left: auto; width: min(67%, 50% + 218px); height: 100%; }
-  .surface { --card: clamp(176px, 15.4vw, 222px); height: calc(var(--card) * 2.34); }
+  .surface { height: calc(var(--card) * 2.34); }
 }
 @media (hover: hover) and (pointer: fine) {
   .caption button { transition: background-color 160ms ease, color 160ms ease; }
   .caption button:hover { background: var(--accent); color: var(--button-ink); }
 }
 @media (scripting: none) { .caption { grid-template-columns: 1fr; } .caption button { display: none; } }
-@media (prefers-reduced-motion: reduce) { .canvas, .sides, .collection[data-view="table"] .flat { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pictures picture + picture img { animation: none; } .collection[data-view="table"] .canvas { transition: none; } }
