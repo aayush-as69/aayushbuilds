@@ -121,10 +121,10 @@ export const projects = [
       { title: "Stay safe", text: "If someone reports abuse, an admin can look into it." },
     ],
     learned: "People can stay anonymous to each other, but the app still needs a record so that abuse can be dealt with.",
-    now: "It’s a working prototype with a live demo. We haven’t tried it with real students yet.",
+    now: "It’s a working prototype that runs on your own computer. We haven’t tried it with real students yet.",
     tech: ["React", "Node.js", "Express", "MongoDB", "Socket.IO", "GitHub Actions"],
     github: "https://github.com/aayush-as69/MaskChat-MERN",
-    liveDemo: "https://mask-chat-mern.vercel.app",
+    liveDemo: null, // was https://mask-chat-mern.vercel.app, which is blocked
     shot: "/projects/maskchat.webp",
   },
   {
@@ -201,10 +201,10 @@ export const projects = [
       { title: "Keep track", text: "Mark what you want to study and what you’ve learned." },
     ],
     learned: "A project’s files say more than its description, so the app trusts the files first.",
-    now: "It’s live. The scores are my own, not the league’s official ones.",
+    now: "You can run it on your own computer. The scores are my own, not the league’s official ones.",
     tech: ["Next.js", "React", "JavaScript", "Node.js", "GitHub API", "Playwright", "GitHub Actions", "Vercel"],
     github: "https://github.com/aayush-as69/BharatCode-Atlas",
-    liveDemo: "https://bharat-code-atlas.vercel.app",
+    liveDemo: null, // was https://bharat-code-atlas.vercel.app, which is blocked
     shot: "/projects/bharatcode-atlas.webp",
   },
   {
@@ -221,10 +221,10 @@ export const projects = [
       { title: "Answer", text: "It replies by text or voice, and says so when it doesn’t know." },
     ],
     learned: "A perfect score on practice questions doesn’t prove much, because I had tuned it on those same questions. Next time I’d keep some aside for a fair test.",
-    now: "It was my college capstone, and there’s a live demo.",
+    now: "It was my college capstone, and you can run it on your own computer.",
     tech: ["Python", "FastAPI", "RAG", "LLM APIs", "Gnani.ai", "Vercel"],
     github: "https://github.com/aayush-as69/voiceops-zentromart",
-    liveDemo: "https://voiceops-zentromart.vercel.app",
+    liveDemo: null, // was https://voiceops-zentromart.vercel.app, which is blocked
     shot: "/projects/voiceops.webp",
   },
   {

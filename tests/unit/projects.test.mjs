@@ -29,7 +29,13 @@ test("every project is explained in a few short, plain sentences", () => {
   }
 });
 
-test("the homepage shows six projects, and all of them have a demo to open", () => {
+test("the homepage shows six projects", () => {
   assert.equal(featured.length, 6);
-  for (const { slug, liveDemo } of featured) assert.ok(liveDemo, slug);
+});
+
+test("a page only mentions a live demo if it links to one", () => {
+  for (const { slug, about, problem, steps, learned, now, liveDemo } of projects) {
+    const text = [about, problem, ...steps.map((step) => step.text), learned, now].join(" ");
+    if (/live demo|online demo|it’s live/i.test(text) && !/no online demo/.test(text)) assert.ok(liveDemo, slug);
+  }
 });
