@@ -933,7 +933,7 @@ export const projects = [
     name: "VoiceOps — ZentroMart",
     slug: "voiceops",
     category: "AI · Voice & RAG",
-    context: "Solo build · Academic capstone",
+    context: "Solo build, registered as Team BitBenders · Academic capstone",
     tagline: "Grounded customer support through text and voice",
     summary:
       "Retrieval-grounded support agent that answers from the store's policy documents, verifies callers before sharing order details, and integrates Gnani.ai speech.",
