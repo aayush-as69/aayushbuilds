@@ -1,17 +1,23 @@
-import Arrow from "@/components/Arrow";
 import Link from "next/link";
+import Arrow from "@/components/Arrow";
+import Engraving from "@/components/Engraving";
+import styles from "./not-found.module.css";
+
+export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <main id="main" tabIndex={-1} className="shell">
-      <header className="page-intro missing-page">
-        <p className="meta">404</p>
+    <main id="main" tabIndex={-1} className={`shell ${styles.page}`}>
+      <header className="page-intro">
         <h1>Page not found</h1>
+        <p>That card isn’t in the deck. The link may be old or mistyped.</p>
         <div className="hero-actions">
-          <Link className="button" href="/">Back to portfolio</Link>
-          <Link className="text-link" href="/projects">Browse projects <Arrow /></Link>
+          <Link className="button" href="/">Go to the homepage</Link>
+          <Link className="text-link" href="/projects">See all projects <Arrow direction="right" /></Link>
         </div>
       </header>
+      {/* CDIV is 404. */}
+      <div className={styles.card} aria-hidden="true"><Engraving slug="star" name="The Star" number="CDIV" /></div>
     </main>
   );
 }

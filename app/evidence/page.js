@@ -1,11 +1,12 @@
 import QuoteCheck from "@/components/QuoteCheck";
 import { claims } from "@/data/evidence";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Evidence",
   description: "Every checkable claim on this site, with the line of code or documentation behind it.",
-  alternates: { canonical: "/evidence" },
-};
+  path: "/evidence",
+});
 
 export default function EvidencePage() {
   return (

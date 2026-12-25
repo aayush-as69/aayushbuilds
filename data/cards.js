@@ -1,7 +1,5 @@
-// Homepage card deck. The order matches public/cards/engravings.webp, which has four tiles per
-// row. "star" is the tile shown for a project that has no artwork of its own.
-export const engravings = ["handover", "briefready", "flowforge", "brandguard", "maskchat", "terrasync", "mentiq", "exceptionpilot", "bharatcode-atlas", "voiceops", "meetloop", "star", "annsetu"];
-
+// Homepage card deck. The artwork for each project is public/cards/<slug>.webp, and star.webp is
+// the card on the 404 page.
 export const descriptions = {
   annsetu: "AnnSetu matches surplus event food to nearby shelters and confirms each handover with a one-time code.",
   handover: "I built a handover tool that links each decision to the notes that explain it.",
@@ -16,3 +14,14 @@ export const descriptions = {
   voiceops: "VoiceOps answers customer support questions from a store’s policy documents, by text or voice.",
   meetloop: "Meetloop turns meeting transcripts into decisions and tasks for people to review."
 };
+
+// Card numbers are Roman, as on old playing and tarot cards.
+export function numeral(number) {
+  const letters = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let left = number;
+  return letters.map(([value, letter]) => {
+    const times = Math.floor(left / value);
+    left -= times * value;
+    return letter.repeat(times);
+  }).join("");
+}

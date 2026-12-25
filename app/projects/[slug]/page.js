@@ -13,6 +13,7 @@ import { claims } from "@/data/evidence";
 import { projects } from "@/data/projects";
 import { questions } from "@/data/questions";
 import { profile, siteUrl } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 import styles from "./page.module.css";
 
 export const dynamicParams = false;
@@ -26,17 +27,7 @@ export async function generateMetadata({ params }) {
   const project = projects.find((item) => item.slug === slug);
   if (!project) return {};
 
-  const title = project.name;
-  const description = project.short.built;
-  const url = `/projects/${slug}`;
-
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, type: "article" },
-    twitter: { card: "summary_large_image", title, description },
-  };
+  return pageMetadata({ title: project.name, description: project.short.built, path: `/projects/${slug}`, type: "article" });
 }
 
 function Header({ project }) {

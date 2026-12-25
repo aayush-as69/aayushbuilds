@@ -34,14 +34,14 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 
 ## Features
 
-- **Project collection** on the homepage: an interactive card deck (click, arrow buttons or swipe) with a short description and a link to each case study.
+- **Project collection** on the homepage: a card deck you can drag, swipe, click or move with the arrow buttons, with a short description and a link to each case study. Opening a case study carries its card across to the new page where the browser supports it.
 - **Five tools to try** on the homepage. Each runs a small JavaScript port of a rule from FlowForge, AnnSetu, Handover, BriefReady or BrandGuard (`lib/rules/`). The ports are tested against answers recorded from the original engines (`tests/fixtures/rule-parity.json`).
 - **Checkable claims** at `/evidence`: every claim quotes a line in a public repository, pinned to one commit. Visitors can check the quotes in their own browser, and `npm run check:evidence` does the same from the command line.
 - **Case studies** for every project in `data/projects.js`, statically generated at `/projects/[slug]`: a short version first, the tool itself for the five main projects, the system as a connected flow, claims to check, and per-project Open Graph images.
 - **Project list** at `/projects`, with drifting landing-page previews (they pause on hover, on focus and with a button), a filter by technology that works by URL (`/projects?with=FastAPI`), and a “More on GitHub” list of related repositories.
 - **Résumé** page with a PDF download and a print button; the PDF can be regenerated from the page.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
-- **SEO**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all based on `NEXT_PUBLIC_SITE_URL`.
+- **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all based on `NEXT_PUBLIC_SITE_URL`. Every page has its own preview picture, drawn at build time from the card artwork.
 - **Accessibility**: skip link, keyboard-reachable controls, live regions for the card deck and the tools, reduced-motion support, and axe-core checks in the browser test suite.
 - **Performance**: Server Components by default, self-hosted fonts via `next/font/local`, `next/image` with AVIF/WebP output.
 - **Security headers** on every route: `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` (see `next.config.mjs`).
@@ -53,7 +53,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 | Framework | [Next.js](https://nextjs.org/) 15.5 (App Router) |
 | UI | React 19, JavaScript/JSX only (TypeScript files are rejected by a unit test) |
 | Styling | Global CSS design tokens in `app/globals.css`, CSS Modules for components |
-| Fonts | Instrument Sans for text and a cut-down IM Fell Double Pica for questions and card titles (both self-hosted, OFL) |
+| Fonts | Instrument Sans for text and a slimmed-down IM Fell Double Pica for questions and card titles (both self-hosted, OFL) |
 | Linting | ESLint 9 with `eslint-config-next` |
 | Tests | Node’s built-in test runner (`node --test`), Playwright and axe-core for browser checks |
 | Hosting | Vercel |
@@ -110,7 +110,7 @@ cp .env.example .env.local
 | Homepage copy | `app/page.js` |
 | The five questions and their introductions | `data/questions.js` |
 | Claims and the source lines behind them | `data/evidence.js` |
-| Card-deck descriptions and artwork order | `data/cards.js`, `public/cards/engravings.webp` (four tiles per row) |
+| Card descriptions and artwork | `data/cards.js`, `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/` |
 | Project screenshots | `public/projects/` |
 | Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
 
@@ -148,7 +148,7 @@ npm run test:e2e
 - **Unit tests** check that the codebase is JavaScript-only, that project slugs are unique and every case study is complete, that screenshot files exist, that every project has its own card artwork and description, that résumé projects link to existing case studies, that profile and repository links are well-formed, and that each rule port gives the same answers as the project it came from.
 - **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, the five tools, the evidence check, every case-study URL and 404s, the gallery and the technology filter, résumé print and PDF download, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
 
-There is no CI workflow in this repository; run these locally before deploying.
+GitHub Actions runs the same steps, plus the evidence check, on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
 
 ## Deployment
 
@@ -180,6 +180,7 @@ aayushbuilds/
 │   ├── projects.js             # case studies and related repos
 │   └── site.js                 # profile, education, experience, résumé data
 ├── lib/rules/                  # rule ports behind the homepage tools
+├── assets/                     # card artwork and fonts for the preview pictures
 ├── public/                     # fonts, project screenshots, card artwork, résumé PDF
 ├── scripts/
 │   ├── generate-resume-pdf.mjs # regenerate the résumé PDF
@@ -200,4 +201,4 @@ aayushbuilds/
 
 ## License
 
-Code is released under the [MIT License](LICENSE). The fonts are licensed under the SIL Open Font License: [Instrument Sans](public/fonts/OFL-Instrument-Sans.txt) and [IM Fell Double Pica](public/fonts/OFL-IM-Fell-Double-Pica.txt), whose cut-down copies are renamed as that licence asks.
+Code is released under the [MIT License](LICENSE). The fonts are licensed under the SIL Open Font License: [Instrument Sans](public/fonts/OFL-Instrument-Sans.txt) and [IM Fell Double Pica](public/fonts/OFL-IM-Fell-Double-Pica.txt), whose slimmed-down copies are renamed as that licence asks.

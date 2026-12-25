@@ -7,13 +7,14 @@ import TechFilter, { Row, Stack } from "@/components/projects/TechFilter";
 import { technologies, technologiesIn, technologyName } from "@/components/projects/technologies";
 import { moreRepos, projects } from "@/data/projects";
 import { questions } from "@/data/questions";
+import { pageMetadata } from "@/lib/metadata";
 import styles from "./page.module.css";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Projects",
-  description: "Software and applied AI projects by Aayush Singh.",
-  alternates: { canonical: "/projects" },
-};
+  description: "Twelve case studies in software and applied AI, five of them with a tool you can try in the browser.",
+  path: "/projects",
+});
 
 const repositories = new Set(projects.map(({ github }) => github.toLowerCase().replace(/\/$/, "")));
 const related = moreRepos.filter(({ github }) => !repositories.has(github.toLowerCase().replace(/\/$/, "")));

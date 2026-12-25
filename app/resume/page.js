@@ -2,12 +2,13 @@ import Arrow from "@/components/Arrow";
 import Link from "next/link";
 import PrintResumeButton from "@/components/PrintResumeButton";
 import { education, entries, experience, interests, profile, resumeData, spokenLanguages } from "@/data/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Résumé",
-  description: "Aayush Singh’s software projects, skills, education and experience.",
-  alternates: { canonical: "/resume" },
-};
+  description: "Projects, skills, education and experience of Aayush Singh, a Computer Science student looking for a software engineering internship.",
+  path: "/resume",
+});
 
 // "TerraSync — built the backend" reads better with the name picked out.
 function Point({ text }) {

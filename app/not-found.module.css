@@ -1,0 +1,13 @@
+.page { display: grid; gap: 8px clamp(24px, 6vw, 80px); align-content: center; min-height: 62vh; padding-bottom: var(--section-space); }
+.card {
+  order: -1; width: 148px; aspect-ratio: 5 / 7; margin: 40px 0 0 6px; border-radius: 5% / 3.6%;
+  box-shadow: 0 1px 2px #0005, 0 14px 28px -8px #0008; transform: rotate(-4deg);
+}
+.page h1 { max-width: 8ch; }
+.page header { padding-block: 28px 0; }
+
+@media (min-width: 640px) {
+  .page { grid-template-columns: minmax(0, 1fr) clamp(200px, 27vw, 300px); align-items: center; padding-block: var(--section-space); }
+  .card { order: 0; width: auto; margin: 0 14px 0 0; transform: rotate(4deg); }
+  .page header { padding-block: 0; }
+}

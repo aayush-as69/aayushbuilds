@@ -1,38 +1,120 @@
 .deck {
   width: 100%; min-width: 0; align-self: center;
-  color: #eee5cf; background: #0e241e; border-radius: 5px;
-  padding: clamp(16px, 2vw, 28px); container-type: inline-size;
+  color: #eee5cf; background: #0b1f19; border-radius: 5px;
+  padding: clamp(16px, 2vw, 28px); container-type: inline-size; overflow-x: clip;
 }
 .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.heading h2 { font: 400 clamp(21px, 5.4cqw, 31px)/1.1 var(--question-roman); }
-.heading a, .info a { color: #e9ca8b; text-underline-offset: 4px; }
-.heading a { font-size: .8rem; }
-.stage { position: relative; height: 71cqw; perspective: 900px; touch-action: pan-y; isolation: isolate; }
-.card {
-  position: absolute; width: 35%; height: 69%; top: 15%; left: 32.5%;
-  display: block; padding: 0; background: none; border: 0; color: inherit; cursor: pointer;
-  transform-origin: 50% 95%; z-index: calc(4 - var(--distance));
-  transform: translateX(calc(var(--slot) * 33%)) translateY(calc(var(--distance) * 4%)) rotate(calc(var(--slot) * 8deg));
-  transition: transform .48s cubic-bezier(.2,.8,.2,1);
+.heading h2 { font: 400 clamp(18px, 7.1cqw, 31px)/1.1 var(--question-roman); }
+.heading a, .links a { color: #e9ca8b; text-underline-offset: 4px; }
+.heading a { position: relative; flex: none; font-size: .8rem; }
+.heading a::after { content: ""; position: absolute; inset: -12px -8px; }
+
+.stage {
+  --edge: 2; --step: 29%; --fan: 6.5deg;
+  --time: 380ms; --ease: cubic-bezier(.77, 0, .175, 1);
+  position: relative; height: 73cqw; isolation: isolate;
+  touch-action: pan-y pinch-zoom; user-select: none;
 }
-.face { display: block; width: 100%; height: 100%; border-radius: 5% / 3.6%; box-shadow: 0 4px 12px #0006; }
-.card[data-drawn="true"] .face { animation: draw .5s cubic-bezier(.2,.78,.24,1); }
-@keyframes draw { 0% { transform: translateY(2%) rotateY(-16deg); } 45% { transform: translateY(-8%) rotateX(9deg) rotateY(6deg); } 100% { transform: none; } }
-.info { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 10px; text-align: center; }
-.info p { margin: 0 auto 8px; max-width: 43ch; font-size: .94rem; line-height: 1.45; }
-.info a { font-size: .9rem; }
-.info button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ad8b50; color: #f0d8a5; background: transparent; cursor: pointer; font: 20px Georgia, serif; }
+.stage[data-pace="settle"] { --time: 340ms; --ease: cubic-bezier(.23, 1, .32, 1); }
+.stage[data-pace="key"] { --time: 180ms; --ease: cubic-bezier(.23, 1, .32, 1); }
+
+.card, .open { position: absolute; top: 6cqw; left: 30.5cqw; width: 39cqw; aspect-ratio: 5 / 7; border-radius: 5% / 3.6%; }
+.card {
+  /* --slot comes from React and --shift from a drag, so --at is where the card is in the fan. */
+  --at: clamp(-1 * var(--edge), var(--slot) + var(--shift, 0), var(--edge));
+  --dip: calc(max(var(--at), -1 * var(--at)) * 3.5%);
+  display: block; padding: 0; background: none; border: 0; color: inherit; cursor: pointer;
+  z-index: calc(10 - max(var(--slot) + var(--shift, 0), -1 * var(--slot) - var(--shift, 0)));
+  transform: translate(calc(var(--at) * var(--step)), var(--dip)) rotate(calc(var(--at) * var(--fan)));
+  transform-origin: 50% 95%;
+  transition: transform var(--time) var(--ease), visibility var(--time);
+}
+.card[data-far="3"] { visibility: hidden; }
+.open { z-index: 30; cursor: grab; }
+
+.stage[data-held], .stage[data-held] * { cursor: grabbing; }
+.stage[data-held] .card { visibility: visible; will-change: transform; transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }
+.stage[data-held] .card[aria-pressed="true"] {
+  z-index: 20; transition: none;
+  transform: translate(calc(var(--pull) * 100%), var(--drop)) rotate(calc(var(--pull) * 9deg));
+}
+
+.face {
+  position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: inherit;
+  box-shadow: 0 1px 2px #0006, 0 10px 22px -6px #000a;
+  transform-origin: inherit;
+  /* Starts by undoing the fan above, which stacks every card behind the front one. */
+  animation: deal 560ms cubic-bezier(.23, 1, .32, 1) calc(60ms + var(--far) * 55ms) backwards;
+}
+.stage[data-deal="done"] .face { animation: none; }
+@keyframes deal {
+  from { transform: rotate(calc(var(--at) * var(--fan) * -1)) translate(calc(var(--at) * var(--step) * -1), calc(var(--dip) * -1)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card[data-aside] {
+    z-index: 20; transition-duration: 150ms; transition-timing-function: cubic-bezier(.23, 1, .32, 1);
+    transform: translate(calc(var(--side) * 62%), 1%) rotate(calc(var(--side) * 8deg));
+  }
+  .card[data-aside="left"] { --side: -1; }
+  .card[data-aside="right"] { --side: 1; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .face { transition: transform 300ms cubic-bezier(.23, 1, .32, 1); }
+  .card[aria-pressed="false"]:hover .face { transform: translateY(-3%); }
+  .card[aria-pressed="true"] .face { transform-origin: 50% 50%; }
+  .card[data-lit] .face {
+    transform: perspective(700px) rotateX(calc(var(--light-y) * -8deg)) rotateY(calc(var(--light-x) * 9deg));
+    transition-duration: 120ms;
+  }
+  .card[aria-pressed="true"] .face::after {
+    content: ""; position: absolute; inset: -60%; opacity: 0; pointer-events: none; mix-blend-mode: color-dodge;
+    background: radial-gradient(closest-side, rgb(108 70 46), rgb(54 35 21) 34%, transparent 72%);
+    transform: translate(calc(var(--light-x, 0) * 45.5%), calc(var(--light-y, 0) * 45.5%));
+    transition: opacity 300ms ease;
+  }
+  .card[data-lit] .face::after { opacity: 1; }
+}
+
+.info {
+  display: grid; grid-template: "previous text next" auto "previous links next" auto / auto minmax(0, 1fr) auto;
+  gap: 2px 10px; text-align: center;
+}
+.info p { grid-area: text; margin-inline: auto; min-height: 4.35em; max-width: 43ch; font-size: .94rem; line-height: 1.45; text-wrap: balance; }
+.links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; margin-inline: -8px; }
+.links a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-inline: 8px; border-radius: 3px; font-size: .9rem; }
+.info button { grid-area: previous; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ad8b50; color: #f0d8a5; background: transparent; cursor: pointer; font-size: 1.15rem; transition: transform 140ms ease, background-color 140ms ease; }
+.info button:last-child { grid-area: next; }
+.info button:active { transform: scale(.95); }
+@media (hover: hover) and (pointer: fine) {
+  .info button:hover { background: #1c3a30; }
+  .heading a:hover, .links a:hover { color: #fff3d6; }
+}
+
 .deck :focus-visible { outline: 3px solid #ffe5a4; outline-offset: 2px; }
-.card:focus-visible { z-index: 6; }
+.card:focus-visible { z-index: 15; }
+.links a:focus-visible { outline-offset: -6px; }
+
 @media (max-width: 799px) {
-  .stage { height: 88cqw; }
-  .card { width: 50%; left: 25%; height: 81%; top: 9%; }
-  .card[data-active="false"] { display: none; }
-  .stage::before, .stage::after { content: ""; position: absolute; top: 11%; left: 26%; width: 50%; height: 80%;
-    border-radius: 5%; border: 3px double #b18f51; background: repeating-linear-gradient(45deg,#18392f 0 4px,#244437 4px 5px); transform: rotate(6deg); }
-  .stage::after { transform: rotate(3deg); }
+  .stage { --edge: 1; --step: 34%; --fan: 6deg; height: 90cqw; }
+  .card, .open { top: 5cqw; left: 23cqw; width: 54cqw; }
+  .card[data-far="2"] { visibility: hidden; }
+  .card[data-far="3"], .stage:not([data-deal="done"]) .card[data-far="2"] { display: none; }
+}
+@container (max-width: 400px) {
+  .info { grid-template: "text text text" auto "previous links next" auto / auto minmax(0, 1fr) auto; row-gap: 12px; }
+}
+@container (max-width: 280px) {
+  .info { align-items: center; }
+  .info p { min-height: 5.8em; }
+  .links { min-height: 88px; align-content: center; }
+}
+/* On a phone the deck is mostly below the fold, so the deal waits until it has been scrolled to. */
+@media (max-width: 799px) and (scripting: enabled) {
+  .stage[data-deal="waiting"] .card[aria-pressed="false"] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
-  .card[data-drawn="true"] .face { animation: none; }
+  .card, .stage[data-held] .card { transition: none; }
+  .face { animation: none; }
 }

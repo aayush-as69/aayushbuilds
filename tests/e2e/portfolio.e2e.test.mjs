@@ -38,8 +38,9 @@ async function open(page, url) {
 }
 
 // Sections whose content is wider than they are, including parts not on screen yet.
+// The card deck is left out because its side cards are meant to run past the edge.
 function tooWide(page) {
-  return page.locator("main section, main article, main [aria-label^=Try]").evaluateAll((elements) => elements
+  return page.locator("main section:not(#collection), main article, main [aria-label^=Try]").evaluateAll((elements) => elements
     .filter((element) => element.scrollWidth > element.clientWidth + 1)
     .map((element) => element.id || element.ariaLabel || element.className));
 }

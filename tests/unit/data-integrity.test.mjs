@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { projects, moreRepos } from "../../data/projects.js";
 import { profile, experience, entries, resumeData } from "../../data/site.js";
-import { descriptions, engravings } from "../../data/cards.js";
+import { descriptions } from "../../data/cards.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -69,11 +69,13 @@ test("all flagship and listed projects have unique slugs, valid shots, and rich 
 });
 
 test("every project has its own card artwork and description", () => {
-  for (const { slug } of projects) {
-    assert.ok(engravings.includes(slug), `No card artwork for ${slug}, it would show the fallback star`);
+  const artwork = projects.map(({ slug }) => {
+    const file = path.join(ROOT, "public/cards", `${slug}.webp`);
+    assert.ok(fs.existsSync(file), `No card artwork for ${slug}`);
     assert.ok(descriptions[slug], `No card description for ${slug}`);
-  }
-  assert.equal(new Set(engravings).size, engravings.length, "A card tile is listed twice");
+    return fs.readFileSync(file).toString("base64");
+  });
+  assert.equal(new Set(artwork).size, projects.length, "Two projects share the same artwork");
 });
 
 test("résumé project links resolve to existing case studies", () => {
