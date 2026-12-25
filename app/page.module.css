@@ -30,3 +30,6 @@
   .result { grid-area: result; margin-bottom: 14px; }
   .result p { max-width: 34ch; }
 }
+@media (min-width: 1000px) {
+  :global(html[data-edition="new-year"]) .words { align-self: center; }
+}

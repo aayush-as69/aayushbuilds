@@ -1,0 +1,53 @@
+// All dates run from midnight to midnight in India, including for visitors abroad.
+export const IST = 330 * 60_000;
+const DAY = 86_400_000;
+export const labels = {
+  auto: "Automatic", classic: "Classic", christmas: "Christmas",
+  "new-year": "New Year", diwali: "Diwali", holi: "Holi",
+};
+
+// Centre dates for Noida (Drik Panchang, Rangwali Holi and Lakshmi Puja).
+// Add each year's local dates here. Never repeat last year's lunar dates.
+const festivals = {
+  holi: ["2026-03-04", "2027-03-22", "2028-03-11"],
+  diwali: ["2026-11-08", "2027-10-29", "2028-10-17"],
+};
+
+export const calendar = {
+  "12-24": "christmas", "12-25": "christmas", "12-26": "christmas",
+  "12-31": "new-year", "01-01": "new-year", "01-02": "new-year",
+};
+for (const [name, dates] of Object.entries(festivals)) {
+  for (const date of dates) {
+    for (const offset of [-DAY, 0, DAY]) {
+      calendar[new Date(Date.parse(date) + offset).toISOString().slice(0, 10)] = name;
+    }
+  }
+}
+
+export const choiceOf = (value) => Object.hasOwn(labels, value) ? value : "auto";
+export const indiaDate = (now) => new Date(now + IST).toISOString().slice(0, 10);
+export const untilMidnight = (now) => DAY - ((now + IST) % DAY);
+
+export function editionAt(now, choice = "auto") {
+  const manual = choiceOf(choice);
+  if (manual !== "auto") return manual;
+  const date = indiaDate(now);
+  return calendar[date] ?? calendar[date.slice(5)] ?? "classic";
+}
+
+export function clockAt(now) {
+  const date = new Date(now + IST);
+  const seconds = date.getUTCSeconds();
+  const minutes = date.getUTCMinutes() + seconds / 60;
+  const hours = date.getUTCHours() + minutes / 60;
+  const countdown = date.getUTCMonth() === 11 && date.getUTCDate() === 31;
+  const remaining = Math.ceil(untilMidnight(now) / 1000);
+  const digits = (n) => String(n).padStart(2, "0");
+  return {
+    hour: (hours % 12) * 30, minute: minutes * 6,
+    time: date.toISOString().slice(11, 16),
+    year: date.getUTCFullYear(),
+    countdown: countdown ? [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60].map(digits).join(":") : null,
+  };
+}

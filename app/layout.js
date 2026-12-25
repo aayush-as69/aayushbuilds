@@ -1,4 +1,6 @@
 import localFont from "next/font/local";
+import { calendar, IST, labels } from "@/data/editions";
+import { EditionProvider } from "@/components/Editions";
 import Navbar from "@/components/Navbar";
 import ConsoleGreeting from "@/components/ConsoleGreeting";
 import Footer from "@/components/Footer";
@@ -39,7 +41,15 @@ export const metadata = {
 const themeInit = `try {
   const theme = localStorage.getItem("ab:theme");
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-} catch {}`;
+} catch {}
+{
+  const calendar = ${JSON.stringify(calendar)};
+  const day = new Date(Date.now() + ${IST}).toISOString().slice(0, 10);
+  let saved;
+  try { saved = localStorage.getItem("ab:edition"); } catch {}
+  document.documentElement.dataset.edition = saved !== "auto" && ${JSON.stringify(Object.keys(labels))}.includes(saved)
+    ? saved : calendar[day] || calendar[day.slice(5)] || "classic";
+}`;
 
 export default function RootLayout({ children }) {
   return (
@@ -49,8 +59,10 @@ export default function RootLayout({ children }) {
         <a href="#main" className="skip-link">Skip to main content</a>
         <ConsoleGreeting />
         <PageTransitions />
-        <Navbar />
-        {children}
+        <EditionProvider>
+          <Navbar />
+          {children}
+        </EditionProvider>
         <Footer />
       </body>
     </html>

@@ -40,6 +40,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
 - **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
 - **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
+- **Seasonal editions.** The homepage table has four looks for Christmas, New Year, Holi and Diwali. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all using the address the site is served at. Every page has its own preview picture.
 - **Accessibility**: skip link, keyboard-reachable controls, a live region for the card table, reduced-motion support, and axe-core checks in the browser test suite.
@@ -107,6 +108,7 @@ cp .env.example .env.local
 | --- | --- |
 | Projects (description, steps, how it was built, results, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places) |
 | Profile, education, experience, hackathon entries, résumé data and the skills shown on the homepage | `data/site.js` |
+| Seasonal dates and artwork | `data/editions.js`, `public/editions/` and `components/SeasonalArt.jsx` |
 | Homepage copy | `app/page.js` |
 | Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
 | Project screenshots | `public/projects/`; the script below makes the small copies and the ones on laptops from these |
@@ -128,6 +130,14 @@ node scripts/generate-resume-pdf.mjs   # starts `next start` on port 3198 and wr
 ```
 
 The script fails if the PDF is not exactly one page.
+
+## Seasonal editions
+
+Automatic uses Indian Standard Time, even for visitors abroad. Christmas runs December 24–26 and New Year runs December 31 through January 2. Holi and Diwali each run for three days centred on the local festival date. On other dates Automatic shows Classic. Choosing an edition manually keeps it in this browser until you switch back to Automatic. Light and dark mode stay independent.
+
+The New Year clock shows Indian time and counts down on December 31. Its hands reset at midnight and the gold sparks play again. The 2026 recap links to three projects. The existing sound switch controls all chimes. Reduced motion keeps the ornaments still.
+
+The festival dates in `data/editions.js` cover 2026–2028. For later years add the dates for [Rangwali Holi](https://www.drikpanchang.com/festivals/holi/festivals-holi-rangwali.html?geoname-id=7279746) and [Lakshmi Puja](https://www.drikpanchang.com/festivals/lakshmipuja/festivals-lakshmipuja-timings.html?geoname-id=7279746) in Noida, then check the boundaries in `tests/unit/editions.test.mjs`.
 
 ## Scripts
 
@@ -151,7 +161,7 @@ npm run test:e2e
 ```
 
 - **Unit tests** check that the codebase is JavaScript-only, that every project has a unique page, card, screenshot, laptop and working links, that each one is explained in a few short sentences without technical terms, that every result links to its source, that the résumé PDF links to the live site, that a click on the 3D table finds the right card, and that every moment of every laptop’s story can be drawn.
-- **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check keyboard navigation and theme persistence, the card table with and without 3D graphics, the laptops and their sound, every project page and 404s, the gallery, résumé print and PDF download, preview pictures, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
+- **Browser tests** start `next start` on ports 3194 and 3196 to 3199 (so run `npm run build` first) and check keyboard navigation and theme persistence, the card table with and without 3D graphics, the laptops and their sound, every project page and 404s, the gallery, résumé print and PDF download, preview pictures, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
 
 GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
 

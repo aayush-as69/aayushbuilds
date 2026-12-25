@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useEdition } from "@/components/Editions";
+import SeasonalArt, { NewYear } from "@/components/SeasonalArt";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
 import { numeral } from "@/data/cards";
@@ -15,6 +17,7 @@ let greeted = false;
 // The project cards on their table. Everyone gets a picture of it first, and it stays where a browser can't do
 // better. Where it can, the same table is then drawn live in exactly the same place, and can be turned by hand.
 export default function Collection({ cards, signature }) {
+  const { edition } = useEdition();
   const [active, setActive] = useState(lastActive);
   const [view, setView] = useState("picture");
   const [pictures, setPictures] = useState([lastActive]); // the one on show, after the one it fades in over
@@ -25,7 +28,14 @@ export default function Collection({ cards, signature }) {
   const stage = useRef(null);
   const current = cards[active];
 
-  useEffect(() => { lastActive = active; stage.current?.turnTo(active); }, [active]);
+  useEffect(() => {
+    if (active !== lastActive) {
+      const sound = { christmas: "bell", "new-year": "tick", diwali: "ping", holi: "swish" }[edition];
+      if (sound) play(sound);
+    }
+    lastActive = active;
+    stage.current?.turnTo(active);
+  }, [active, edition]);
 
   useEffect(() => {
     if (view === "table" || pictures.at(-1) === active) return undefined;
@@ -105,18 +115,22 @@ export default function Collection({ cards, signature }) {
         ))}
       </div>
       <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
-      <div ref={surface} className={styles.surface} onClick={pick}>
-        {/* Unseen, but it marks the front card's place, and it's what travels to the next page. */}
-        <div ref={front} className={styles.front} data-card={current.slug} aria-hidden="true">
-          <Engraving slug={current.slug} name={current.name} number={numeral(active + 1)} />
+      <div className={styles.tray}>
+        <div ref={surface} className={styles.surface} onClick={pick}>
+          <SeasonalArt edition={edition} active={active} />
+          {/* Unseen, but it marks the front card's place, and it's what travels to the next page. */}
+          <div ref={front} className={styles.front} data-card={current.slug} aria-hidden="true">
+            <Engraving slug={current.slug} name={current.name} number={numeral(active + 1)} />
+          </div>
+          {/* Lets a click or tap open the front card. Keyboards and screen readers get the link below. */}
+          <Link className={styles.open} href={`/projects/${current.slug}`} tabIndex={-1} aria-hidden="true" draggable={false} />
         </div>
-        {/* Lets a click or tap open the front card. Keyboards and screen readers get the link below. */}
-        <Link className={styles.open} href={`/projects/${current.slug}`} tabIndex={-1} aria-hidden="true" draggable={false} />
-      </div>
-      <div className={styles.caption}>
-        <button type="button" aria-label="Previous project" onClick={() => turn(-1)}><Arrow direction="left" /></button>
-        <p aria-live="polite"><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>
-        <button type="button" aria-label="Next project" onClick={() => turn(1)}><Arrow direction="right" /></button>
+        <div className={styles.caption}>
+          <button type="button" aria-label="Previous project" onClick={() => turn(-1)}><Arrow direction="left" /></button>
+          <p aria-live="polite"><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>
+          <button type="button" aria-label="Next project" onClick={() => turn(1)}><Arrow direction="right" /></button>
+        </div>
+        {edition === "new-year" && <NewYear active={active} />}
       </div>
     </section>
   );

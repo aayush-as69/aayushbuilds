@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="brass" x2=".6" y2="1">
+      <stop stop-color="#c28339"/><stop offset=".28" stop-color="#ffdf98"/><stop offset=".58" stop-color="#ab702f"/><stop offset=".78" stop-color="#f6d699"/><stop offset="1" stop-color="#8a5c28"/>
+    </linearGradient>
+    <radialGradient id="dial"><stop stop-color="#243452"/><stop offset="1" stop-color="#08101f"/></radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#dial)" stroke="url(#brass)" stroke-width="7"/>
+  <g fill="none" stroke="#e9bd73">
+    <circle cx="100" cy="100" r="89" stroke-width="4" pathLength="120" stroke-dasharray=".4 1.6"/>
+    <circle cx="100" cy="100" r="85"/><circle cx="100" cy="100" r="62"/>
+    <circle cx="100" cy="100" r="32" stroke-width="55" pathLength="120" stroke-dasharray=".35 1.65" opacity=".32"/>
+  </g>
+  <g font-family="Georgia,serif" font-size="15" text-anchor="middle" fill="#ffe2a3" transform="translate(100 100)">
+    <text y="-69">XII</text><text x="37" y="-59">I</text><text x="64" y="-32">II</text>
+    <text x="73" y="5">III</text><text x="63" y="42">IV</text><text x="37" y="69">V</text>
+    <text y="79">VI</text><text x="-37" y="69">VII</text><text x="-63" y="42">VIII</text>
+    <text x="-73" y="5">IX</text><text x="-64" y="-32">X</text><text x="-37" y="-59">XI</text>
+  </g>
+</svg>

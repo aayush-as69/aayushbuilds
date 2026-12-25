@@ -54,3 +54,12 @@
 }
 @media (scripting: none) { .caption { grid-template-columns: 1fr; } .caption button { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pictures picture + picture img { animation: none; } .collection[data-view="table"] .canvas { transition: none; } }
+
+.tray { position: relative; }
+:global(html[data-edition="new-year"]) .collection { padding-top: calc(.33 * var(--card)); }
+:global(html:is([data-edition="new-year"],[data-edition="holi"],[data-edition="diwali"])) .collection :is(.pictures img,.canvas) {
+  filter: url("#enamel");
+}
+@media (min-width: 1000px) {
+  :global(html[data-edition="new-year"]) .collection { --card: clamp(170px, 14vw, 205px); }
+}
