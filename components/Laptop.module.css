@@ -27,7 +27,6 @@
   background: url("/editions/winter/pane.webp") 0 0 / 100% 100%; clip-path: polygon(4.75% 0, 100% 4.04%, 95.23% 100%, 0 88.49%);
   mask-image: radial-gradient(ellipse 78% 86% at 45% 54%, transparent var(--melt), #000 calc(var(--melt) + 24%));
 }
-.laptop[data-lid] .frost { visibility: hidden; }
 .frost[data-melted] { visibility: hidden; }
 .laptop[data-winter] .buttons button { background: #0a1a34e6; }
 @media (prefers-reduced-motion: no-preference) {

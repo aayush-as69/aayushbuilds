@@ -58,9 +58,9 @@ export default function Laptop({ slug, name, titles, shuts = false, seasonal = f
         {children}
         {/* The blue is laid over everything but the screen, which keeps its own colours. */}
         {winter && <span className={styles.shot} style={{ backgroundImage: `url("/laptops/small/${slug}.webp")` }} aria-hidden="true" />}
-        <span ref={lid} className={styles.lid} aria-hidden="true" />
         <canvas ref={canvas} className={styles.screen} aria-hidden="true" />
         {winter && <span className={styles.frost} data-melted={melted || undefined} aria-hidden="true" />}
+        <span ref={lid} className={styles.lid} aria-hidden="true" />
       </div>
       <div className={styles.buttons}>
         <button type="button" className={styles.play} aria-label={playing ? `Stop ${name}` : `Play ${name} with sound`} onClick={press}>
