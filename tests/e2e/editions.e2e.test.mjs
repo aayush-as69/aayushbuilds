@@ -35,6 +35,46 @@ test("keyboard selection, close and reload keep appearance and edition independe
   assert.deepEqual(page.errors, []);
 });
 
+test("snow pauses offscreen and by choice, while the crystal cards stay usable", async (t) => {
+  const page = await open(t, "/", { viewport: { width: 390, height: 820 }, before: () => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  } });
+  await choose(page, "christmas");
+  const snow = page.locator("[data-snowfall]");
+  const frames = page.locator('[data-crystal="picture"] img');
+  const motion = () => snow.evaluate((sky) => sky.getAnimations({ subtree: true }).map((a) => a.playState));
+  const toggle = page.getByRole("switch", { name: "Animate snowfall" });
+  await frames.first().waitFor();
+  assert.equal(await frames.count(), 5);
+  await frames.evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+  assert.deepEqual(await motion(), ["running", "running", "running"]);
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await page.locator('[data-snowfall="paused"]').waitFor();
+  assert.deepEqual(await motion(), ["paused", "paused", "paused"]);
+  await page.getByRole("banner").scrollIntoViewIfNeeded();
+  await page.locator('[data-snowfall="falling"]').waitFor();
+  await launcher(page).click();
+  assert.deepEqual(await violations(page), []);
+  await toggle.press("Space");
+  assert.equal(await toggle.getAttribute("aria-checked"), "false");
+  await page.keyboard.press("Escape");
+  await page.visit("/");
+  await page.locator('[data-snowfall="paused"]').waitFor();
+  assert.deepEqual(await motion(), ["paused", "paused", "paused"]);
+  await page.getByRole("button", { name: "Next project" }).click();
+  assert.ok(await page.getByRole("region", { name: "Project cards" }).getByRole("link", { name: "AnnSetu" }).isVisible());
+  await launcher(page).click();
+  await toggle.click();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-snowfall="falling"]').waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await motion(), []);
+  await choose(page, "classic");
+  assert.equal(await snow.count(), 0);
+  assert.equal(await frames.count(), 0);
+  assert.deepEqual(page.errors, []);
+});
+
 test("automatic follows IST across midnight and manual Classic survives a date change", async (t) => {
   const page = await open(t, "/", { timezoneId: "America/New_York", reducedMotion: "reduce" });
   await page.clock.setFixedTime(new Date("2026-12-25T01:00:00Z"));

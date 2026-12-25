@@ -1,8 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clockAt } from "@/data/editions";
 import { play } from "@/lib/sound";
-import { CloseButton } from "./Editions";
+import { CloseButton, useEdition } from "./Editions";
 import menu from "./Editions.module.css";
 import styles from "./SeasonalArt.module.css";
 
@@ -23,10 +25,57 @@ function Enamel({ edition }) {
   );
 }
 
+// The weather runs independently of the table, even when a new card comes forward.
+export function Snowfall() {
+  const { edition, snowing } = useEdition();
+  const sky = useRef(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    if (edition !== "christmas") return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(sky.current);
+    return () => observer.disconnect();
+  }, [edition]);
+  if (edition !== "christmas") return null;
+  return (
+    <div ref={sky} className={styles.snowfall} data-snowfall={snowing && visible ? "falling" : "paused"} aria-hidden="true">
+      <div className={styles.far} />
+      <div className={styles.mid} />
+      <div className={styles.near} />
+    </div>
+  );
+}
+
+// The same cut glass goes on the picture while the live table wakes up.
+// Let WebGL carry it around the ring when the table can turn.
+export function Crystal({ stage, view }) {
+  const front = useRef(null);
+  useEffect(() => {
+    const table = stage.current;
+    if (view !== "table" || !table) return;
+    let left = false;
+    const image = front.current;
+    image.decode().then(() => {
+      if (!left) table.setCrystal(image);
+    }).catch(() => {}); // An unavailable coating leaves the original engraved faces.
+    return () => { left = true; table.setCrystal(null); };
+  }, [stage, view]);
+
+  return (
+    <div className={styles.facets} aria-hidden="true" data-crystal={view}>
+      {[0, -1, 1, -2, 2].map((slot) => (
+        <img key={slot} ref={slot === 0 ? front : null} alt="" src="/editions/crystal.svg"
+          style={{ "--slot": slot }} />
+      ))}
+    </div>
+  );
+}
+
 // All positions use the same reference frame as the table renders (6.5 by 2.8 card widths).
 function Christmas() {
   return (
     <>
+      <div className={styles.glint} />
       <img alt="" src="/editions/bow.webp" className={styles.bow} />
       <img alt="" src="/editions/fir.webp" className={styles.fir} />
       <svg className={styles.scene} viewBox="0 0 1948 839">
@@ -43,13 +92,6 @@ function Christmas() {
             const x = (i - 9) * 64;
             const y = 548 - 0.000258 * x ** 2 - 0.000000000245 * x ** 4;
             return <circle key={i} cx={929 + x} cy={y} r="31" fill="url(#bulb)" style={{ animationDelay: `${i * 45}ms` }} />;
-          })}
-        </g>
-        <g fill="#fffae7" className={styles.snow}>
-          {series(74, (i) => {
-            const x = 340 + (i * 359) % 1280, y = -26 + (i * 137) % 455;
-            if (x > 790 && x < 1070 && y > 72) return null;
-            return <circle key={i} cx={x} cy={y} r={1 + (i * 7) % 10 / 4} opacity={0.3 + i % 5 / 8} />;
           })}
         </g>
       </svg>

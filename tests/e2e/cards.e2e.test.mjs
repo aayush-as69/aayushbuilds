@@ -54,7 +54,8 @@ async function rest(page) {
   for (let now = ""; now !== before;) {
     before = now;
     await page.waitForTimeout(1200);
-    now = (await collection(page).screenshot()).toString("base64");
+    // Freeze decorative CSS snowfall only while comparing the WebGL frames.
+    now = (await collection(page).screenshot({ animations: "disabled" })).toString("base64");
   }
 }
 

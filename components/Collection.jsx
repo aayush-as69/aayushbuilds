@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useEdition } from "@/components/Editions";
-import SeasonalArt, { NewYear } from "@/components/SeasonalArt";
+import SeasonalArt, { Crystal, NewYear } from "@/components/SeasonalArt";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
 import { numeral } from "@/data/cards";
@@ -117,6 +117,7 @@ export default function Collection({ cards, signature }) {
       <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
       <div className={styles.tray}>
         <div ref={surface} className={styles.surface} onClick={pick}>
+          {edition === "christmas" && <Crystal stage={stage} view={view} />}
           <SeasonalArt edition={edition} active={active} />
           {/* Unseen, but it marks the front card's place, and it's what travels to the next page. */}
           <div ref={front} className={styles.front} data-card={current.slug} aria-hidden="true">

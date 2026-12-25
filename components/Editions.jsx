@@ -7,10 +7,12 @@ import styles from "./Editions.module.css";
 
 const Editions = createContext(null);
 const KEY = "ab:edition";
+const SNOW = "ab:snowfall";
 export const useEdition = () => useContext(Editions);
 
 export function EditionProvider({ children }) {
   const [settings, setSettings] = useState({ choice: "auto", edition: "classic", today: "classic" });
+  const [snowing, setSnowing] = useState(true);
   const current = useRef("auto");
 
   function apply(choice) {
@@ -29,8 +31,12 @@ export function EditionProvider({ children }) {
     }
     function sync(event) {
       if (event.key === KEY || event.key === null) apply(choiceOf(event.newValue));
+      if (event.key === SNOW || event.key === null) setSnowing(event.newValue !== "paused");
     }
-    try { current.current = choiceOf(localStorage.getItem(KEY)); } catch { /* Private browsing */ }
+    try {
+      current.current = choiceOf(localStorage.getItem(KEY));
+      setSnowing(localStorage.getItem(SNOW) !== "paused");
+    } catch { /* Private browsing */ }
     refresh();
     window.addEventListener("storage", sync);
     window.addEventListener("pageshow", refresh);
@@ -47,7 +53,12 @@ export function EditionProvider({ children }) {
     apply(choice);
     try { localStorage.setItem(KEY, choice); } catch { /* The selection still lasts for this visit. */ }
   }
-  return <Editions.Provider value={{ ...settings, choose }}>{children}</Editions.Provider>;
+
+  function toggleSnow() {
+    setSnowing(!snowing);
+    try { localStorage.setItem(SNOW, snowing ? "paused" : "falling"); } catch { /* Session only */ }
+  }
+  return <Editions.Provider value={{ ...settings, choose, snowing, toggleSnow }}>{children}</Editions.Provider>;
 }
 
 export function CloseButton({ dialog }) {
@@ -61,7 +72,7 @@ export function CloseButton({ dialog }) {
 }
 
 export function EditionPicker() {
-  const { choice, edition, today, choose } = useEdition();
+  const { choice, edition, today, choose, snowing, toggleSnow } = useEdition();
   const dialog = useRef(null);
   const [opened, setOpened] = useState(false);
 
@@ -105,6 +116,11 @@ export function EditionPicker() {
               </button>
             ))}
           </div>
+          {edition === "christmas" && (
+            <button type="button" className={styles.snow} role="switch" aria-checked={snowing} onClick={toggleSnow}>
+              Animate snowfall
+            </button>
+          )}
         </div>
       </dialog>
     </div>

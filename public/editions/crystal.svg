@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="840" viewBox="0 0 500 700">
+  <defs>
+    <clipPath id="cut"><rect x="3" y="3" width="494" height="694" rx="29"/></clipPath>
+    <linearGradient id="glass" x1=".17" x2=".78" y2="1">
+      <stop stop-color="#c5fbff" stop-opacity=".53"/>
+      <stop offset=".15" stop-color="#78cadf" stop-opacity=".24"/>
+      <stop offset=".38" stop-color="#43b1d2" stop-opacity=".13"/>
+      <stop offset=".66" stop-color="#23729d" stop-opacity=".06"/>
+      <stop offset=".86" stop-color="#50cfea" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#dcfcff" stop-opacity=".64"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".92" y2="1">
+      <stop stop-color="white"/><stop offset=".17" stop-color="#b3eefa"/>
+      <stop offset=".33" stop-color="#54b6de"/><stop offset=".47" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#9fd6ee"/><stop offset=".72" stop-color="#4385ac"/>
+      <stop offset=".85" stop-color="#b6feff"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="ray" x2=".9" y2=".45">
+      <stop stop-color="#fff" stop-opacity=".04"/>
+      <stop offset=".21" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".5" stop-color="#dbfdff" stop-opacity=".04"/>
+      <stop offset=".74" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#e6ffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="fire">
+      <stop stop-color="#fff"/><stop offset=".2" stop-color="#eeffff" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#50cdff" stop-opacity="0"/>
+    </radialGradient>
+    <g id="star">
+      <circle r="31" fill="url(#fire)"/>
+      <path d="M0-38Q2-2 28 0Q2 2 0 38Q-2 2-28 0Q-2-2 0-38" fill="#fff"/>
+      <path d="M-12-12 12 12M12-12-12 12" stroke="#fff" stroke-width="1.6"/>
+    </g>
+    <g id="prism">
+      <path d="M0 0H500L468 33 362 18 256 29 117 18 40 42Z" fill="#b4e9ff" opacity=".66"/>
+      <path d="M0 0 23 126 11 213 27 258 13 440 26 530 0 700Z" fill="url(#edge)" opacity=".93"/>
+      <path d="M0 0 54 9 25 33 8 101Z M117 18 209 0 256 29Z M322 5 436 0 368 20Z" fill="#f9ffff" opacity=".85"/>
+      <path d="M37 0 124 19 62 49 10 85Z M9 206 28 112 21 286Z M8 391 34 451 14 571Z" fill="#4385bc" opacity=".53"/>
+      <path d="M4 0 69 0 29 17 47 46 14 80Z M255 28 383 9 335 23Z M0 248 23 291 17 391Z M4 635 18 535 27 585Z" fill="#eeffff" opacity=".81"/>
+      <path d="M0 7 55 47 215 19 53 31 17 194 54 47 21 70Z M6 348 44 538 22 498Z M500 9 302 45 448 27Z" fill="#d1faff" opacity=".38"/>
+      <path d="M0 10 77 64 19 223 31 86 0 190Z M33 36 38 107 117 18Z M22 518 39 461 18 251Z" fill="#f0ffff" opacity=".16"/>
+      <path d="M13 149 30 38 48 26 209 11M15 476 27 269 9 207M21 521 41 481M320 24 441 17" fill="none" stroke="#d7ffff" stroke-width="2.5"/>
+    </g>
+    <path id="twig" d="M0 0V-58M0-8 13-21M0-8-13-21M0-18 16-34M0-18-16-34M0-27 10-37M0-27-10-37M0-39 8-47M0-39-8-47" fill="none" stroke="#dbffff" stroke-linecap="round" stroke-width="2.4"/>
+    <g id="fern">
+      <use xlink:href="#twig" transform="rotate(126) scale(1.3)"/>
+      <use xlink:href="#twig" transform="rotate(99) scale(.86)"/>
+      <use xlink:href="#twig" transform="rotate(157) scale(.94)"/>
+      <use xlink:href="#twig" transform="translate(40 28) rotate(108) scale(.64)"/>
+      <use xlink:href="#twig" transform="translate(22 40) rotate(150) scale(.5)"/>
+    </g>
+  </defs>
+  <g clip-path="url(#cut)">
+    <rect width="500" height="700" fill="url(#glass)"/>
+    <path d="M-30 190 312 0H487L-26 284Z M-28 301 495 9V39L-28 330Z M0 640 500 362V454L82 684Z" fill="url(#ray)"/>
+    <path d="M0 121 199 8 64 132 0 287Z M500 532 340 669 408 567 498 419Z M500 162 448 78 351 12 484 39Z M2 486 64 638 142 693 17 662Z" fill="#cbf9ff" opacity=".12"/>
+    <use xlink:href="#prism"/>
+    <use xlink:href="#prism" transform="translate(500 700) rotate(180)"/>
+    <rect x="7" y="7" width="486" height="686" rx="25" stroke="url(#edge)" stroke-width="8" fill="none"/>
+    <rect x="21" y="21" width="458" height="658" rx="15" stroke="#d0fbff" stroke-opacity=".78" stroke-width="2.6" fill="none"/>
+    <rect x="27" y="27" width="446" height="646" rx="13" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" fill="none"/>
+    <use xlink:href="#fern" transform="translate(26 22) scale(1.3)" opacity=".88"/>
+    <use xlink:href="#fern" transform="translate(472 675) scale(-.95)" opacity=".84"/>
+    <use xlink:href="#fern" transform="translate(33 663) rotate(-90) scale(.6)" opacity=".62"/>
+    <g fill="#ecffff">
+      <circle cx="74" cy="108" r="3"/><circle cx="142" cy="52" r="2"/><circle cx="49" cy="145" r="2"/>
+      <circle cx="123" cy="92" r="2"/><circle cx="64" cy="132" r="1.3"/><circle cx="413" cy="586" r="2.1"/>
+      <circle cx="449" cy="564" r="2.5"/><circle cx="390" cy="617" r="1.9"/><circle cx="433" cy="552" r="1.6"/>
+    </g>
+    <use xlink:href="#star" transform="translate(80 30) scale(1.25)"/>
+    <use xlink:href="#star" transform="translate(30 193) scale(.54)"/>
+    <use xlink:href="#star" transform="translate(476 485) scale(1.15)"/>
+    <use xlink:href="#star" transform="translate(335 672) scale(.75)"/>
+  </g>
+</svg>

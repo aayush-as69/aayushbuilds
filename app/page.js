@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import Collection from "@/components/Collection";
+import { Snowfall } from "@/components/SeasonalArt";
 import CopyEmail from "@/components/CopyEmail";
 import Seal from "@/components/Seal";
 import WorkGrid from "@/components/WorkGrid";
@@ -30,6 +31,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
 
       <section className={`band ${styles.intro}`} aria-labelledby="intro-heading">
+        <Snowfall />
         <div className={`shell ${styles.inner}`}>
           <div className={styles.words}>
             <h1 id="intro-heading"><span>Hi, I’m Aayush.</span> <span>I build software for things that get lost between people.</span></h1>
