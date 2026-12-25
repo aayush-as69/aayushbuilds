@@ -135,7 +135,9 @@ The script fails if the PDF is not exactly one page.
 
 Automatic uses Indian Standard Time, even for visitors abroad. Christmas runs December 24–26 and New Year runs December 31 through January 2. Holi and Diwali each run for three days centred on the local festival date. On other dates Automatic shows Classic. Choosing an edition manually keeps it in this browser until you switch back to Automatic. Light and dark mode stay independent.
 
-The New Year clock shows Indian time and counts down on December 31. Its hands reset at midnight and the gold sparks play again. The 2026 recap links to three projects. The existing sound switch controls all chimes. Reduced motion keeps the ornaments still.
+The Christmas cards use the same faceted glass texture on the live table and its static picture. Three layers of snow drift across the introduction and pause offscreen. Turn off **Animate snowfall** in Editions to keep the cards and stop the snow. The browser remembers that setting. Reduced motion keeps the ornaments still.
+
+The New Year clock shows Indian time and counts down on December 31. Its hands reset at midnight and the gold sparks play again. The 2026 recap links to three projects. The existing sound switch controls all chimes.
 
 The festival dates in `data/editions.js` cover 2026–2028. For later years add the dates for [Rangwali Holi](https://www.drikpanchang.com/festivals/holi/festivals-holi-rangwali.html?geoname-id=7279746) and [Lakshmi Puja](https://www.drikpanchang.com/festivals/lakshmipuja/festivals-lakshmipuja-timings.html?geoname-id=7279746) in Noida, then check the boundaries in `tests/unit/editions.test.mjs`.
 

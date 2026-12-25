@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="480" viewBox="0 0 600 480">
+  <defs>
+    <path id="arm" d="M0-12V12M-3-10 0-7 3-10M-3 10 0 7 3 10M-3-5 0-3 3-5M-3 5 0 3 3 5"/>
+    <g id="flake" fill="none" stroke="#edfcff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+      <use xlink:href="#arm"/><use xlink:href="#arm" transform="rotate(60)"/><use xlink:href="#arm" transform="rotate(-60)"/>
+    </g>
+    <radialGradient id="blur">
+      <stop stop-color="white"/><stop offset=".55" stop-color="#defaff" stop-opacity=".5"/><stop offset="1" stop-color="#cefaff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <use xlink:href="#flake" transform="translate(224 354) rotate(12) scale(.94)"/>
+  <use xlink:href="#flake" transform="translate(490 240) rotate(39) scale(.62)" opacity=".74"/>
+  <use xlink:href="#flake" transform="translate(337 76) rotate(-14) scale(.8)"/>
+  <use xlink:href="#flake" transform="translate(55 156) rotate(29) scale(.58)"/>
+  <g fill="url(#blur)" opacity=".9">
+    <circle cx="112" cy="406" r="8"/><circle cx="361" cy="172" r="7"/><circle cx="456" cy="395" r="6"/>
+    <circle cx="221" cy="64" r="4"/><circle cx="524" cy="77" r="5"/><circle cx="37" cy="322" r="5"/>
+    <circle cx="588" cy="277" r="10"/><circle cx="172" cy="217" r="6"/><circle cx="395" cy="444" r="4"/>
+  </g>
+</svg>
