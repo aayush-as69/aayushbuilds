@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { siteUrl } from "../data/site.js";
+import { profile, siteUrl } from "../data/site.js";
 import { launchBrowser } from "./launch-browser.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -45,10 +45,11 @@ try {
     waitUntil: "networkidle",
   });
   // People open the file away from the site, so its links need the full address.
-  await page.evaluate((address) => {
+  await page.evaluate(({ address, title }) => {
+    document.title = title;
     document.documentElement.setAttribute("data-theme", "light");
     for (const link of document.querySelectorAll('a[href^="/"]')) link.href = address + link.getAttribute("href");
-  }, siteUrl);
+  }, { address: siteUrl, title: `${profile.name} – Résumé` });
   await page.emulateMedia({ media: "print" });
 
   const pdfOut = path.join(ROOT, "public/Aayush-Singh-Resume.pdf");
@@ -57,6 +58,7 @@ try {
     format: "A4",
     printBackground: true,
     preferCSSPageSize: true,
+    tagged: true, // so screen readers and résumé scanners get the sections in the right order
     margin: { top: "0mm", right: "0mm", bottom: "0mm", left: "0mm" },
   });
 

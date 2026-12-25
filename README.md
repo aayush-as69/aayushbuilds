@@ -114,12 +114,12 @@ cp .env.example .env.local
 | Project screenshots | `public/projects/`; the script below makes the small copies and the ones on laptops from these |
 | What each laptop’s screen acts out | `lib/screens/stories.js`: four scenes for each project, with their sounds |
 | The mark on the laptops’ lids | `assets/mark.svg` |
-| Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
+| Résumé PDF | `public/Aayush-Singh-Resume.pdf`, with its pictures in `public/resume/` |
 
 After changing a screenshot, a card, the mark or a project’s name, make the pictures that depend on it again:
 
 ```bash
-node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table preview flowforge
+node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table resume preview flowforge
 ```
 
 After changing résumé content, rebuild and regenerate the single-page PDF:

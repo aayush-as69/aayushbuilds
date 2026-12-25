@@ -96,7 +96,7 @@ export const resumeData = {
   skillCategories: [
     {
       name: "Languages",
-      items: ["Python", "C", "JavaScript", "SQL", "HTML / CSS"],
+      items: ["Python", "C", "JavaScript", "SQL", "HTML\u00a0/\u00a0CSS"],
     },
     {
       name: "Frontend",
@@ -120,7 +120,7 @@ export const resumeData = {
     },
   ],
   achievements: [
-    { title: "45th of 179 shortlisted teams", detail: "Homingo Hackathon 2026 (6,100+ participants), with FlowForge, built solo", link: "https://hackathon.homingo.co.in/hackathons/edition-01/rankings" },
+    { rank: 45, title: "45th of 179 shortlisted teams", detail: "Homingo Hackathon 2026 (6,100+ participants), with FlowForge, built solo", link: "https://hackathon.homingo.co.in/hackathons/edition-01/rankings" },
     { title: "Final round", detail: "CodeAstra India 2026, with BriefReady, built solo", link: "/projects/briefready" },
   ],
   projects: [
@@ -129,42 +129,48 @@ export const resumeData = {
       slug: "flowforge",
       period: "Dec 2026",
       summary:
-        "A Next.js and FastAPI automation console backed by PostgreSQL that carries requests from plain-English intake to approved purchase orders. AI gathers market context, deterministic policy code picks the autonomy level, and every external tool call stays behind credit caps and audit logs. Budgets hold even when orders arrive at the same moment. 500+ automated tests.",
+        "A Next.js and FastAPI automation console backed by PostgreSQL that carries requests from plain-English intake to approved purchase orders. AI gathers market context, deterministic policy code picks the autonomy level, and every external tool call stays behind credit caps and audit logs. Budgets hold even when orders arrive at the same moment.",
+      proof: ["Built solo", "500+ automated tests"],
     },
     {
       name: "AnnSetu: Surplus-Food Rescue Platform",
       slug: "annsetu",
       period: "Dec 2026",
       summary:
-        "A Next.js and PostgreSQL platform that gets surplus food to shelters, built by a team of four for the Winter Hacks hackathon; I worked on the backend and infrastructure. It can split a batch between nearby shelters, sends a volunteer only after a shelter accepts, and confirms pickup and delivery with one-time codes. Row locks keep the same meals from being promised twice. 280 automated tests.",
+        "A Next.js and PostgreSQL platform that gets surplus food to shelters. I worked on the backend and infrastructure. It can split a batch between nearby shelters, sends a volunteer only after a shelter accepts, and confirms pickup and delivery with one-time codes. Row locks keep the same meals from being promised twice.",
+      proof: ["Team of four, Winter Hacks", "280 automated tests"],
     },
     {
       name: "Handover: Evidence-Backed Knowledge Transfer",
       slug: "handover",
       period: "Nov–Dec 2026",
       summary:
-        "A web app that helps a team hand a project over to someone new. Project context is usually scattered across notes, repos and chats; Handover gathers it into one record where every statement points back to its source quote, gets verified mechanically, and needs a person's approval before it is published. 580+ automated tests.",
+        "A web app that helps a team hand a project over to someone new. Project context is usually scattered across notes, repos and chats; Handover gathers it into one record where every statement points back to its source quote, gets verified mechanically, and needs a person's approval before it is published.",
+      proof: ["Built solo", "580+ automated tests"],
     },
     {
       name: "BriefReady: From Vague Request to Clear Brief",
       slug: "briefready",
       period: "Dec 2026",
       summary:
-        "Turns messy client messages into honest briefs without guessing missing decisions. Every confirmed requirement quotes the client's exact words and position, and vague lines become clear questions to ask. On 66 sample requests, my rules engine passed all 589 checks and the best of two LLM setups passed 564.",
+        "Turns messy client messages into honest briefs without guessing missing decisions. Every confirmed requirement quotes the client's exact words and position, and vague lines become clear questions to ask. On 66 sample requests, my rules engine passed all 589 checks; the best of two LLM setups passed 564.",
+      proof: ["Built solo", "570+ automated tests"],
     },
     {
       name: "BrandGuard: Explainable Brand Governance",
       slug: "brandguard",
       period: "Nov–Dec 2026",
       summary:
-        "Checks copy and images against a brand's approved rules and facts before launch. It flags mismatches in text and measured image pixels, shows the exact rule behind each finding, leaves the final decision to a person, and is backed by 300+ automated tests in CI.",
+        "Checks copy and images against a brand's approved rules and facts before launch. It flags mismatches in text and measured image pixels, shows the exact rule behind each finding, and leaves the final decision to a person.",
+      proof: ["Built solo", "300+ automated tests"],
     },
     {
       name: "VoiceOps: Grounded Support by Text and Voice",
       slug: "voiceops",
       period: "Nov 2026",
       summary:
-        "My solo academic capstone: a FastAPI support agent for a fictional store. It answers from the store's policy documents by text or voice, and checks who is calling before it shares order details.",
+        "A FastAPI support agent for a fictional store. It answers from the store's policy documents by text or voice, and checks who is calling before it shares order details.",
+      proof: ["Built solo", "Academic capstone"],
     },
   ],
   leadership: [
@@ -177,7 +183,7 @@ export const resumeData = {
       bullets: [
         {
           name: "TerraSync",
-          text: "Gemini-assisted civic reporting platform built for HackBase HackDays (Edition 2) with server-side AI validation.",
+          text: "Gemini-assisted civic reporting platform built for HackBase HackDays (Edition\u00a02) with server-side AI validation.",
         },
         {
           name: "MaskChat",
@@ -187,7 +193,7 @@ export const resumeData = {
     },
     {
       title: "Class Representative",
-      org: "Galgotias College of Engineering and Technology",
+      org: "Galgotias College",
       period: "2026–Present",
       intro:
         "Day-to-day link between faculty and the batch, organising classmates around schedules, deadlines and academic activities.",

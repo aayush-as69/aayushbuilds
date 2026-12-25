@@ -2,14 +2,14 @@
 // laptop, in public/laptops, with a strip of frames of the laptop opening, a small copy of the screenshot for the
 // gallery, in public/projects/small, the card table with each card in front, in public/table, and the homepage's
 // preview picture for links, in app/opengraph-image.jpg. Run it after changing a screenshot, a card, the mark or the name:
-// node scripts/draw-pictures.mjs [opening] [table] [preview] [slug ...]
+// node scripts/draw-pictures.mjs [opening] [table] [resume] [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { numeral } from "../data/cards.js";
 import { projects } from "../data/projects.js";
-import { profile } from "../data/site.js";
+import { profile, resumeData } from "../data/site.js";
 import { launchBrowser } from "./launch-browser.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -104,6 +104,9 @@ const stillTable = ({ front, card, sides: [left, right, up, down], detail }) => 
   return window.shrink(drawn, Math.round(width * detail), "image/png");
 };
 
+// The table at the top of the résumé, twice as fine as it is shown.
+const drawBanner = ({ width, height, card }) => window.shrink(window.drawTable({ width, height, card, fade: [0.42, 0, 0, 0] }), width * 2, "image/jpeg", 0.86);
+
 async function drawPreview({ name, line, width, height, card }) {
   const drawn = window.drawTable({ width, height, card, fade: [0.5, 0, 0.02, 0.1] });
   return window.shrink(drawn, width, "image/jpeg", 0.92, (context) => {
@@ -164,7 +167,7 @@ if (asked("opening")) {
   const [first] = await page.evaluate(drawLaptops, { width: 1600, height: 1000, frames: 1, start: 0, sizes: [720] });
   await save("public/laptops/shut.webp", first);
 }
-if (asked("table") || asked("preview")) {
+if (["table", "preview", "resume"].some(asked)) {
   await page.evaluate(layTable, { name: profile.name, cards: projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) })) });
 }
 if (asked("table")) {
@@ -175,6 +178,13 @@ if (asked("table")) {
       // For browsers that can't read those. On a phone the page cuts out the middle of it.
       if (folder === "wide") await save(`public/table/wide/${slug}.webp`, (await drawn.webp({ quality: 58 }).toBuffer()).toString("base64"));
     }
+  }
+}
+if (asked("resume")) {
+  // The PDF keeps JPEGs as they are, and would make anything else much bigger.
+  await save("public/resume/table.jpg", await page.evaluate(drawBanner, { width: 550, height: 215, card: { x: 356, y: 90, width: 94 } }));
+  for (const { slug } of resumeData.projects) {
+    await save(`public/resume/${slug}.jpg`, (await sharp(path.join(ROOT, `public/cards/${slug}.webp`)).resize(180).jpeg({ quality: 84 }).toBuffer()).toString("base64"));
   }
 }
 if (asked("preview")) {

@@ -1,6 +1,7 @@
 import Arrow from "@/components/Arrow";
 import Link from "next/link";
 import PrintResumeButton from "@/components/PrintResumeButton";
+import Seal from "@/components/Seal";
 import { education, entries, experience, interests, profile, resumeData, spokenLanguages } from "@/data/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -18,6 +19,8 @@ function Point({ text }) {
   return <><strong>{name}.</strong> {detail[0].toUpperCase()}{detail.slice(1)}</>;
 }
 
+const bare = (address) => address.replace(/^https:\/\/(www\.)?/, "");
+
 export default function ResumePage() {
   return (
     <main id="main" tabIndex={-1}>
@@ -32,15 +35,18 @@ export default function ResumePage() {
 
       <article className="resume-sheet" aria-label="Aayush Singh’s résumé">
         <header className="resume-banner">
-          <h2>{profile.name}</h2>
-          <p>{profile.role} · Software Developer</p>
-          <ul className="resume-contact">
-            <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-            <li>{profile.shortLocation}</li>
-            <li><Link href="/">{profile.portfolioDisplay}</Link></li>
-            <li><a href={profile.github}>GitHub</a></li>
-            <li><a href={profile.linkedin}>LinkedIn</a></li>
-          </ul>
+          <img src="/resume/table.jpg" alt="" width="1100" height="430" />
+          <div>
+            <h2>{profile.name}</h2>
+            <p>{profile.role} · Software Developer</p>
+            <ul className="resume-contact">
+              <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+              <li>{profile.shortLocation}</li>
+              <li><Link href="/">{profile.portfolioDisplay}</Link></li>
+              <li><a href={profile.github}>{bare(profile.github)}</a></li>
+              <li><a href={profile.linkedin}>{bare(profile.linkedin)}</a></li>
+            </ul>
+          </div>
         </header>
         <div className="resume-grid">
           <div className="resume-main">
@@ -51,10 +57,16 @@ export default function ResumePage() {
             <section aria-labelledby="resume-projects">
               <h3 id="resume-projects">Projects</h3>
               {resumeData.projects.map((project) => (
-                <div key={project.slug} className="resume-item">
-                  <h4><Link href={`/projects/${project.slug}`}>{project.name}</Link></h4>
-                  <p className="resume-period">{project.period}</p>
-                  <p>{project.summary}</p>
+                <div key={project.slug} className="resume-item resume-project">
+                  <img src={`/resume/${project.slug}.jpg`} alt="" width="180" height="180" />
+                  <div>
+                    <div className="resume-title">
+                      <h4><Link href={`/projects/${project.slug}`}>{project.name}</Link></h4>
+                      <p className="resume-period">{project.period}</p>
+                    </div>
+                    <p>{project.summary}</p>
+                    <ul className="resume-proof">{project.proof.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+                  </div>
                 </div>
               ))}
             </section>
@@ -62,8 +74,10 @@ export default function ResumePage() {
               <h3 id="resume-leadership">Leadership</h3>
               {resumeData.leadership.map((item) => (
                 <div key={item.title} className="resume-item">
-                  <h4>{item.title} · {item.org}</h4>
-                  <p className="resume-period">{item.period}</p>
+                  <div className="resume-title">
+                    <h4>{item.title} · {item.org}</h4>
+                    <p className="resume-period">{item.period}</p>
+                  </div>
                   <p>{item.intro}</p>
                   {item.bullets.length > 0 && (
                     <ul className="article-list">{item.bullets.map(({ name, text }) => <li key={name}><strong>{name}.</strong> {text}</li>)}</ul>
@@ -88,9 +102,9 @@ export default function ResumePage() {
             </section>
             <section aria-labelledby="resume-achievements">
               <h3 id="resume-achievements">Achievements</h3>
-              {resumeData.achievements.map(({ title, detail, link }) => (
+              {resumeData.achievements.map(({ title, detail, link, rank }) => (
                 <div key={title} className="resume-item">
-                  <h4><a href={link}>{title}</a></h4>
+                  <div className="resume-award"><Seal number={rank} /><h4><a href={link}>{title}</a></h4></div>
                   <p>{detail}</p>
                 </div>
               ))}
