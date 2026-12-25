@@ -231,3 +231,19 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
   .resume-item + .resume-item { margin-top: 4pt; }
   .resume-sheet a { text-decoration: none; }
 }
+
+/* Keep the rest of the site and the visitor's light/dark preference independent of the table. */
+:root[data-edition="new-year"] :is(.band, body:has(.band) .site-header) {
+  --paper: #0d192f; --line: #38435a; --muted: #c2c9d8; --accent: #f0cf91; --button-ink: #101a2e;
+}
+:root[data-edition="diwali"] :is(.band, body:has(.band) .site-header) {
+  --paper: #2b0f25; --line: #613445; --muted: #d7bfbf; --accent: #ffc473; --button-ink: #321326;
+}
+:root[data-edition="holi"] :is(.band, body:has(.band) .site-header) {
+  --paper: #072c32; --line: #295659; --muted: #c2d3cf; --accent: #ffcf80; --button-ink: #07272c;
+}
+@media (min-width: 560px) and (max-width: 650px) {
+  body:has(.band) .header-inner { gap: 12px; }
+  body:has(.band) .site-header nav { gap: 12px; }
+  body:has(.band) .switches { gap: 6px; }
+}
