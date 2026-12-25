@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Arrow from "@/components/Arrow";
@@ -73,8 +72,10 @@ export default async function ProjectPage({ params }) {
         <div className="shell"><Header project={project} /></div>
 
         <div className={styles.picture}>
-          <Image
-            src={`/laptops/${slug}.webp`} alt={`${name} open on a laptop`} width={1600} height={1000} sizes="(min-width: 1000px) 960px, 100vw" priority
+          {/* Phones get the small one unless their screen is very sharp. */}
+          <img
+            src={`/laptops/${slug}.webp`} srcSet={`/laptops/small/${slug}.webp 720w, /laptops/${slug}.webp 1600w`} sizes="(min-width: 1000px) 960px, 66vw"
+            alt={`${name} open on a laptop`} width={1600} height={1000} fetchPriority="high"
             data-picture={slug} style={{ viewTransitionName: "project-picture" }}
           />
         </div>

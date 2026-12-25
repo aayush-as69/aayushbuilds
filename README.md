@@ -42,7 +42,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all using the address the site is served at. Every page has its own preview picture.
 - **Accessibility**: skip link, keyboard-reachable controls, a live region for the card table, reduced-motion support, and axe-core checks in the browser test suite.
-- **Performance**: Server Components by default, self-hosted fonts via `next/font/local`, `next/image` with AVIF/WebP output.
+- **Performance**: Server Components by default, self-hosted fonts via `next/font/local`, and pictures saved ahead of time at the sizes they are shown at, so the host never has to resize one.
 - **Security headers** on every route: `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` (see `next.config.mjs`).
 
 ## Tech stack
@@ -107,10 +107,10 @@ cp .env.example .env.local
 | Profile, education, experience, hackathon entries, résumé data and the skills shown on the homepage | `data/site.js` |
 | Homepage copy | `app/page.js` |
 | Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
-| Project screenshots | `public/projects/`, and on laptops in `public/laptops/` |
+| Project screenshots | `public/projects/`; the script below makes the small copies and the ones on laptops from these |
 | Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
 
-After changing a screenshot, a card or a project’s name, draw the laptops and the homepage’s preview picture again:
+After changing a screenshot, a card or a project’s name, make the pictures that depend on it again:
 
 ```bash
 node scripts/draw-pictures.mjs                 # everything, or name what changed: preview flowforge annsetu
@@ -181,7 +181,7 @@ aayushbuilds/
 ├── assets/                     # card artwork and fonts for the preview pictures
 ├── public/                     # fonts, project screenshots, card artwork, résumé PDF
 ├── scripts/
-│   ├── draw-pictures.mjs       # draw the laptops and the homepage’s preview picture
+│   ├── draw-pictures.mjs       # make the laptops, small screenshots and the homepage’s preview picture
 │   ├── generate-resume-pdf.mjs # regenerate the résumé PDF
 │   └── launch-browser.mjs      # Playwright browser launcher used by tests/scripts
 ├── tests/

@@ -21,8 +21,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/FlowForge",
     liveDemo: "https://flowforge-0jl1.onrender.com",
     shot: "/projects/flowforge.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "AnnSetu",
@@ -44,8 +42,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/AnnSetu",
     liveDemo: "https://annsetu-winterhacks.onrender.com",
     shot: "/projects/annsetu.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "Handover",
@@ -67,8 +63,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/Handover",
     liveDemo: "https://handover-6s91.onrender.com",
     shot: "/projects/handover.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "BriefReady",
@@ -90,8 +84,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/BriefReady",
     liveDemo: "https://brief-ready-ls6b-two.vercel.app",
     shot: "/projects/briefready.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "BrandGuard",
@@ -113,8 +105,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/BrandGuard",
     liveDemo: "https://brandguard-demo.onrender.com",
     shot: "/projects/brandguard.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "MaskChat",
@@ -136,8 +126,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/MaskChat-MERN",
     liveDemo: "https://mask-chat-mern.vercel.app",
     shot: "/projects/maskchat.webp",
-    shotWidth: 1200,
-    shotHeight: 751,
   },
   {
     name: "TerraSync",
@@ -158,8 +146,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/terrasync",
     liveDemo: null,
     shot: "/projects/terrasync.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "Mentiq",
@@ -180,8 +166,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/mentiq",
     liveDemo: null,
     shot: "/projects/mentiq.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "ExceptionPilot",
@@ -202,8 +186,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/exceptionpilot",
     liveDemo: null,
     shot: "/projects/exceptionpilot.webp",
-    shotWidth: 1200,
-    shotHeight: 675,
   },
   {
     name: "BharatCode Atlas",
@@ -224,8 +206,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/BharatCode-Atlas",
     liveDemo: "https://bharat-code-atlas.vercel.app",
     shot: "/projects/bharatcode-atlas.webp",
-    shotWidth: 1200,
-    shotHeight: 750,
   },
   {
     name: "VoiceOps",
@@ -246,8 +226,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/voiceops-zentromart",
     liveDemo: "https://voiceops-zentromart.vercel.app",
     shot: "/projects/voiceops.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
   {
     name: "Meetloop",
@@ -268,8 +246,6 @@ export const projects = [
     github: "https://github.com/aayush-as69/meet-loop",
     liveDemo: null,
     shot: "/projects/meetloop.webp",
-    shotWidth: 1440,
-    shotHeight: 900,
   },
 ];
 

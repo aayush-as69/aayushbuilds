@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./WorkGrid.module.css";
 
@@ -10,7 +9,7 @@ export default function WorkGrid({ projects, as: Heading = "h3" }) {
         <li key={slug}>
           <Link href={`/projects/${slug}`}>
             <span className={styles.picture} data-picture={slug}>
-              <Image src={`/laptops/${slug}.webp`} alt="" width={1600} height={1000} sizes="(min-width: 1250px) 350px, (min-width: 1000px) 30vw, (min-width: 600px) 45vw, 90vw" />
+              <img src={`/laptops/small/${slug}.webp`} alt="" width={720} height={450} loading="lazy" decoding="async" />
             </span>
             <Heading>{name}</Heading>
             <p>{tagline}</p>

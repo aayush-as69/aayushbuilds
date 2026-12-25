@@ -25,7 +25,6 @@ async function drawCard({ slug, width, centre, tilt }) {
         border: "2px solid #b49154", borderRadius: 10, color: "#f3dbab", fontFamily: "Roman",
       }}>
         <div style={{ fontSize: width * 0.1, letterSpacing: 3, color: "#e4c381" }}>{numeral(index + 1)}</div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`data:image/jpeg;base64,${artwork.toString("base64")}`} width={width * 0.84} height={width * 0.84} alt="" />
         <div style={{
           display: "flex", justifyContent: "center", width: "100%", paddingTop: width * 0.025, borderTop: "2px solid #ad8b50",

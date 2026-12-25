@@ -83,7 +83,6 @@ export default function Collection({ cards, signature }) {
         <div ref={flat} className={styles.flat} data-card={current.slug} aria-hidden="true">
           <div key={current.slug} className={styles.sides} style={from ? { "--from": from } : undefined}>
             <Engraving slug={current.slug} name={current.name} number={numeral(active + 1)} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className={styles.back} src="/cards/back.svg" alt="" loading="lazy" />
           </div>
         </div>

@@ -37,9 +37,10 @@ test("every project has its own page, links and screenshot", () => {
     assert.ok(p.tech.length >= 4, `Expected what ${p.slug} is made with`);
     assert.ok(p.github.startsWith("https://github.com/aayush-as69/"), `Invalid GitHub URL on ${p.slug}`);
     if (p.liveDemo) assert.ok(p.liveDemo.startsWith("https://"), `Live demo must be https on ${p.slug}`);
-    assert.ok(p.shotWidth && p.shotHeight, `No screenshot size on ${p.slug}`);
     assert.ok(fs.existsSync(path.join(ROOT, "public", p.shot)), `Missing screenshot: ${p.shot}`);
-    assert.ok(fs.existsSync(path.join(ROOT, "public/laptops", `${p.slug}.webp`)), `Run node scripts/draw-pictures.mjs ${p.slug}`);
+    for (const folder of ["laptops", "laptops/small", "projects/small"]) {
+      assert.ok(fs.existsSync(path.join(ROOT, "public", folder, `${p.slug}.webp`)), `Run node scripts/draw-pictures.mjs ${p.slug}`);
+    }
   }
 });
 

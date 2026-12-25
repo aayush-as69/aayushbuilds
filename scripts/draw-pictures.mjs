@@ -1,5 +1,6 @@
-// Draws the pictures made from the 3D models: every project's screenshot on a brass laptop, in public/laptops,
-// and the homepage's preview picture for links, in app/opengraph-image.jpg.
+// Makes the site's pictures ahead of time, at the sizes they are shown at: every project's screenshot on a brass
+// laptop, in public/laptops, a small copy of the screenshot for the gallery, in public/projects/small, and the
+// homepage's preview picture for links, in app/opengraph-image.jpg.
 // Run it after changing a screenshot, a card or the name: node scripts/draw-pictures.mjs [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -15,7 +16,7 @@ const TYPES = { ".js": "text/javascript", ".webp": "image/webp", ".svg": "image/
 const wanted = process.argv.slice(2);
 const asked = (name) => !wanted.length || wanted.includes(name);
 
-// The two functions below run in the page. Pictures are drawn at twice their size and then shrunk, for smooth edges.
+// The functions below run in the page. Drawings are made at twice their size and then shrunk, for smooth edges.
 async function drawLaptop({ shot, width, height }) {
   const [{ Renderer }, { Mesh }, laptop, { box, lookAt, multiply, perspective, unit }] = await Promise.all(
     ["renderer", "mesh", "objects/laptop", "math"].map((name) => import(`/lib/clockwork/${name}.js`)),
@@ -46,7 +47,7 @@ async function drawLaptop({ shot, width, height }) {
     // No glow, so the edges are exactly the green the page puts behind them.
     ground: [0x0e / 255, 0x2f / 255, 0x26 / 255], fade: [0, 0, 0, 0],
   });
-  return window.shrink(renderer.canvas, "image/webp");
+  return [width, 720].map((wide) => window.shrink(renderer.canvas, wide, "image/webp", 0.74));
 }
 
 async function drawPreview({ cards, name, line, width, height, card }) {
@@ -67,7 +68,7 @@ async function drawPreview({ cards, name, line, width, height, card }) {
     turn: 0, lean: [0, 0], lift: cards.map(() => 0), risen: cards.map(() => 1), forward: cards.map((_, i) => (i ? 0 : 1)),
     faces, reverse: renderer.picture(await cardBack()), signature: renderer.picture(signature({ name, roman: "Roman" }), renderer.gl.REPEAT),
   }));
-  return window.shrink(renderer.canvas, "image/jpeg", (context) => {
+  return window.shrink(renderer.canvas, width, "image/jpeg", 0.92, (context) => {
     context.fillStyle = "#f4eedd";
     context.font = "640 112px Sans";
     context.letterSpacing = "-7px";
@@ -77,6 +78,13 @@ async function drawPreview({ cards, name, line, width, height, card }) {
     context.letterSpacing = "0px";
     line.forEach((part, i) => context.fillText(part, 66, 426 + i * 50));
   });
+}
+
+async function shrinkShot({ shot, width }) {
+  const image = new Image();
+  image.src = `/public${shot}`;
+  await image.decode();
+  return window.shrink(image, width, "image/webp", 0.8);
 }
 
 const browser = await launchBrowser();
@@ -89,13 +97,13 @@ await page.route(`${HOST}/**`, async (route) => {
   return route.fulfill({ contentType: TYPES[path.extname(file)], body: await fs.readFile(file) }).catch(() => route.fulfill({ status: 404 }));
 });
 await page.addInitScript(() => {
-  window.shrink = (large, type, write = () => {}) => {
-    const small = Object.assign(document.createElement("canvas"), { width: large.width / 2, height: large.height / 2 });
+  window.shrink = (large, width, type, quality, write = () => {}) => {
+    const small = Object.assign(document.createElement("canvas"), { width, height: (width / large.width) * large.height });
     const context = small.getContext("2d");
     context.imageSmoothingQuality = "high";
     context.drawImage(large, 0, 0, small.width, small.height);
     write(context);
-    return small.toDataURL(type, 0.92).split(",")[1];
+    return small.toDataURL(type, quality).split(",")[1];
   };
 });
 await page.goto(HOST);
@@ -107,7 +115,10 @@ async function save(file, picture) {
 }
 
 for (const { slug, shot } of projects.filter((project) => asked(project.slug))) {
-  await save(`public/laptops/${slug}.webp`, await page.evaluate(drawLaptop, { shot, width: 1600, height: 1000 }));
+  const [large, small] = await page.evaluate(drawLaptop, { shot, width: 1600, height: 1000 });
+  await save(`public/laptops/${slug}.webp`, large);
+  await save(`public/laptops/small/${slug}.webp`, small);
+  await save(`public/projects/small/${slug}.webp`, await page.evaluate(shrinkShot, { shot, width: 640 }));
 }
 if (asked("preview")) {
   const cards = projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) }));
