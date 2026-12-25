@@ -31,6 +31,12 @@ async function waitForServer(url, timeoutMs = 25000) {
   throw new Error("Next server failed to start in time");
 }
 
+// Opens a page and waits until React has taken over, so the first click or drag isn't lost.
+async function open(page, url) {
+  await page.goto(url);
+  await page.waitForFunction(() => window.greeted);
+}
+
 // Sections whose content is wider than they are, including parts not on screen yet.
 function tooWide(page) {
   return page.locator("main section, main article, main [aria-label^=Try]").evaluateAll((elements) => elements
@@ -85,7 +91,7 @@ test("homepage keyboard navigation, contact links, and persisted themes", async 
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
 
-  await page.goto(BASE_URL);
+  await open(page, BASE_URL);
   assert.match(await page.locator("h1").innerText(), /Aayush Singh/);
 
   await page.keyboard.press("Tab");
@@ -121,7 +127,7 @@ test("homepage keyboard navigation, contact links, and persisted themes", async 
 test("each homepage tool answers its question", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
-  await page.goto(BASE_URL);
+  await open(page, BASE_URL);
   const answer = (slug) => page.locator(`#${slug} [role=status] p`).first();
   const slide = (label, value) => page.getByRole("slider", { name: label }).fill(String(value));
 
@@ -180,7 +186,7 @@ test("evidence check reads the sources and reports what it cannot find", async (
     for (const { quote, line } of quotes) lines[line - 1] = quote;
     route.fulfill({ body: Array.from(lines, (line) => line ?? "").join("\n"), headers: { "access-control-allow-origin": "*" } });
   });
-  await page.goto(`${BASE_URL}/evidence`);
+  await open(page, `${BASE_URL}/evidence`);
   assert.equal(await page.locator("main li q").count(), evidence.length);
   await page.getByRole("button", { name: "Check every quote now" }).click();
   await page.getByText(`${evidence.length - 1} of ${evidence.length} quotes found.`).waitFor();
