@@ -72,9 +72,10 @@
 .today { margin: auto 15px auto 0; text-align: left; color: #f1d79d; font-size: .82rem; line-height: 1.24; }
 .mini { display: block; width: 42px; height: 42px; }
 .art { display: block; height: 100%; background: var(--art) no-repeat center / contain; }
-.choices [data-option="auto"] { --tile: #232a25; }
+.choices [data-option="auto"] { --tile: #232a25; grid-column: 1 / -1; min-height: 74px; }
 .choices [data-option="classic"] { --tile: #0e2f26; --art: url("/cards/flowforge.webp"); }
 .choices [data-option="christmas"] { --tile: #10392d; --art: url("/editions/fir.webp"); }
+.choices [data-option="winter"] { --tile: #0f2748; --art: url("/editions/winter/globe.svg"); }
 .choices [data-option="new-year"] { --tile: #101e36; --art: url("/editions/dial.svg"); }
 .choices [data-option="diwali"] { --tile: #411c2e; --art: url("/editions/diya.webp"); }
 .choices [data-option="holi"] { --tile: #064047; --art: url("/editions/gulal.webp"); }

@@ -116,7 +116,7 @@ export function EditionPicker() {
               </button>
             ))}
           </div>
-          {edition === "christmas" && (
+          {(edition === "christmas" || edition === "winter") && (
             <button type="button" className={styles.snow} role="switch" aria-checked={snowing} onClick={toggleSnow}>
               Animate snowfall
             </button>

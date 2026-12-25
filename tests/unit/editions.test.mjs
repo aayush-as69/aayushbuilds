@@ -4,19 +4,21 @@ import { choiceOf, clockAt, editionAt, untilMidnight } from "../../data/editions
 
 const ist = (date, time = "00:00:00") => Date.parse(`${date}T${time}+05:30`);
 
-test("the calendar uses midnight in India and resets after every edition", () => {
-  for (const [name, first, after] of [
-    ["christmas", "2026-12-24", "2026-12-27"],
-    ["new-year", "2026-12-31", "2027-01-03"],
+test("the calendar uses midnight in India and moves on after every edition", () => {
+  for (const [name, first, after, before = "classic", next = "classic"] of [
+    ["christmas", "2026-12-24", "2026-12-27", "classic", "winter"],
+    ["winter", "2026-12-27", "2026-12-31", "christmas", "new-year"],
+    ["new-year", "2026-12-31", "2027-01-03", "winter", "winter"],
+    ["winter", "2027-01-03", "2027-01-15", "new-year", "classic"],
     ["holi", "2027-03-21", "2027-03-24"],
     ["diwali", "2027-10-28", "2027-10-31"],
     ["holi", "2028-03-10", "2028-03-13"],
     ["diwali", "2028-10-16", "2028-10-19"],
   ]) {
-    assert.equal(editionAt(ist(first) - 1), "classic");
+    assert.equal(editionAt(ist(first) - 1), before);
     for (let now = ist(first); now < ist(after); now += 3_600_000) assert.equal(editionAt(now), name);
     assert.equal(editionAt(ist(after) - 1), name);
-    assert.equal(editionAt(ist(after)), "classic");
+    assert.equal(editionAt(ist(after)), next);
   }
   assert.equal(editionAt(ist("2029-10-17")), "classic");
   assert.equal(editionAt(ist("2030-01-02")), "new-year");
@@ -28,7 +30,7 @@ test("manual editions and Classic win over the calendar, invalid data falls back
     assert.equal(choiceOf(value), "auto");
     assert.equal(editionAt(christmas, value), "christmas");
   }
-  for (const pick of ["classic", "diwali", "holi", "new-year"]) assert.equal(editionAt(christmas, pick), pick);
+  for (const pick of ["classic", "diwali", "holi", "new-year", "winter"]) assert.equal(editionAt(christmas, pick), pick);
 });
 
 test("countdown, hands and the next refresh agree across New Year", () => {

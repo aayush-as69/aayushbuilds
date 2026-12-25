@@ -2,12 +2,14 @@ import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import Collection from "@/components/Collection";
 import { Snowfall } from "@/components/SeasonalArt";
+import { WinterSky } from "@/components/Winter";
 import CopyEmail from "@/components/CopyEmail";
 import Seal from "@/components/Seal";
 import WorkGrid from "@/components/WorkGrid";
 import { featured, projects } from "@/data/projects";
 import { education, profile, resumeData, siteUrl } from "@/data/site";
 import styles from "./page.module.css";
+import "./winter.css";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -32,6 +34,7 @@ export default function Home() {
 
       <section className={`band ${styles.intro}`} aria-labelledby="intro-heading">
         <Snowfall />
+        <WinterSky />
         <div className={`shell ${styles.inner}`}>
           <div className={styles.words}>
             <h1 id="intro-heading"><span>Hi, I’m Aayush.</span> <span>I build software for things that get lost between people.</span></h1>
@@ -42,7 +45,7 @@ export default function Home() {
             </div>
           </div>
           <Collection cards={cards} signature={profile.name} />
-          <div className={styles.result}>
+          <div className={styles.result} data-medal>
             <Seal number={ranked.result.rank} />
             <p><strong>{ranked.result.title}</strong> at a national hackathon with 6,100+ participants, for <Link href={`/projects/${ranked.slug}`}>{ranked.name}</Link>, which I built on my own.</p>
           </div>
@@ -52,7 +55,7 @@ export default function Home() {
       <div className="shell">
         <section id="work" className={`section ${styles.work}`} aria-labelledby="work-heading">
           <h2 id="work-heading">Work</h2>
-          <div className={styles.grid}><WorkGrid projects={featured} /></div>
+          <div className={styles.grid}><WorkGrid projects={featured} seasonal /></div>
           <Link className="text-link" href="/projects">See all {projects.length} projects <Arrow direction="right" /></Link>
         </section>
 

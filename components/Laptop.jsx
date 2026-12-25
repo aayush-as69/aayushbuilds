@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useEdition } from "@/components/Editions";
 import SoundToggle from "@/components/SoundToggle";
 import { opened } from "@/lib/screens/opened";
 import { setSound } from "@/lib/sound";
@@ -8,14 +9,19 @@ import styles from "./Laptop.module.css";
 
 // The picture of a project's laptop, with a screen that acts out what the project does in four steps, named by
 // `titles`. The picture itself comes in as `children`, so it is there before and without any of this. With `shuts`,
-// the laptop is shut until someone reaches it.
-export default function Laptop({ slug, name, titles, shuts = false, children, ...rest }) {
+// the laptop is shut until someone reaches it. A `seasonal` one stands in the blue of the night in winter, and has
+// frost on its screen that melts once the laptop is open.
+const thawed = new Set();
+
+export default function Laptop({ slug, name, titles, shuts = false, seasonal = false, children, ...rest }) {
   const root = useRef(null);
   const lid = useRef(null);
   const canvas = useRef(null);
   const seat = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [arrivesShut] = useState(() => shuts && !opened.has(slug));
+  const winter = useEdition().edition === "winter" && seasonal;
+  const [melted, setMelted] = useState(() => thawed.has(slug));
 
   useEffect(() => {
     let left = false;
@@ -27,6 +33,18 @@ export default function Laptop({ slug, name, titles, shuts = false, children, ..
     return () => { left = true; mine.then((laptop) => laptop?.leave()); };
   }, [slug, titles]);
 
+  useEffect(() => {
+    if (!winter || melted) return undefined;
+    const box = root.current;
+    let seen = false;
+    const look = () => { if (seen && !box.dataset.lid) { thawed.add(slug); setMelted(true); } };
+    const eye = new IntersectionObserver(([{ intersectionRatio }]) => { seen = intersectionRatio > 0.5; look(); }, { threshold: [0, 0.51] });
+    const lifted = new MutationObserver(look);
+    eye.observe(box);
+    lifted.observe(box, { attributeFilter: ["data-lid"] });
+    return () => { eye.disconnect(); lifted.disconnect(); };
+  }, [winter, melted, slug]);
+
   async function press() {
     // Sound has to be asked for within the tap itself.
     if (!playing) setSound(true);
@@ -35,11 +53,14 @@ export default function Laptop({ slug, name, titles, shuts = false, children, ..
   }
 
   return (
-    <div {...rest} ref={root} className={styles.laptop} data-picture={slug} data-lid={arrivesShut ? "shut" : undefined}>
+    <div {...rest} ref={root} className={styles.laptop} data-picture={slug} data-winter={winter || undefined} data-lid={arrivesShut ? "shut" : undefined}>
       <div className={styles.scene}>
         {children}
+        {/* The blue is laid over everything but the screen, which keeps its own colours. */}
+        {winter && <span className={styles.shot} style={{ backgroundImage: `url("/laptops/small/${slug}.webp")` }} aria-hidden="true" />}
         <span ref={lid} className={styles.lid} aria-hidden="true" />
         <canvas ref={canvas} className={styles.screen} aria-hidden="true" />
+        {winter && <span className={styles.frost} data-melted={melted || undefined} aria-hidden="true" />}
       </div>
       <div className={styles.buttons}>
         <button type="button" className={styles.play} aria-label={playing ? `Stop ${name}` : `Play ${name} with sound`} onClick={press}>

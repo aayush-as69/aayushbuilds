@@ -17,6 +17,29 @@
 .screen { visibility: hidden; position: absolute; top: 0; left: 0; width: 720px; height: 450px; transform-origin: 0 0; }
 .laptop[data-playing] .screen { visibility: visible; }
 
+/* In winter. The corners are those in lib/screens/place.js. */
+@property --melt { syntax: "<percentage>"; inherits: false; initial-value: -24%; }
+.laptop[data-winter] { background: #0f2444; }
+.laptop[data-winter] .scene > img, .laptop[data-winter] .lid { filter: url("#enamel"); }
+.shot { position: absolute; inset: 0; background-size: 100% 100%; clip-path: polygon(32.68% 10.98%, 85.37% 13.41%, 82.73% 71.04%, 30.05% 64.12%); }
+.frost {
+  position: absolute; top: 10.98%; left: 30.05%; width: 55.32%; height: 60.06%;
+  background: url("/editions/winter/pane.webp") 0 0 / 100% 100%; clip-path: polygon(4.75% 0, 100% 4.04%, 95.23% 100%, 0 88.49%);
+  mask-image: radial-gradient(ellipse 78% 86% at 45% 54%, transparent var(--melt), #000 calc(var(--melt) + 24%));
+}
+.laptop[data-lid] .frost { visibility: hidden; }
+.frost[data-melted] { visibility: hidden; }
+.laptop[data-winter] .buttons button { background: #0a1a34e6; }
+@media (prefers-reduced-motion: no-preference) {
+  .frost[data-melted] { animation: melt 2.3s 160ms cubic-bezier(.5, .05, .6, 1) backwards; }
+}
+@media (prefers-reduced-motion: reduce) { .frost { display: none; } }
+@keyframes melt {
+  from { visibility: visible; --melt: -24%; }
+  82% { opacity: 1; }
+  to { visibility: visible; --melt: 100%; opacity: 0; }
+}
+
 /* The play button in the corner, and above it the sound for as long as the laptop plays. */
 .buttons {
   position: absolute; z-index: 1; right: clamp(8px, 2.4%, 22px); bottom: clamp(8px, 3.6%, 22px);

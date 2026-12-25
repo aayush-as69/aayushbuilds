@@ -49,6 +49,11 @@ const themeInit = `try {
   try { saved = localStorage.getItem("ab:edition"); } catch {}
   document.documentElement.dataset.edition = saved !== "auto" && ${JSON.stringify(Object.keys(labels))}.includes(saved)
     ? saved : calendar[day] || calendar[day.slice(5)] || "classic";
+  // Ask for the first picture of the table at once, and only for this season's.
+  if (location.pathname === "/") {
+    const season = document.documentElement.dataset.edition === "winter" ? "winter/" : "", size = matchMedia("(max-width: 430px)").matches ? "narrow" : "wide";
+    document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: "/table/" + season + size + "/flowforge.avif", fetchPriority: "high" }));
+  }
 }`;
 
 export default function RootLayout({ children }) {

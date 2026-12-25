@@ -40,7 +40,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
 - **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
 - **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
-- **Seasonal editions.** The homepage table has four looks for Christmas, New Year, Holi and Diwali. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
+- **Seasonal editions.** The homepage table has five looks, for Christmas, winter, New Year, Holi and Diwali. In winter it becomes a mechanical snow globe you can shake. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all using the address the site is served at. Every page has its own preview picture.
 - **Accessibility**: skip link, keyboard-reachable controls, a live region for the card table, reduced-motion support, and axe-core checks in the browser test suite.
@@ -119,7 +119,7 @@ cp .env.example .env.local
 After changing a screenshot, a card, the mark or a project’s name, make the pictures that depend on it again:
 
 ```bash
-node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table resume preview flowforge
+node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table winter resume preview flowforge
 ```
 
 After changing résumé content, rebuild and regenerate the single-page PDF:
@@ -133,11 +133,21 @@ The script fails if the PDF is not exactly one page.
 
 ## Seasonal editions
 
-Automatic uses Indian Standard Time, even for visitors abroad. Christmas runs December 24–26 and New Year runs December 31 through January 2. Holi and Diwali each run for three days centred on the local festival date. On other dates Automatic shows Classic. Choosing an edition manually keeps it in this browser until you switch back to Automatic. Light and dark mode stay independent.
+Automatic uses Indian Standard Time, even for visitors abroad. Christmas runs December 24–26, winter December 27–30, New Year December 31 through January 2, and winter again January 3–14. Holi and Diwali each run for three days centred on the local festival date. On other dates Automatic shows Classic. Choosing an edition manually keeps it in this browser until you switch back to Automatic. Light and dark mode stay independent.
 
 The Christmas cards use the same faceted glass texture on the live table and its static picture. Three layers of snow drift across the introduction and pause offscreen. Turn off **Animate snowfall** in Editions to keep the cards and stop the snow. The browser remembers that setting. Reduced motion keeps the ornaments still.
 
 The New Year clock shows Indian time and counts down on December 31. Its hands reset at midnight and the gold sparks play again. The 2026 recap links to three projects. The existing sound switch controls all chimes.
+
+### Winter: the frozen clockwork
+
+Every card is frozen until it comes to the front, where it thaws and its own picture comes to life. Snow gathers on the table, the cards and the buttons, and comes off when the table turns, when someone touches a button or when the globe is shaken. A pointer melts the frost under it and moves the snow around it.
+
+- `lib/clockwork/winter/` draws it on the same engine as the other looks. The table is only drawn again when it has moved or its snow has grown. The sky, the falling snow, the cards' pictures and the glass are drawn on top for every frame, which costs little.
+- `living.js` has what each card does, and `weather.js` all the snow. A test checks that every project has its own animation.
+- Browsers without 3D get a picture of the globe with the same snow falling on it. After changing a card or the look, draw those pictures again with `node scripts/draw-pictures.mjs winter`.
+- `public/editions/winter/frost.webp` holds four things the cards need side by side: frost, cracks, the broken plates of ice, and one tooth and one spoke of FlowForge’s gear.
+- `app/winter.css` has the rest of the page. **Animate snowfall** in Editions stops the snow and everything that moves by itself. Reduced motion keeps it all still and hides the shake button.
 
 The festival dates in `data/editions.js` cover 2026–2028. For later years add the dates for [Rangwali Holi](https://www.drikpanchang.com/festivals/holi/festivals-holi-rangwali.html?geoname-id=7279746) and [Lakshmi Puja](https://www.drikpanchang.com/festivals/lakshmipuja/festivals-lakshmipuja-timings.html?geoname-id=7279746) in Noida, then check the boundaries in `tests/unit/editions.test.mjs`.
 

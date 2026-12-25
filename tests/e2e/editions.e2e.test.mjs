@@ -93,10 +93,12 @@ test("automatic follows IST across midnight and manual Classic survives a date c
   assert.equal(await dialog(page).getByRole("link").count(), 3);
   assert.deepEqual(await violations(page), []);
   await page.keyboard.press("Escape");
-  await page.clock.setFixedTime(new Date("2027-01-02T18:30:00Z"));
-  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
-  assert.equal(await edition(page), "classic");
-  assert.equal(await page.getByRole("button", { name: "2026 in review" }).count(), 0);
+  for (const [now, next] of [["2027-01-02T18:30:00Z", "winter"], ["2027-01-14T18:29:00Z", "winter"], ["2027-01-14T18:30:00Z", "classic"]]) {
+    await page.clock.setFixedTime(new Date(now));
+    await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+    assert.equal(await edition(page), next);
+    assert.equal(await page.getByRole("button", { name: "2026 in review" }).count(), 0);
+  }
   assert.deepEqual(page.errors, []);
 });
 
@@ -107,7 +109,7 @@ test("all editions fit without WebGL, accept card turns and respect reduced moti
   const cards = page.getByRole("region", { name: "Project cards" });
   for (const width of [1440, 390, 320, 560, 820, 1024]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const key of ["christmas", "diwali", "holi", "new-year", "classic"]) {
+    for (const key of ["christmas", "winter", "diwali", "holi", "new-year", "classic"]) {
       await choose(page, key);
       assert.equal(await edition(page), key);
       await page.evaluate(() => document.fonts.ready);
@@ -121,5 +123,62 @@ test("all editions fit without WebGL, accept card turns and respect reduced moti
       await page.getByRole("button", { name: "Previous project" }).click();
     }
   }
+  assert.deepEqual(page.errors, []);
+});
+
+// What is on a canvas, as one number that changes when the picture does.
+const seen = (canvas) => canvas.evaluate((from) => {
+  const small = Object.assign(document.createElement("canvas"), { width: 64, height: 64 }), paper = small.getContext("2d");
+  paper.drawImage(from, 0, 0, 64, 64);
+  return paper.getImageData(0, 0, 64, 64).data.reduce((sum, value, i) => (sum * 31 + value * (i % 7 + 1)) % 1_000_003, 7);
+});
+
+test("in winter it snows on the picture of the globe, until the snow is turned off or the globe is shaken", async (t) => {
+  const page = await open(t, "/", { viewport: { width: 390, height: 844 }, before: () => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function get(type, ...rest) { return type === "webgl2" ? null : getContext.call(this, type, ...rest); };
+  } });
+  await choose(page, "winter");
+  assert.deepEqual(await violations(page), []);
+  assert.ok(await pageWidth(page) <= 390);
+  const shake = page.getByRole("button", { name: "Shake the globe" }), snow = page.locator("[data-flakes]");
+  await shake.scrollIntoViewIfNeeded();
+  const moves = async () => { const before = await seen(snow); await page.waitForTimeout(500); return before !== await seen(snow); };
+  await page.waitForFunction(() => document.querySelector("[data-flakes]").width > 320);
+  await page.waitForTimeout(400);
+  assert.ok(await moves(), "it snows");
+  await launcher(page).click();
+  await page.getByRole("switch", { name: "Animate snowfall" }).click();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  assert.ok(!(await moves()), "it has stopped");
+  await shake.click();
+  await page.waitForTimeout(200);
+  assert.ok(await moves(), "a storm runs its course all the same");
+  await page.getByRole("button", { name: "Next project" }).click();
+  assert.ok(await page.getByRole("region", { name: "Project cards" }).getByRole("link", { name: "AnnSetu" }).isVisible());
+  assert.deepEqual(page.errors, []);
+});
+
+test("the live snow globe thaws the front card, turns, survives a shake and gives way to another season", async (t) => {
+  const page = await open(t, "/", { viewport: { width: 1280, height: 800 }, before: () => {
+    // The software drawing used in tests is turned down by the site itself, so that is hidden from it here.
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function get(type, options) { return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false }); };
+    const { getExtension } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getExtension = function get(name) { return name === "WEBGL_debug_renderer_info" ? null : getExtension.call(this, name); };
+  } });
+  await choose(page, "winter");
+  const cards = page.getByRole("region", { name: "Project cards" });
+  await page.locator('[data-view="table"]').waitFor({ timeout: 60000 });
+  await page.getByRole("button", { name: "Next project" }).click();
+  assert.ok(await cards.getByRole("link", { name: "AnnSetu" }).isVisible());
+  await page.getByRole("button", { name: "Shake the globe" }).click();
+  await page.waitForTimeout(1500);
+  assert.equal(await cards.getAttribute("data-view"), "table");
+  await choose(page, "classic");
+  assert.equal(await page.locator("[data-air]").count(), 0);
+  await page.locator('[data-view="table"]').waitFor({ timeout: 60000 });
+  assert.ok(await cards.getByRole("link", { name: "AnnSetu" }).isVisible());
   assert.deepEqual(page.errors, []);
 });

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useEdition } from "@/components/Editions";
 import SeasonalArt, { Crystal, NewYear } from "@/components/SeasonalArt";
+import ShakeGlobe from "@/components/Winter";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
 import { numeral } from "@/data/cards";
@@ -17,7 +18,8 @@ let greeted = false;
 // The project cards on their table. Everyone gets a picture of it first, and it stays where a browser can't do
 // better. Where it can, the same table is then drawn live in exactly the same place, and can be turned by hand.
 export default function Collection({ cards, signature }) {
-  const { edition } = useEdition();
+  const { edition, snowing } = useEdition();
+  const winter = edition === "winter";
   const [active, setActive] = useState(lastActive);
   const [view, setView] = useState("picture");
   const [pictures, setPictures] = useState([lastActive]); // the one on show, after the one it fades in over
@@ -26,22 +28,29 @@ export default function Collection({ cards, signature }) {
   const surface = useRef(null);
   const front = useRef(null);
   const stage = useRef(null);
+  const globe = useRef(null); // what makes it snow in winter, on the live table or on its picture
+  const falling = useRef(snowing), mounted = useRef(false);
   const current = cards[active];
+
+  useEffect(() => { falling.current = snowing; }, [snowing]);
 
   useEffect(() => {
     if (active !== lastActive) {
-      const sound = { christmas: "bell", "new-year": "tick", diwali: "ping", holi: "swish" }[edition];
+      const sound = { christmas: "bell", winter: "glass", "new-year": "tick", diwali: "ping", holi: "swish" }[edition];
       if (sound) play(sound);
     }
     lastActive = active;
-    stage.current?.turnTo(active);
+    if (stage.current) stage.current.turnTo(active);
+    else if (mounted.current) globe.current?.flurry?.();
+    mounted.current = true;
   }, [active, edition]);
 
   useEffect(() => {
     if (view === "table" || pictures.at(-1) === active) return undefined;
     let left = false;
     // The same size and kind of file that the browser chose for the one on show.
-    const { currentSrc } = drawings.current.querySelector("picture:last-child img");
+    const { currentSrc } = drawings.current.querySelector("picture:last-child img") ?? {};
+    if (!currentSrc) return undefined;
     const next = Object.assign(new Image(), { src: currentSrc.replace(/[\w-]+(?=\.\w+$)/, cards[active].slug) });
     next.decode().catch(() => {}).then(() => { if (!left) setPictures([pictures.at(-1), active]); });
     return () => { left = true; };
@@ -52,47 +61,77 @@ export default function Collection({ cards, signature }) {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const wide = matchMedia("(min-width: 1000px)");
 
+    // In winter the table is drawn on the whole night sky, and the canvas only marks where it goes.
+    const band = surface.current.closest(".band"), seat = canvas.current;
+    const night = winter ? band.querySelector("[data-air]") : null;
+    const words = band.querySelector("h1");
+    let beside = null; // how far the words reach, measured once for each width of the window
+
+    function place() {
+      const card = front.current.getBoundingClientRect(), box = seat.getBoundingClientRect(), middle = card.left + card.width / 2;
+      const size = { x: middle - box.left, y: card.top + card.height / 2 - box.top, width: card.width };
+      // Fades out under the words beside it, and under the caption.
+      if (!winter) return { card: size, fade: wide.matches ? [Math.min(0.24, 190 / box.width), 0, 0.1, 0.34] : [0, 0, 0.05, 0.36] };
+      if (beside?.at !== innerWidth) {
+        const range = document.createRange(), sky = band.getBoundingClientRect();
+        range.selectNodeContents(words);
+        beside = {
+          at: innerWidth,
+          right: wide.matches ? Math.max(...Array.from(range.getClientRects(), (line) => line.right)) + 14 : 4,
+          // The snow is fainter behind anything that is there to be read.
+          quiet: Array.from(band.querySelectorAll("h1, p"), (text) => {
+            const { left, top, right, bottom } = text.getBoundingClientRect();
+            return [left - sky.left - 6, top - sky.top - 4, right - sky.left + 6, bottom - sky.top + 4];
+          }),
+        };
+      }
+      // The glass takes up the room there is, which the 3D scene wants in its own units.
+      const free = Math.min(middle - beside.right, document.documentElement.clientWidth - middle - 4);
+      return { card: size, fade: [wide.matches ? Math.min(0.16, 140 / box.width) : 0, 0, 0, 0.3], room: (free / card.width - 0.045) / 0.2254, quiet: beside.quiet };
+    }
+
     async function open() {
       const { createStage } = await import("@/lib/clockwork/stage");
       if (left) return;
       const made = await createStage({
-        canvas: canvas.current, surface: surface.current, front: () => lastActive, still, greet: !greeted,
+        canvas: night ?? seat, seat, winter, snowing: falling.current, surface: surface.current, front: () => lastActive, still, greet: !greeted, place,
         cards: cards.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) })),
         name: signature,
         roman: getComputedStyle(document.documentElement).getPropertyValue("--font-card"),
-        place() {
-          const card = front.current.getBoundingClientRect(), box = canvas.current.getBoundingClientRect();
-          return {
-            card: { x: card.left + card.width / 2 - box.left, y: card.top + card.height / 2 - box.top, width: card.width },
-            // Fades out under the words beside it, and under the caption.
-            fade: wide.matches ? [Math.min(0.24, 190 / box.width), 0, 0.1, 0.34] : [0, 0, 0.05, 0.36],
-          };
-        },
         onTurn: setActive,
         onTick: () => play("tick"),
-        onLost() { stage.current = null; setView("picture"); },
+        onCrack: () => play("crack"),
+        onLost() { stage.current = globe.current = null; setView("picture"); },
       });
       if (left) return made.stop();
       stage.current = made;
+      globe.current = made.globe;
       greeted = true;
       made.turnTo(lastActive);
       setView("table");
     }
 
-    // Without 3D graphics the picture simply stays.
-    const tryOpening = () => { open().catch(() => {}); };
+    // Without 3D graphics the picture simply stays. In winter it still snows on it.
+    async function snowOnly() {
+      if (!winter || left) return;
+      const { createPlain } = await import("@/lib/clockwork/winter/plain");
+      if (!left) globe.current = createPlain({ canvas: band.querySelector("[data-flakes]"), seat, place, still, front: () => lastActive, snowing: falling.current });
+    }
+    const tryOpening = () => { open().catch(snowOnly).catch(() => {}); };
     const start = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
     const waiting = start(tryOpening, { timeout: 1500 });
-    const drawn = canvas.current;
+    const drawn = night ?? seat;
     drawn.addEventListener("webglcontextrestored", tryOpening);
     return () => {
       left = true;
       window.cancelIdleCallback?.(waiting);
       drawn.removeEventListener("webglcontextrestored", tryOpening);
       stage.current?.stop();
-      stage.current = null;
+      globe.current?.stop?.();
+      stage.current = globe.current = null;
+      setView("picture");
     };
-  }, [cards, signature]);
+  }, [cards, signature, winter]);
 
   const turn = (steps) => setActive((active + steps + cards.length) % cards.length);
 
@@ -105,16 +144,20 @@ export default function Collection({ cards, signature }) {
 
   return (
     <section className={styles.collection} data-view={view} aria-label="Project cards">
-      <div ref={drawings} className={styles.pictures} aria-hidden="true">
-        {pictures.map((index) => cards[index].slug).map((slug) => (
-          <picture key={slug}>
-            <source type="image/avif" media="(max-width: 430px)" srcSet={`/table/narrow/${slug}.avif`} />
-            <source type="image/avif" srcSet={`/table/wide/${slug}.avif`} />
-            <img src={`/table/wide/${slug}.webp`} alt="" fetchPriority="high" />
-          </picture>
-        ))}
+      <div ref={drawings} className={styles.pictures} data-winter={winter || undefined} aria-hidden="true">
+        {pictures.map((index) => `${winter ? "winter/" : ""}${cards[index].slug}`).map((name) => {
+          const [slug, season = ""] = name.split("/").reverse(), folder = `/table/${season && `${season}/`}`;
+          return (
+            <picture key={name}>
+              <source type="image/avif" media="(max-width: 430px)" srcSet={`${folder}narrow/${slug}.avif`} />
+              <source type="image/avif" srcSet={`${folder}wide/${slug}.avif`} />
+              {/* Lazy, so that a picture hidden by the season is never fetched. The layout asks for the right one early. */}
+              <img src={`${folder}wide/${slug}.webp`} alt="" loading="lazy" fetchPriority="high" />
+            </picture>
+          );
+        })}
       </div>
-      <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+      <canvas key={winter ? "seat" : "table"} ref={canvas} className={styles.canvas} aria-hidden="true" />
       <div className={styles.tray}>
         <div ref={surface} className={styles.surface} onClick={pick}>
           {edition === "christmas" && <Crystal stage={stage} view={view} />}
@@ -132,6 +175,7 @@ export default function Collection({ cards, signature }) {
           <button type="button" aria-label="Next project" onClick={() => turn(1)}><Arrow direction="right" /></button>
         </div>
         {edition === "new-year" && <NewYear active={active} />}
+        {winter && <ShakeGlobe globe={globe} />}
       </div>
     </section>
   );

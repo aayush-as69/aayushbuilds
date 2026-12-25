@@ -12,8 +12,8 @@ const series = (n, draw) => Array.from({ length: n }, (_, i) => draw(i));
 
 // Remap the green enamel in both the static picture and the moving table.
 // The alpha row is zero for brass (R >= G), so the lettering and metal are unchanged.
-const enamel = { "new-year": [0.1, -0.3, 1.1], diwali: [1.6, -0.8, 0.6], holi: [-0.2, 0.65, 1.25] };
-function Enamel({ edition }) {
+const enamel = { "new-year": [0.1, -0.3, 1.1], winter: [0.03, -0.32, 0.98], diwali: [1.6, -0.8, 0.6], holi: [-0.2, 0.65, 1.25] };
+export function Enamel({ edition }) {
   const [r, g, b] = enamel[edition];
   return (
     <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
@@ -205,7 +205,7 @@ export function NewYear({ active }) {
 }
 
 export default function SeasonalArt({ edition, active }) {
-  if (edition === "classic") return null;
+  if (edition === "classic" || edition === "winter") return null;
   return (
     <div className={styles.space} aria-hidden="true">
       {enamel[edition] && <Enamel edition={edition} />}

@@ -2,7 +2,7 @@
 export const IST = 330 * 60_000;
 const DAY = 86_400_000;
 export const labels = {
-  auto: "Automatic", classic: "Classic", christmas: "Christmas",
+  auto: "Automatic", classic: "Classic", christmas: "Christmas", winter: "Winter",
   "new-year": "New Year", diwali: "Diwali", holi: "Holi",
 };
 
@@ -17,6 +17,10 @@ export const calendar = {
   "12-24": "christmas", "12-25": "christmas", "12-26": "christmas",
   "12-31": "new-year", "01-01": "new-year", "01-02": "new-year",
 };
+// Winter fills the days between Christmas and New Year, and goes on until the middle of January.
+for (const [month, first, last] of [["12", 27, 30], ["01", 3, 14]]) {
+  for (let day = first; day <= last; day += 1) calendar[`${month}-${String(day).padStart(2, "0")}`] = "winter";
+}
 for (const [name, dates] of Object.entries(festivals)) {
   for (const date of dates) {
     for (const offset of [-DAY, 0, DAY]) {

@@ -2,7 +2,7 @@
 // laptop, in public/laptops, with a strip of frames of the laptop opening, a small copy of the screenshot for the
 // gallery, in public/projects/small, the card table with each card in front, in public/table, and the homepage's
 // preview picture for links, in app/opengraph-image.jpg. Run it after changing a screenshot, a card, the mark or the name:
-// node scripts/draw-pictures.mjs [opening] [table] [resume] [preview] [slug ...]
+// node scripts/draw-pictures.mjs [opening] [table] [winter] [resume] [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +20,11 @@ const OPENING = { width: 520, height: 325, frames: 26 };
 const TABLE = {
   wide: { card: 222, sides: [3.1, 3.4, 1, 1.8], detail: 1.35 },
   narrow: { card: 172, sides: [1.22, 1.22, 1, 1.8], detail: 2 },
+};
+// In winter the globe reaches higher, and there is sky around it instead of plain green.
+const WINTER = {
+  wide: { card: 190, sides: [3.1, 3.4, 2, 1.8], detail: 1.35, room: 8.8 },
+  narrow: { card: 150, sides: [1.4, 1.4, 1.8, 1.8], detail: 1.8, room: 5.95 },
 };
 const wanted = process.argv.slice(2);
 const asked = (name) => !wanted.length || wanted.includes(name);
@@ -104,6 +109,35 @@ const stillTable = ({ front, card, sides: [left, right, up, down], detail }) => 
   return window.shrink(drawn, Math.round(width * detail), "image/png");
 };
 
+// The same table as a snow globe, with the front card still frozen.
+async function layWinter({ cards, name }) {
+  const [{ createWinter }, { buildScene }, { cardFace, signature }, { STEP }] = await Promise.all(
+    ["winter/look", "scene", "pictures", "objects/cards"].map((file) => import(`/lib/clockwork/${file}.js`)),
+  );
+  const canvas = document.createElement("canvas");
+  const winter = await createWinter({ canvas, cards, options: { alpha: true, preserveDrawingBuffer: true } }), { renderer } = winter;
+  const { mesh, groups } = await buildScene(winter.pieces);
+  renderer.setMesh(mesh);
+  renderer.check();
+  await winter.ready();
+  const faces = await Promise.all(cards.map(async (each) => renderer.picture(await cardFace({ ...each, roman: "Roman" }))));
+  const engraved = renderer.picture(signature({ name, roman: "Roman" }), renderer.gl.REPEAT);
+  window.drawWinter = ({ front, card, sides: [left, right, up, down], detail, room }) => {
+    const width = Math.round((left + right) * card), height = Math.round((up + down) * card);
+    winter.life.forEach((each, i) => Object.assign(each, { since: 0, clock: 0, cold: i === front ? 0.42 : 0.76 }));
+    // Several pictures, each shifted by part of a pixel, average into one with smooth edges.
+    for (let i = 0; i < 8; i += 1) winter.draw({
+      groups, faces, signature: engraved, state: { turn: front * STEP, lift: cards.map(() => 0), lean: [0, 0] }, forward: cards.map((_, k) => Number(k === front)),
+      card: { x: left * card, y: up * card, width: card }, box: { x: 0, y: 0, width, height }, band: { width, height }, fade: [0, 0, 0, 0], room,
+      pixels: 2 * detail, ratio: 2 * detail, calm: i + 1, shift: [[0, 0], [0.25, -0.17], [-0.25, 0.17], [0.38, 0.39], [-0.38, -0.39], [-0.12, -0.28], [0.12, 0.28], [-0.44, 0.06]][i], bare: true,
+    });
+    const small = Object.assign(document.createElement("canvas"), { width: Math.round(width * detail), height: Math.round(height * detail) }), context = small.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.drawImage(canvas, 0, 0, small.width, small.height);
+    return small.toDataURL("image/png").split(",")[1];
+  };
+}
+
 // The table at the top of the résumé, twice as fine as it is shown.
 const drawBanner = ({ width, height, card }) => window.shrink(window.drawTable({ width, height, card, fade: [0.42, 0, 0, 0] }), width * 2, "image/jpeg", 0.86);
 
@@ -134,7 +168,7 @@ const page = await browser.newPage();
 await page.route(`${HOST}/**`, async (route) => {
   const { pathname } = new URL(route.request().url());
   if (pathname === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Pictures</title>" });
-  const file = path.join(ROOT, pathname.startsWith("/cards/") ? "public" : "", path.normalize(pathname));
+  const file = path.join(ROOT, /^\/(cards|editions)\//.test(pathname) ? "public" : "", path.normalize(pathname));
   return route.fulfill({ contentType: TYPES[path.extname(file)], body: await fs.readFile(file) }).catch(() => route.fulfill({ status: 404 }));
 });
 await page.addInitScript(() => {
@@ -167,8 +201,17 @@ if (asked("opening")) {
   const [first] = await page.evaluate(drawLaptops, { width: 1600, height: 1000, frames: 1, start: 0, sizes: [720] });
   await save("public/laptops/shut.webp", first);
 }
-if (["table", "preview", "resume"].some(asked)) {
-  await page.evaluate(layTable, { name: profile.name, cards: projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) })) });
+const all = projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) }));
+if (["table", "preview", "resume", "winter"].some(asked)) await page.evaluate(layTable, { name: profile.name, cards: all });
+if (asked("winter")) {
+  await page.evaluate(layWinter, { name: profile.name, cards: all });
+  for (const [front, { slug }] of projects.entries()) {
+    for (const [folder, measures] of Object.entries(WINTER)) {
+      const drawn = sharp(Buffer.from(await page.evaluate((put) => window.drawWinter(put), { front, ...measures }), "base64"));
+      await save(`public/table/winter/${folder}/${slug}.avif`, (await drawn.avif({ quality: 36, effort: 7 }).toBuffer()).toString("base64"));
+      if (folder === "wide") await save(`public/table/winter/wide/${slug}.webp`, (await drawn.webp({ quality: 56, alphaQuality: 60 }).toBuffer()).toString("base64"));
+    }
+  }
 }
 if (asked("table")) {
   for (const [front, { slug }] of projects.entries()) {

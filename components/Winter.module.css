@@ -1,0 +1,21 @@
+.sky { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sky[data-air] { opacity: 0; }
+/* The live table comes in over its picture. */
+:global(.band:has([data-view="table"])) .sky[data-air] { opacity: 1; transition: opacity 620ms ease; }
+:global(.band:has([data-view="table"])) .sky[data-flakes] { display: none; }
+
+.shake {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: fit-content; min-height: 44px; margin: 4px auto 0; padding: 0 18px 0 14px;
+  border: 1px solid var(--line); border-radius: 24px; background: #0b1a33b0; color: var(--accent);
+  font-size: .98rem; font-weight: 550; cursor: pointer;
+}
+.shake svg { width: 22px; height: 22px; }
+.shake:hover { border-color: currentColor; }
+.shake:active svg { rotate: -14deg; }
+@media (scripting: none), (prefers-reduced-motion: reduce) { .shake { display: none; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shake:hover svg { animation: jiggle 480ms ease-in-out; }
+}
+@keyframes jiggle { 20% { rotate: -13deg; } 45% { rotate: 11deg; } 70% { rotate: -6deg; } }
+@media (prefers-reduced-motion: reduce) { :global(.band:has([data-view="table"])) .sky[data-air] { transition: none; } }

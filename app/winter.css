@@ -1,0 +1,80 @@
+/* The homepage in winter: midnight blue, pearl and champagne, with snow on whatever would catch it. Everything here only
+   applies while the winter look is on. The colours of the night are also in lib/clockwork/winter/renderer.js. */
+html[data-edition="winter"] body:has(.band) {
+  --paper: #f3f6fb; --ink: #17212f; --muted: #536077; --line: #cdd8e8; --accent: #1b4877; --button-ink: #f3f6fb;
+  --field: linear-gradient(#fff, var(--paper) 62%); --eave: linear-gradient(var(--paper) 30%, #cfe1f3 62%, #8fb7de);
+}
+html[data-edition="winter"][data-theme="dark"] body:has(.band) {
+  --paper: #0b121f; --ink: #eef3fb; --muted: #a3b0c6; --surface: #131d2e; --line: #26364f; --accent: #ecd5a4; --button-ink: #131b28;
+  --field: linear-gradient(#c3d8ef, #45628a 22%, var(--paper) 74%); --eave: linear-gradient(var(--paper), #6f8fb8 46%, #cfe2f6 66%, #9cc2e8);
+}
+html[data-edition="winter"] :is(.band, #contact, .site-footer, body:has(.band) .site-header) {
+  color-scheme: dark;
+  --ink: #f3f6fb; --muted: #c4d0e3; --line: #223c61; --accent: #efd8a8; --button-ink: #0f1c31;
+}
+html[data-edition="winter"] :is(.band, body:has(.band) .site-header) { --paper: #071225; }
+html[data-edition="winter"] .band { padding-bottom: clamp(28px, 4vw, 52px);
+  background: url("/editions/winter/lights.webp") 50% 0 / max(100%, 900px) 78% no-repeat, linear-gradient(#071225, #0e2546 62%, #0a1a34); background-blend-mode: screen, normal; }
+
+/* The page below begins as a field of snow. */
+html[data-edition="winter"] .band::after {
+  content: ""; position: absolute; z-index: 0; right: 0; bottom: -1px; left: 0; height: clamp(34px, 4.6vw, 64px);
+  background: var(--field); mask: url("/editions/winter/bank.svg") 0 100% / 100% 100% no-repeat; pointer-events: none;
+}
+
+/* Snow on the buttons. It takes most of a minute to settle, and a touch brushes it off. */
+html[data-edition="winter"] .band :is(.button, button) { position: relative; }
+html[data-edition="winter"] .band :is(.button, button)::before {
+  content: ""; position: absolute; top: -8px; right: 3px; left: 3px; height: 13px;
+  background: url("/editions/winter/cap.svg") 0 100% / 100% 100% no-repeat; transform-origin: 50% 76%; pointer-events: none;
+}
+html[data-edition="winter"] .band button:not([aria-label])::before { right: 20px; left: 20px; }
+html[data-edition="winter"] .band button[aria-label]::before { top: -5px; right: 14%; left: 14%; height: 15px; background-image: url("/editions/winter/cap-round.svg"); }
+html[data-edition="winter"] .band [data-brushed]::before { visibility: hidden; }
+
+/* A drift along each line between two sections. */
+html[data-edition="winter"] body:has(.band) .section + .section { position: relative; }
+html[data-edition="winter"] body:has(.band) .section + .section::before {
+  content: ""; position: absolute; right: 0; bottom: 100%; left: 0; height: 26px; margin-bottom: -2px;
+  background: url("/editions/winter/drift.svg") 50% 100% / max(100%, 760px) 100% no-repeat; pointer-events: none;
+}
+
+/* Ice has grown round the medal. */
+html[data-edition="winter"] .band [data-medal] { isolation: isolate; }
+html[data-edition="winter"] .band [data-medal]::before, html[data-edition="winter"] .band [data-medal]::after {
+  content: ""; position: absolute; left: 34px; top: 50%; width: 98px; height: 98px; translate: -50% -50%; pointer-events: none;
+  background: url("/editions/winter/crystals.svg") 50% / contain no-repeat;
+}
+html[data-edition="winter"] .band [data-medal]::before { z-index: -1; }
+html[data-edition="winter"] .band [data-medal]::after { width: 70px; height: 70px; background-image: url("/editions/winter/dusting.svg"); }
+html[data-edition="winter"] .band [data-medal] svg circle:first-of-type { fill: #0f2a4d; }
+
+/* The page ends under the northern lights, below the snow and icicles on the edge of what comes before. */
+html[data-edition="winter"] body:has(.band) #about { z-index: 1; }
+html[data-edition="winter"] body:has(.band) #about::after {
+  content: ""; position: absolute; top: calc(100% - 1px); left: 50%; width: 100vw; height: clamp(46px, 5.4vw, 74px); translate: -50%;
+  background: var(--eave); mask: url("/editions/winter/eave.svg") 0 0 / max(100%, 900px) 100% repeat-x; pointer-events: none;
+}
+html[data-edition="winter"] body:has(.band) #contact { isolation: isolate; overflow: visible clip; border-color: transparent; color: var(--ink); padding-block: clamp(96px, 11vw, 160px) clamp(80px, 9vw, 130px); }
+html[data-edition="winter"] body:has(.band) .section + #contact::before {
+  z-index: -2; inset: 0 auto 0 50%; width: 100vw; height: auto; margin: 0; translate: -50%;
+  background: linear-gradient(#0a1a34, #0d2343 45%, #071225);
+}
+html[data-edition="winter"] body:has(.band) #contact::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 auto 34% 50%; width: 112vw; margin-left: -56vw;
+  background: url("/editions/winter/lights.webp") 50% 0 / max(100%, 1000px) 150% no-repeat; mix-blend-mode: screen; opacity: .5; pointer-events: none;
+  /* Fades early, because the words stand in front of its lower edge. */
+  mask-image: linear-gradient(transparent, #000 24%, #000 42%, transparent 84%);
+}
+html[data-edition="winter"] body:has(.band) .site-footer { background: #071225; color: var(--ink); }
+html[data-edition="winter"] body:has(.band) .footer-inner > span { display: inline-flex; align-items: center; gap: 12px; }
+html[data-edition="winter"] body:has(.band) .footer-inner > span::before { content: ""; width: 46px; height: 52px; background: url("/editions/winter/mark.svg") 50% / contain no-repeat; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-edition="winter"] .band :is(.button, button)::before { animation: settle 46s 1.2s ease-out both; }
+  html[data-edition="winter"] body:has(.band) #contact::after { animation: sway 19s ease-in-out infinite alternate, shimmer 7s ease-in-out infinite alternate; }
+  html[data-edition="winter"][data-calm] :is(.band *, #contact)::before, html[data-edition="winter"][data-calm] #contact::after { animation-play-state: paused; }
+}
+@keyframes settle { from { transform: scaleY(0); opacity: 0; } 12% { opacity: 1; } to { transform: scaleY(1); } }
+@keyframes sway { from { transform: translateX(-3.5%) scaleY(1); } to { transform: translateX(3.5%) scaleY(1.16); } }
+@keyframes shimmer { from { opacity: .38; } to { opacity: .58; } }
