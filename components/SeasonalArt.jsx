@@ -154,7 +154,7 @@ function YearInReview() {
           <CloseButton dialog={dialog} />
           <h2 id="review-title">2026 in review</h2>
           <div className={styles.highlights}>
-            <p><Link href="/projects/flowforge">FlowForge</Link> was my first solo automation project. It placed 45th of 179 shortlisted teams at Homingo.</p>
+            <p>I built <Link href="/projects/flowforge">FlowForge</Link> on my own. It placed 45th of 179 shortlisted teams at Homingo.</p>
             <p><Link href="/projects/briefready">BriefReady</Link> took me to the final round of CodeAstra India.</p>
             <p>For Winter Hacks, I worked on the backend and infrastructure of <Link href="/projects/annsetu">AnnSetu</Link> with three teammates.</p>
           </div>

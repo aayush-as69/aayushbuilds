@@ -158,8 +158,10 @@
 /* Keep ornaments around the outside of the cards, even on narrow phones. */
 @media (min-width: 1000px) {
   .stage { mask-image: linear-gradient(90deg, transparent 22%, black 28%); }
+  .sky .stage { mask-image: linear-gradient(90deg, transparent 19%, black 23%); }
+  .flare:first-child { translate: 62% 0; }
   .lamp.left { left: 23%; top: 34%; width: 8%; }
-  .powder.left { left: 26%; }
+  .lamp.right { right: 22.5%; width: 9%; }
 }
 @media (max-width: 780px), (min-width: 1000px) and (max-width: 1280px) {
   .lamp.left { left: 23%; top: 35%; width: 8%; }
@@ -168,6 +170,11 @@
   .powder { width: 19%; }
   .powder.left { left: 27%; }
   .powder.right { left: 64%; }
+}
+/* The cloud starts where the headline ends, so it needs no fade of its own. */
+@media (min-width: 1000px) {
+  :global(html[data-edition="holi"]) .stage { mask-image: none; }
+  .powder.left { left: 33.6%; width: 17%; }
 }
 @media (max-width: 570px) {
   .lamp.left { left: 34.1%; }
@@ -182,13 +189,13 @@
   .time { margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rim circle { animation: twinkle 1s ease-in-out both; }
+  .rim circle { transform-box: fill-box; transform-origin: center; animation: twinkle 1s ease-in-out both; }
   .lamp::after { animation: flicker 1.1s ease-in-out; }
   .powder { animation: burst 1.2s cubic-bezier(.2,.74,.24,1) both; }
   .flare { animation: spark 1.5s ease-out both; }
   .flare:last-child { animation-delay: .22s; }
 }
-@keyframes twinkle { 0% { opacity: .35; } 45% { opacity: 1; filter: brightness(1.9); } }
+@keyframes twinkle { 0% { opacity: .35; scale: .8; } 45% { opacity: 1; scale: 1.35; } }
 @keyframes flicker { 25%,65% { opacity: .55; scale: .8; } 38%,75% { opacity: 1; scale: 1.12; } }
 @keyframes burst { from { opacity: .15; scale: .56; } 55% { opacity: 1; } to { opacity: .89; scale: 1; } }
 @keyframes spark { from { opacity: 0; scale: .4; } 40% { opacity: 1; } to { opacity: .75; scale: 1; } }
