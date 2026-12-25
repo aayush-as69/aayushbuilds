@@ -39,6 +39,9 @@
   color: var(--ink);
 }
 
+/* Closes the hairline that phones with an odd pixel density leave between the header and the band. */
+body:has(.band) .site-header { box-shadow: 0 1px var(--paper); }
+
 *, *::before, *::after { box-sizing: border-box; }
 
 body {

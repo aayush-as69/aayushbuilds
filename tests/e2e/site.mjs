@@ -33,8 +33,9 @@ export function visitSite(port) {
     server?.kill("SIGTERM");
   });
 
-  // Opens a page and waits until React has taken it over, so the first click isn't lost. `before` runs in the
-  // page before anything else does. Errors on the page are kept in `page.errors`.
+  // Opens a page and waits until React has taken it over, so the first click isn't lost. It doesn't wait for the
+  // pictures, which a slow computer takes a while to resize. `before` runs in the page before anything else does.
+  // Errors on the page are kept in `page.errors`.
   async function open(t, route = "/", { before, ...options } = {}) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
     t.after(() => context.close());
@@ -43,7 +44,7 @@ export function visitSite(port) {
     page.errors = [];
     page.on("pageerror", (error) => page.errors.push(error.message));
     page.visit = async (to) => {
-      const response = await page.goto(`${url}${to}`);
+      const response = await page.goto(`${url}${to}`, { waitUntil: "domcontentloaded" });
       if (options.javaScriptEnabled !== false) await page.waitForFunction(() => window.greeted);
       return response;
     };
