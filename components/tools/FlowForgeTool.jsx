@@ -16,10 +16,10 @@ function toAmount(position) {
   return Math.round(amount / step) * step;
 }
 
-const answers = {
-  1: ["Nobody had to.", "Level 1. It passed every check, so FlowForge placed the order itself and logged why."],
-  2: ["An approver, after a review.", "Level 2. FlowForge paused the order until a person had looked at it."],
-  3: ["made that call.", "Level 3. Too much is at stake for software, so a named person had the final say."],
+const reasons = {
+  1: "Level 1. It passed every check, so FlowForge placed the order itself and logged why.",
+  2: "Level 2. FlowForge paused the order until a person had looked at it.",
+  3: "Level 3. Too much is at stake for software, so a named person had the final say.",
 };
 
 export default function FlowForgeTool() {
@@ -28,11 +28,15 @@ export default function FlowForgeTool() {
   const [vendorApproved, setVendorApproved] = useState(true);
   const amount = toAmount(position);
   const { level, role, trace } = decide({ amount, budget: BUDGET, vendorApproved, priceDelta });
-  const [answer, reason] = answers[level];
+  const answer = {
+    1: "Nobody had to.",
+    2: "An approver, after a review.",
+    3: `${role === "admin" ? "An admin" : "A manager"} made that call.`,
+  }[level];
 
   return (
     <Panel label="Try FlowForge’s approval rule" tone={["good", "warn", "stop"][level - 1]}
-      answer={level === 3 ? `${role === "admin" ? "An admin" : "A manager"} ${answer}` : answer} reason={reason}>
+      answer={answer} reason={reasons[level]}>
       <div className={styles.split}>
         <div className={styles.controls}>
           <Slider label="Order value" text={inr(amount)} min={0} max={100} value={position} onChange={setPosition}>
