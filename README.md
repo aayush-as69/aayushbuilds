@@ -195,9 +195,13 @@ aayushbuilds/
 
 ## Screenshots
 
-| Homepage | Project list | Case study | Mobile homepage | Dark theme |
-| --- | --- | --- | --- | --- |
-| [Desktop](docs/screenshots/01-home.jpg) | [Desktop](docs/screenshots/02-projects.jpg) | [Desktop](docs/screenshots/03-case-study.jpg) | [Mobile](docs/screenshots/04-mobile.jpg) | [Desktop](docs/screenshots/05-dark.jpg) |
+| Homepage | A homepage tool | Project list |
+| --- | --- | --- |
+| ![Homepage with the card deck](docs/screenshots/01-home.jpg) | ![AnnSetu’s matching rule, running in the page](docs/screenshots/02-tool.jpg) | ![Project list with drifting previews and a filter](docs/screenshots/03-projects.jpg) |
+
+| Case study | Dark theme | Phone |
+| --- | --- | --- |
+| ![FlowForge case study](docs/screenshots/04-case-study.jpg) | ![Homepage in the dark theme](docs/screenshots/06-dark.jpg) | <img src="docs/screenshots/05-mobile.jpg" alt="Homepage on a phone" width="220"> |
 
 ## License
 

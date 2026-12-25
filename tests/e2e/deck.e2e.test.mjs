@@ -100,7 +100,7 @@ test("a fan of real buttons that only fetches the cards it needs", async (t) => 
   const wide = await openDeck(t);
   assert.equal(await wide.cards.getByRole("button").count(), 5);
   assert.equal(await wide.front.count(), 1);
-  assert.ok(await wide.deck.getByRole("button", { name: first, exact: true, pressed: true }).isVisible());
+  await wide.deck.getByRole("button", { name: first, exact: true, pressed: true }).waitFor();
   await wide.page.waitForLoadState("networkidle");
   assert.equal(new Set(wide.artwork).size, 7, `Five cards and one more each side, got ${wide.artwork}`);
 
@@ -184,7 +184,7 @@ test("the front card opens its case study, and going back finds the deck where i
   await deck.page.mouse.click(x, y);
   await deck.page.waitForURL(`**/projects/${projects[1].slug}`);
   await deck.page.goBack();
-  assert.ok(await deck.deck.getByRole("button", { name: second, exact: true, pressed: true }).isVisible());
+  await deck.deck.getByRole("button", { name: second, exact: true, pressed: true }).waitFor();
 });
 
 test("on a phone, swipes turn the deck and vertical swipes still scroll the page", async (t) => {
@@ -210,7 +210,7 @@ test("projects with a tool on the page link to it", async (t) => {
   const { page, deck } = await openDeck(t);
   const tools = questions.map(({ slug }) => slug);
   for (const { slug, name } of projects) {
-    assert.ok(await deck.getByRole("button", { name, exact: true, pressed: true }).isVisible());
+    await deck.getByRole("button", { name, exact: true, pressed: true }).waitFor();
     const link = deck.getByRole("link", { name: "Try it" });
     assert.equal(await link.count(), tools.includes(slug) ? 1 : 0, slug);
     if (tools.includes(slug)) {

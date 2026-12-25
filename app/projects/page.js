@@ -12,7 +12,7 @@ import styles from "./page.module.css";
 
 export const metadata = pageMetadata({
   title: "Projects",
-  description: "Twelve case studies in software and applied AI, five of them with a tool you can try in the browser.",
+  description: `${projects.length} case studies in software and applied AI, ${questions.length} of them with a tool you can try in the browser.`,
   path: "/projects",
 });
 
