@@ -4,7 +4,7 @@ import Collection from "@/components/Collection";
 import CopyEmail from "@/components/CopyEmail";
 import WorkGrid from "@/components/WorkGrid";
 import { featured, projects } from "@/data/projects";
-import { education, profile, siteUrl, tools } from "@/data/site";
+import { education, profile, resumeData, siteUrl } from "@/data/site";
 import styles from "./page.module.css";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -50,9 +50,13 @@ export default function Home() {
         <section id="about" className="section split" aria-labelledby="about-heading">
           <h2 id="about-heading">About</h2>
           <div className="copy">
-            <p>As a kid I used to look at a small calendar that listed different kinds of engineers. Now I’m studying to be one, in Computer Science at {education.school}.</p>
-            <p>I live in Greater Noida, India, and I’m looking for a software engineering internship. I learn by building things end to end, from the first sketch to the database and deployment.</p>
-            <p>I work with {tools.slice(0, -1).join(", ")} and {tools.at(-1)}.</p>
+            <p>I’m a B.Tech Computer Science student at {education.school} in Greater Noida, India. I build full-stack web apps and AI tools, and I’m looking for a software engineering internship.</p>
+            <p>Most of my projects began at hackathons. Some I built on my own, from the first sketch to deployment. In others I led the team or its backend work.</p>
+            <dl className={styles.skills}>
+              {resumeData.skillCategories.map(({ name, items }) => (
+                <div key={name}><dt>{name}</dt><dd>{items.join(", ")}</dd></div>
+              ))}
+            </dl>
             <div className={`actions ${styles.links}`}>
               <a className="button" href={profile.resumePdf} download>Download my résumé <Arrow direction="down" /></a>
               <a className="text-link" href={profile.linkedin}>LinkedIn</a>

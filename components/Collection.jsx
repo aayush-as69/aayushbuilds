@@ -47,7 +47,7 @@ export default function Collection({ cards, signature }) {
           };
         },
         onTurn: setActive,
-        onLost: () => setView("flat"),
+        onLost() { stage.current = null; setView("flat"); },
       });
       if (left) return made.stop();
       stage.current = made;
@@ -56,12 +56,16 @@ export default function Collection({ cards, signature }) {
       setView("table");
     }
 
-    const start = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
     // Without 3D graphics the flat card simply stays.
-    const waiting = start(() => { open().catch(() => {}); }, { timeout: 1500 });
+    const tryOpening = () => { open().catch(() => {}); };
+    const start = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
+    const waiting = start(tryOpening, { timeout: 1500 });
+    const drawing = canvas.current;
+    drawing.addEventListener("webglcontextrestored", tryOpening);
     return () => {
       left = true;
       window.cancelIdleCallback?.(waiting);
+      drawing.removeEventListener("webglcontextrestored", tryOpening);
       stage.current?.stop();
       stage.current = null;
     };

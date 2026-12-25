@@ -38,11 +38,6 @@ export const education = {
 
 export const spokenLanguages = ["English", "Hindi"];
 
-// What the About section says I work with.
-export const tools = [
-  "Python", "JavaScript", "React", "Next.js", "FastAPI", "Flask", "Node.js", "PostgreSQL", "MySQL", "MongoDB", "Tailwind CSS", "Docker", "Git",
-];
-
 export const interests = [
   "Hackathons and entrepreneurship challenges",
   "Weekend side projects and AI experiments",

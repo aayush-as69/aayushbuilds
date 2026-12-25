@@ -104,7 +104,7 @@ cp .env.example .env.local
 | What | Where |
 | --- | --- |
 | Projects (description, steps, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places) |
-| Profile, tools, education, experience, hackathon entries and résumé data | `data/site.js` |
+| Profile, education, experience, hackathon entries, résumé data and the skills shown on the homepage | `data/site.js` |
 | Homepage copy | `app/page.js` |
 | Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
 | Project screenshots | `public/projects/`, and on laptops in `public/laptops/` |

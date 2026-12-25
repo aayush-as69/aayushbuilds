@@ -13,7 +13,10 @@ function allowSlowGraphics() {
   HTMLCanvasElement.prototype.getContext = function get(type, options) {
     return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
   };
-  WebGL2RenderingContext.prototype.clientWaitSync = () => WebGL2RenderingContext.ALREADY_SIGNALED;
+  const { getExtension } = WebGL2RenderingContext.prototype;
+  WebGL2RenderingContext.prototype.getExtension = function get(name) {
+    return name === "WEBGL_debug_renderer_info" ? null : getExtension.call(this, name);
+  };
 }
 // …or keep it out.
 function noGraphics() {
@@ -121,6 +124,27 @@ test("on a phone, a swipe across turns the table and a swipe up scrolls the page
   await page.waitForFunction((from) => window.scrollY > from + 60, before);
   assert.equal(await caption(page).innerText(), turned, "Scrolling must not turn the table");
   assert.equal(page.url(), `${url}/`);
+  assert.deepEqual(page.errors, []);
+});
+
+test("the table comes back after the phone takes the graphics away, and can still be dragged with less motion", async (t) => {
+  const page = await openTable(t, { ...phone, reducedMotion: "reduce" });
+  if (!page) return;
+  const view = (name) => collection(page).and(page.locator(`[data-view=${name}]`)).waitFor();
+  await page.evaluate(() => {
+    window.graphics = document.querySelector("canvas").getContext("webgl2").getExtension("WEBGL_lose_context");
+    window.graphics.loseContext();
+  });
+  await view("flat");
+  await page.evaluate(() => window.graphics.restoreContext());
+  await view("table");
+
+  const { x, y, width } = await front(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - width * 0.9, y + 4, { steps: 6 });
+  await page.mouse.up();
+  await shows(page, names[1]);
   assert.deepEqual(page.errors, []);
 });
 
