@@ -233,6 +233,15 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 .repo-list h3 { font-size: 1.18rem; font-weight: 600; }
 .repo-list p { margin-top: 7px; color: var(--muted); }
 .repo-list .article-list { color: var(--muted); }
+.repo-list .article-list strong { color: var(--ink); font-weight: 600; }
+.entry-list { list-style: none; }
+.entry-list li { display: grid; gap: 0 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.entry-list li:first-child { padding-top: 0; }
+.entry-list a { width: fit-content; font-weight: 600; text-decoration: none; }
+.entry-list a:hover { text-decoration: underline; }
+.entry-list .arrow { color: var(--accent); }
+.entry-list span:last-child { color: var(--muted); font-size: .92rem; }
+@media (min-width: 640px) { .entry-list li { grid-template-columns: 1.2fr 1fr; } .entry-list span:last-child { grid-column: 1 / -1; } }
 .repo-list .article-list li { padding-bottom: 0; }
 
 .case-intro { padding-top: clamp(31px, 5vw, 70px); }

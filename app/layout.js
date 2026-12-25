@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import Navbar from "@/components/Navbar";
+import ConsoleGreeting from "@/components/ConsoleGreeting";
 import Footer from "@/components/Footer";
 import PageTransitions from "@/components/PageTransitions";
 import { profile, siteUrl } from "@/data/site";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }) {
       <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
       <body>
         <a href="#main" className="skip-link">Skip to main content</a>
+        <ConsoleGreeting />
         <PageTransitions />
         <Navbar />
         {children}

@@ -106,7 +106,7 @@ cp .env.example .env.local
 | --- | --- |
 | Case studies (copy, stack, architecture, links, screenshots) | `data/projects.js` (`projects`) |
 | Related repositories on `/projects` | `data/projects.js` (`moreRepos`) |
-| Profile, education, experience, credentials, résumé data, and the skills list shown on the homepage and résumé | `data/site.js` |
+| Profile, education, experience, hackathon entries, résumé data, and the skills list shown on the homepage and résumé | `data/site.js` |
 | Homepage copy | `app/page.js` |
 | The five questions and their introductions | `data/questions.js` |
 | Claims and the source lines behind them | `data/evidence.js` |

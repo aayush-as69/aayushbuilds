@@ -68,7 +68,7 @@ export const experience = [
       "Handover (CodeFrontier Round 2) — built a FastAPI + PostgreSQL knowledge-transfer app solo with secret masking, quote checks, and Playwright E2E CI.",
       "BriefReady (CodeAstra Round 2) — built a zero-database Flask intake verifier solo, passing 693/693 synthetic evaluation checks plus axe-core audits.",
       "BrandGuard (CodeTitan Round 2) — built brand governance with deterministic rules, Pillow/NumPy pixel checks, and Playwright browser tests.",
-      "VoiceOps — ZentroMart — built the FastAPI TF-IDF support assistant on my own as a capstone, with caller verification before order details are shared.",
+      "VoiceOps — built the FastAPI TF-IDF support assistant on my own as a capstone, with caller verification before order details are shared.",
       "Mentiq — built a local-first adaptive study app in Next.js + Drizzle.",
     ],
     tags: ["Next.js", "FastAPI", "PostgreSQL", "Docker", "Playwright", "GitHub Actions"],
@@ -86,98 +86,16 @@ export const experience = [
   },
 ];
 
-// Strictly verified hackathon builds, academic credentials, and repository milestones.
-export const credentials = [
-  {
-    kind: "Hackathon Build",
-    title: "Winter Hacks (WeMakeDevs × AWS) — AnnSetu",
-    issuer: "Team STARTEND (Team of Four)",
-    meta: "Team of four · 17–20 Dec 2026",
-    detail:
-      "Next.js + PostgreSQL surplus-food rescue app with explained shelter matching, row-locked meal reservations, one-time handover codes, and 280 passing tests. I worked on backend and infrastructure.",
-    link: "/projects/annsetu",
-    linkLabel: "Read case study",
-  },
-  {
-    kind: "Education",
-    title: "B.Tech in CSE & Intermediate (12th)",
-    issuer: "Galgotias College of Engineering and Technology · Lucknow Public Collegiate",
-    meta: "2025–2029 · 83% (12th)",
-    detail:
-      "Pursuing B.Tech in Computer Science Engineering (Class Representative, 2026–Present) after scoring 83% in Intermediate (2023–2024).",
-    link: null,
-    linkLabel: null,
-  },
-  {
-    kind: "Hackathon · Round 2",
-    title: "CodeFrontier Hackathon — Handover",
-    issuer: "Team STARTEND (Solo Build)",
-    meta: "Round 2: The Build",
-    detail:
-      "FastAPI & PostgreSQL knowledge-transfer platform with secret masking, mechanical quote verification, and SQLite + PostgreSQL 16 CI.",
-    link: "/projects/handover",
-    linkLabel: "Read case study",
-  },
-  {
-    kind: "Hackathon · Round 2",
-    title: "CodeAstra Hackathon — BriefReady",
-    issuer: "Team STARTEND (Solo Build)",
-    meta: "Round 2 Build",
-    detail:
-      "Zero-storage Flask client intake verifier passing 693/693 checks across 74 synthetic requests and 8 replies, plus axe-core tests.",
-    link: "/projects/briefready",
-    linkLabel: "Read case study",
-  },
-  {
-    kind: "Hackathon · Round 2",
-    title: "CodeTitan Hackathon — BrandGuard",
-    issuer: "Team STARTEND",
-    meta: "Round 2: The Build",
-    detail:
-      "Explainable brand review workspace combining deterministic rules, Pillow/NumPy pixel checks, and verified AI findings across Python 3.11–3.13 CI.",
-    link: "/projects/brandguard",
-    linkLabel: "Read case study",
-  },
-  {
-    kind: "Hackathon Build",
-    title: "Homingo Hackathon — FlowForge",
-    issuer: "Team STARTEND (Solo Build)",
-    meta: "Solo Build · Business Automation",
-    detail:
-      "Next.js + FastAPI + PostgreSQL workflow console with Level 1/2/3 autonomy, Olostep web price checks, Crustdata credit budgets, and three-way matching of orders, deliveries, and invoices.",
-    link: "/projects/flowforge",
-    linkLabel: "Read case study",
-  },
-  {
-    kind: "Hackathon Build",
-    title: "HackBase HackDays (Edition 2) — TerraSync",
-    issuer: "Team BitBenders (Backend & Agent Lead)",
-    meta: "Civic Tech",
-    detail:
-      "Flask + MySQL civic complaint lifecycle platform with schema-validated Gemini triage, row-locked SMS workers, and SLA tracking.",
-    link: "/projects/terrasync",
-    linkLabel: "Read case study",
-  },
-  {
-    kind: "Hackathon Build",
-    title: "VibeX Codes (Track 3: Cyber Safety) — VibeX Shield",
-    issuer: "VibeX Codes",
-    meta: "Next.js · Manifest V3",
-    detail:
-      "Deterministic link, scam-message, and code scanner paired with a Chrome/Edge extension and node:test verification suite.",
-    link: "https://github.com/aayush-as69/vibex",
-    linkLabel: "View repository",
-  },
-  {
-    kind: "Capstone Evaluation",
-    title: "VoiceOps — ZentroMart Retrieval Evaluation",
-    issuer: "Academic Capstone Prototype",
-    meta: "Nov 2026 Practice Run",
-    detail:
-      "52/52 on the course's practice questions, against 11/52 for the same LLM without documents. The agent was tuned on those questions, so unseen ones may score lower.",
-    link: "/projects/voiceops",
-    linkLabel: "Read case study",
-  },
+// Hackathon entries and coursework, listed on the résumé page.
+export const entries = [
+  { event: "Winter Hacks (WeMakeDevs × AWS)", project: "AnnSetu", note: "Team STARTEND, four of us · 17–20 Dec 2026", link: "/projects/annsetu" },
+  { event: "CodeFrontier Hackathon", project: "Handover", note: "Team STARTEND, solo build · Round 2", link: "/projects/handover" },
+  { event: "CodeAstra Hackathon", project: "BriefReady", note: "Team STARTEND, solo build · Round 2", link: "/projects/briefready" },
+  { event: "CodeTitan Hackathon", project: "BrandGuard", note: "Team STARTEND · Round 2", link: "/projects/brandguard" },
+  { event: "Homingo Hackathon", project: "FlowForge", note: "Team STARTEND, solo build · Business automation", link: "/projects/flowforge" },
+  { event: "HackBase HackDays (Edition 2)", project: "TerraSync", note: "Team BitBenders, backend and agent lead · Civic tech", link: "/projects/terrasync" },
+  { event: "VibeX Codes", project: "VibeX Shield", note: "Cyber safety track · Next.js and a Chrome/Edge extension", link: "https://github.com/aayush-as69/vibex" },
+  { event: "Academic capstone", project: "VoiceOps", note: "Solo build, registered as Team BitBenders · Nov 2026", link: "/projects/voiceops" },
 ];
 
 // Dedicated human-toned résumé dataset matching the structured single-page layout.

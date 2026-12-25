@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { projects, moreRepos } from "../../data/projects.js";
-import { profile, experience, credentials, resumeData } from "../../data/site.js";
+import { profile, experience, entries, resumeData } from "../../data/site.js";
 import { descriptions, engravings } from "../../data/cards.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -83,12 +83,17 @@ test("résumé project links resolve to existing case studies", () => {
   }
 });
 
-test("profile, experience, credentials, and secondary repos are well-formed", () => {
+test("profile, experience, entries, and secondary repos are well-formed", () => {
   assert.equal(profile.email, "aayush669.as@gmail.com");
   assert.ok(profile.github.startsWith("https://github.com/"));
   assert.ok(profile.linkedin.startsWith("https://www.linkedin.com/"));
   assert.ok(experience.length >= 3);
-  assert.ok(credentials.length >= 6);
+  assert.ok(entries.length >= 6);
+  for (const { event, project, note, link } of entries) {
+    assert.ok(event && project && note, `Incomplete entry for ${project}`);
+    const slug = link.match(/^\/projects\/([\w-]+)$/)?.[1];
+    assert.ok(slug ? projects.some((item) => item.slug === slug) : link.startsWith("https://github.com/"), `Broken link: ${link}`);
+  }
   assert.ok(moreRepos.length >= 4);
   for (const r of moreRepos) {
     assert.ok(r.github.startsWith("https://github.com/"));

@@ -1,13 +1,21 @@
 import Arrow from "@/components/Arrow";
 import Link from "next/link";
 import PrintResumeButton from "@/components/PrintResumeButton";
-import { credentials, education, experience, interests, profile, resumeData, spokenLanguages } from "@/data/site";
+import { education, entries, experience, interests, profile, resumeData, spokenLanguages } from "@/data/site";
 
 export const metadata = {
   title: "Résumé",
   description: "Aayush Singh’s software projects, skills, education and experience.",
   alternates: { canonical: "/resume" },
 };
+
+// "TerraSync — built the backend" reads better with the name picked out.
+function Point({ text }) {
+  const [name, ...rest] = text.split(" — ");
+  if (!rest.length) return text;
+  const detail = rest.join(" — ");
+  return <><strong>{name}.</strong> {detail[0].toUpperCase()}{detail.slice(1)}</>;
+}
 
 export default function ResumePage() {
   return (
@@ -100,18 +108,18 @@ export default function ResumePage() {
         <h2 id="experience-heading">Experience</h2>
         <ul className="repo-list">
           {experience.map(({ org, role, points }) => (
-            <li key={org}><h3>{org}</h3><p><strong>{role}</strong></p><ul className="article-list">{points.map((point) => <li key={point}>{point}</li>)}</ul></li>
+            <li key={org}><h3>{org}</h3><p><strong>{role}</strong></p><ul className="article-list">{points.map((point) => <li key={point}><Point text={point} /></li>)}</ul></li>
           ))}
         </ul>
       </section>
-      <section id="credentials" className="split-section home-section no-print" aria-labelledby="credentials-heading">
-        <h2 id="credentials-heading">Selected milestones</h2>
-        <ul className="repo-list">
-          {credentials.filter((item) => item.link).map((item) => (
-            <li key={item.title}>
-              <h3><a href={item.link}>{item.title} <Arrow /></a></h3>
-              <p className="meta">{item.meta}</p>
-              <p>{item.detail}</p>
+      <section id="entries" className="split-section home-section no-print" aria-labelledby="entries-heading">
+        <h2 id="entries-heading">Hackathons and coursework</h2>
+        <ul className="entry-list">
+          {entries.map(({ event, project, note, link }) => (
+            <li key={project}>
+              <span>{event}</span>
+              <a href={link}>{project} <Arrow direction={link.startsWith("/") ? "right" : "diagonal"} /></a>
+              <span>{note}</span>
             </li>
           ))}
         </ul>
