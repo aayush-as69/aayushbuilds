@@ -11,6 +11,24 @@ const instrument = localFont({
   variable: "--font-instrument",
 });
 
+// Questions are set in an italic from the 1670s; card titles use its upright.
+const question = localFont({
+  src: "../public/fonts/double-pica-italic.woff2",
+  weight: "400",
+  style: "italic",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+  preload: false,
+  variable: "--font-question",
+});
+const questionRoman = localFont({
+  src: "../public/fonts/double-pica.woff2",
+  weight: "400",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+  variable: "--font-question-roman",
+});
+
 const title = "Aayush Singh · Software Developer";
 const description = "Aayush Singh’s portfolio of software and applied AI projects, from first prototypes to working products.";
 
@@ -32,7 +50,7 @@ const themeInit = `try {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={instrument.variable} data-theme="light" suppressHydrationWarning>
+    <html lang="en" className={`${instrument.variable} ${question.variable} ${questionRoman.variable}`} data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
       <body>
         <a href="#main" className="skip-link">Skip to main content</a>

@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { descriptions, engravings } from "@/data/cards";
+import Engraving from "@/components/Engraving";
+import { descriptions } from "@/data/cards";
 import styles from "./ProductEditions.module.css";
 
 export default function ProductEditions({ products }) {
@@ -30,7 +31,7 @@ export default function ProductEditions({ products }) {
   }
 
   return (
-    <section id="projects" className={styles.deck} aria-label="Project card collection">
+    <section id="collection" className={styles.deck} aria-label="Project card collection">
       <header className={styles.heading}><h2>Project collection</h2><Link href="/projects">View all projects</Link></header>
       <div className={styles.stage} role="group" aria-label="Project cards"
         onPointerDown={event => {
@@ -43,16 +44,11 @@ export default function ProductEditions({ products }) {
           let slot = (index - active + count) % count;
           if (slot > count / 2) slot -= count;
           if (Math.abs(slot) > 2) return null;
-          const tile = engravings.indexOf(engravings.includes(slug) ? slug : "star");
           return <button key={slug} type="button" className={styles.card}
             data-active={slot === 0} data-drawn={drawn && slot === 0}
             aria-pressed={slot === 0} onClick={() => choose(index)}
-            style={{ "--slot": slot, "--distance": Math.abs(slot), "--col": tile % 4, "--row": Math.floor(tile / 4) }}>
-            <span className={styles.face}>
-              <span aria-hidden="true" className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
-              <span className={styles.art} aria-hidden="true" />
-              <span className={styles.title}>{name}</span>
-            </span>
+            style={{ "--slot": slot, "--distance": Math.abs(slot) }}>
+            <span className={styles.face}><Engraving slug={slug} name={name} number={String(index + 1)} /></span>
           </button>;
         })}
       </div>

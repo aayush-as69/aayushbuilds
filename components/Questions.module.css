@@ -1,0 +1,15 @@
+.row { display: grid; gap: clamp(18px, 2.6vw, 30px) clamp(28px, 4.6vw, 60px); padding-block: clamp(38px, 6vw, 78px); border-top: 1px solid var(--line); }
+.question { font-family: var(--question); font-size: clamp(2.3rem, 6.5vw, 4.7rem); font-weight: 400; line-height: 1; letter-spacing: -.012em; }
+.side { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; align-items: start; }
+.card { width: 100%; aspect-ratio: 5 / 7; }
+.about { color: var(--muted); font-size: .98rem; line-height: 1.52; }
+.side ul { margin-top: 6px; }
+.tool { min-width: 0; }
+
+@media (min-width: 900px) {
+  .row { grid-template-columns: 224px minmax(0, 1fr); }
+  .question { grid-column: 1 / -1; }
+  .side { position: sticky; top: 24px; grid-template-columns: 1fr; align-self: start; gap: 20px; }
+  .side ul { display: grid; }
+  .side li a { min-height: 34px; }
+}

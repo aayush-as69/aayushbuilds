@@ -7,6 +7,14 @@
   --line: #ddddd6;
   --accent: #566c50;
   --button-ink: #f7f6f2;
+  --control: #8b8b82;
+  --good: #2d6a3e;
+  --warn: #855700;
+  --stop: #a2371f;
+  --grain: #cfa95c;
+  --gold: #c8a667;
+  --question: var(--font-question), "Hoefler Text", Georgia, serif;
+  --question-roman: var(--font-question-roman), "Hoefler Text", Georgia, serif;
   --gutter: clamp(20px, 5vw, 72px);
   --section-space: clamp(48px, 7vw, 96px);
   --reading: 700px;
@@ -22,6 +30,11 @@
   --line: #343430;
   --accent: #c5d0b1;
   --button-ink: #111110;
+  --control: #77756e;
+  --good: #93d3a2;
+  --warn: #e6b95f;
+  --stop: #f3a08c;
+  --grain: #a88645;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -43,7 +56,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .23em
 button { color: inherit; font: inherit; }
 a, button { -webkit-tap-highlight-color: transparent; }
 a:hover, .text-link:hover { color: var(--accent); }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 [id] { scroll-margin-top: 24px; }
 
 .shell { width: min(1120px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
@@ -101,10 +114,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .theme-toggle svg { width: 15px; height: 15px; }
 
 .hero { padding-block: clamp(54px, 7.3vw, 105px) clamp(54px, 7vw, 95px); }
-.hero-location { display: flex; align-items: center; gap: 10px; }
-.hero-location::before { content: ""; width: 22px; height: 1px; background: var(--accent); }
 .hero h1 {
-  margin: clamp(14px, 2.5vw, 27px) 0 clamp(19px, 3vw, 37px);
+  margin: 0 0 clamp(19px, 3vw, 37px);
   font-size: clamp(46px, 10.75vw, 150px);
   font-weight: 640;
   line-height: .92;
@@ -158,6 +169,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .work-details h3 a:hover, .archive-row h2 a:hover, .repo-list h3 a:hover { text-decoration: underline; }
 .work-description { max-width: 55ch; margin-top: 10px; color: var(--muted); }
 .project-links { margin-top: 2px; }
+
+.questions { padding-bottom: 0; }
+.questions > header, .evidence > header { max-width: 780px; }
+.questions > header { padding-bottom: clamp(30px, 5vw, 62px); }
+.questions > header p, .evidence > header p { margin-top: 14px; max-width: 62ch; color: var(--muted); }
+.evidence > .text-link { margin-top: 14px; }
 
 .split-section { display: grid; gap: 20px clamp(24px, 6vw, 96px); }
 .copy { max-width: var(--reading); }

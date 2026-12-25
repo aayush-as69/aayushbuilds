@@ -5,6 +5,8 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+  // ESLint skips .jsx files unless they are named here.
+  { files: ["**/*.{js,jsx,mjs}"] },
   {
     ignores: ["node_modules/**", ".next/**", "out/**", "public/**"],
   },

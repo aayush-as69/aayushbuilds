@@ -1,6 +1,10 @@
-import ProductEditions from "@/components/ProductEditions";
+import Link from "next/link";
 import Arrow from "@/components/Arrow";
+import EvidenceCheck from "@/components/evidence/EvidenceCheck";
 import { ProfileLinks } from "@/components/Footer";
+import ProductEditions from "@/components/ProductEditions";
+import Questions from "@/components/Questions";
+import { evidence } from "@/data/evidence";
 import { projects } from "@/data/projects";
 import { education, profile, resumeData, siteUrl } from "@/data/site";
 
@@ -16,34 +20,50 @@ const person = {
   affiliation: { "@type": "CollegeOrUniversity", name: education.school },
 };
 
+const names = Object.fromEntries(projects.map(({ slug, name }) => [slug, name]));
+
 export default function Home() {
   return (
     <main id="main" tabIndex={-1} className="shell">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
 
       <section id="home" className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy"><div className="hero-location meta">{profile.shortLocation}</div>
-        <h1 id="hero-title">{profile.name}<span aria-hidden="true">.</span></h1>
-        <div className="hero-detail">
-          <div>
-            <p className="hero-role">I build tools for the person who has to make the call.</p>
-            <p className="hero-intro">I’m a CSE student at GCET in Greater Noida. My projects grew out of questions I kept asking at hackathons: which brand rule did this break, who approved this purchase, and where did that decision come from?</p>
-            <div className="hero-actions">
-              <a className="button" href="#projects">Explore my work <Arrow direction="down" /></a>
-              <a className="text-link" href="#contact">Get in touch <Arrow /></a>
-            </div>
+        <div className="hero-copy">
+          <h1 id="hero-title">{profile.name}<span aria-hidden="true">.</span></h1>
+          <p className="hero-role">I build tools for the person who has to make the call.</p>
+          <p className="hero-intro">I’m a CSE student at GCET in Greater Noida, looking for a software engineering internship. My projects grew out of questions I kept asking at hackathons, and you can try five of them below.</p>
+          <div className="hero-actions">
+            <a className="button" href="#projects">Explore my work <Arrow direction="down" /></a>
+            <a className="text-link" href="#contact">Get in touch <Arrow /></a>
           </div>
-        </div>
           <ProfileLinks />
         </div>
         <ProductEditions products={projects.map(({ slug, name, summary }) => ({ slug, name, summary }))} />
       </section>
 
+      <section id="projects" className="home-section questions" aria-labelledby="questions-heading">
+        <header>
+          <h2 id="questions-heading">Five questions my projects answer</h2>
+          <p>Each panel runs the rule at the centre of that project. They’re small JavaScript ports, tested against the original code, so change anything you like and see what happens.</p>
+        </header>
+        <Questions />
+      </section>
+
+      <section id="evidence" className="home-section evidence" aria-labelledby="evidence-heading">
+        <header>
+          <h2 id="evidence-heading">The same rule applies to me</h2>
+          <p>You shouldn’t have to take a portfolio’s word for it. Each claim here quotes a line from one of my public repositories. The button downloads those files from GitHub and looks for every quote.</p>
+        </header>
+        <EvidenceCheck items={evidence.filter(({ home }) => home)} names={names} />
+        <Link className="text-link" href="/evidence">All {evidence.length} claims, and what you can’t check here <Arrow direction="right" /></Link>
+      </section>
+
       <section id="about" className="home-section split-section" aria-labelledby="about-heading">
         <h2 id="about-heading">About me</h2>
         <div className="copy">
-          <p>I’m a Computer Science and Engineering student at {education.school} ({education.years}). I learn by building things end to end, from the first sketch through the database and deployment.</p>
-          <p>I’m drawn to software that still works when something goes wrong. With AI, that often means showing where an answer came from and giving someone a clear way to check it.</p>
+          <p>As a kid I used to look at a small calendar that listed different kinds of engineers. I’m now studying to be one of them, in Computer Science at {education.school} ({education.years}).</p>
+          <p>I learn by building things end to end, from the first sketch through the database and deployment. I’m drawn to software that still works when something goes wrong. With AI, that often means showing where an answer came from and giving someone a clear way to check it.</p>
+          <p>Away from the keyboard it’s mostly shooters, manga and web novels. My favourite is Lord of the Mysteries, which may explain the cards.</p>
         </div>
       </section>
 
