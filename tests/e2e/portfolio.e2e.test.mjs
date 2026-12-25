@@ -129,8 +129,11 @@ test("each homepage tool answers its question", async (t) => {
   assert.equal(await answer("annsetu").innerText(), "To Asha, Roshni and Gyan Jyoti.");
   await page.getByRole("radio", { name: "Has meat" }).check();
   assert.equal(await answer("annsetu").innerText(), "To Gyan Jyoti.");
-  await slide("Time now", 1410);
+  await page.getByRole("button", { name: "Let the night go by" }).click();
+  await page.getByRole("button", { name: "Start the night again" }).waitFor({ timeout: 15000 });
   assert.equal(await answer("annsetu").innerText(), "Nowhere, safely.");
+  await slide("Time now", 1200);
+  assert.equal(await answer("annsetu").innerText(), "To Gyan Jyoti.");
 
   assert.equal(await answer("handover").innerText(), "Straight from the meeting notes.");
   await page.getByRole("button", { name: "Change the number" }).click();

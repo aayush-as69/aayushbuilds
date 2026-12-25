@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Panel, { Mark, Slider } from "./Panel";
 import { planRescue } from "@/lib/rules/annsetu";
 import styles from "./tools.module.css";
 
 const PREPARED = 19 * 60 + 30;
 const MAX_MEALS = 240;
+const [EVENING, LATE] = [20 * 60, 23 * 60 + 30];
 
 // Made-up shelters. Distances are by road.
 const shelters = [
@@ -42,6 +43,21 @@ export default function AnnSetuTool() {
   const [meals, setMeals] = useState(180);
   const [now, setNow] = useState(21 * 60);
   const [dietary, setDietary] = useState("veg");
+  const [running, setRunning] = useState(false);
+  const late = now >= LATE;
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => setNow((time) => Math.min(time + 15, LATE)), 650);
+    return () => clearInterval(timer);
+  }, [running]);
+  if (running && late) setRunning(false);
+
+  function runNight() {
+    if (late) setNow(EVENING);
+    setRunning(!running);
+  }
+
   const { plan, ranked, excluded, unallocated } = planRescue({ meals, dietary, now, preparedAt: PREPARED, useBy: PREPARED + 300 }, shelters);
   const flow = ribbons(plan, unallocated);
   const reason = !plan.length
@@ -55,7 +71,8 @@ export default function AnnSetuTool() {
       answer={plan.length ? `To ${list(plan.map(({ org }) => org.short))}.` : "Nowhere, safely."} reason={reason}>
       <div className={styles.controlRow}>
         <Slider label="Meals left over" text={String(meals)} min={30} max={MAX_MEALS} step={10} value={meals} onChange={setMeals} />
-        <Slider label="Time now" text={clock(now)} min={20 * 60} max={23 * 60 + 30} step={15} value={now} onChange={setNow} />
+        <Slider label="Time now" text={clock(now)} min={EVENING} max={LATE} step={15} value={now}
+          onChange={(time) => { setRunning(false); setNow(time); }} />
         <fieldset className={styles.choices}>
           <legend>Food</legend>
           {[["veg", "Vegetarian"], ["nonveg", "Has meat"]].map(([value, label]) => (
@@ -88,7 +105,10 @@ export default function AnnSetuTool() {
           })}
         </ul>
       </div>
-      <p className={styles.note}>The shelters are made up. The checks and their wording are AnnSetu’s own.</p>
+      <div className={styles.buttons}>
+        <button type="button" onClick={runNight}>{running ? "Stop the clock" : late ? "Start the night again" : "Let the night go by"}</button>
+        <p className={styles.note}>The shelters are made up. The checks and their wording are AnnSetu’s own.</p>
+      </div>
     </Panel>
   );
 }

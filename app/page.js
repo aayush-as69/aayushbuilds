@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
+import Calendar from "@/components/Calendar";
 import EvidenceCheck from "@/components/evidence/EvidenceCheck";
 import { ProfileLinks } from "@/components/Footer";
 import ProductEditions from "@/components/ProductEditions";
@@ -59,7 +60,10 @@ export default function Home() {
       </section>
 
       <section id="about" className="home-section split-section" aria-labelledby="about-heading">
-        <h2 id="about-heading">About me</h2>
+        <div>
+          <h2 id="about-heading">About me</h2>
+          <Calendar />
+        </div>
         <div className="copy">
           <p>As a kid I used to look at a small calendar that listed different kinds of engineers. I’m now studying to be one of them, in Computer Science at {education.school} ({education.years}).</p>
           <p>I learn by building things end to end, from the first sketch through the database and deployment. I’m drawn to software that still works when something goes wrong. With AI, that often means showing where an answer came from and giving someone a clear way to check it.</p>

@@ -114,7 +114,8 @@
 .paper blockquote { margin: 10px 0 0; font-family: var(--question); font-size: 1.36rem; line-height: 1.42; }
 .panel mark { color: inherit; background: color-mix(in srgb, var(--good) 20%, transparent); box-shadow: inset 0 -2px var(--good); }
 .panel mark[data-label="unclear"] { background: color-mix(in srgb, var(--warn) 20%, transparent); box-shadow: none; border-bottom: 2px dashed var(--warn); }
-.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.buttons .note { margin-left: 8px; }
 .buttons button, .findings button {
   min-height: 38px;
   padding: 6px 13px;
