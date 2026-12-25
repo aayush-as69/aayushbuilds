@@ -1,6 +1,7 @@
 .panel {
   --tone: var(--good);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(18px, 2.4vw, 26px);
   padding: clamp(16px, 2.6vw, 30px);
   background: var(--surface);
@@ -63,7 +64,7 @@
 .choices legend { padding: 0; }
 .swatch { width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 50%; }
 
-.field { display: grid; gap: 6px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .field textarea {
   width: 100%;
   padding: 10px 12px;
@@ -82,6 +83,7 @@
 .mark[data-ok="false"] { color: var(--stop); }
 
 /* FlowForge */
+.trace, .note { overflow-wrap: anywhere; }
 .trace { display: grid; align-content: start; list-style: none; font-size: .88rem; line-height: 1.45; }
 .trace li { display: flex; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
 .trace li:first-child { padding-top: 0; }
@@ -134,7 +136,7 @@
 }
 
 /* BriefReady: a see-through text box over a copy of its own text that carries the highlights */
-.editor { display: grid; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr); }
 .editor > * { grid-area: 1 / 1; }
 .editor > div, .field .editor textarea {
   min-height: 7.6em;
@@ -144,13 +146,13 @@
   line-height: 1.7;
   letter-spacing: 0;
   white-space: pre-wrap;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .editor > div { border-color: transparent; border-radius: 3px; background: var(--paper); color: transparent; }
 .field .editor textarea { height: 100%; background: transparent; resize: none; overflow: hidden; }
 @supports (-webkit-touch-callout: none) { .editor > div { padding-inline: 17px; } }
 .legend { display: flex; gap: 14px; font-size: .82rem; }
-.questions { display: grid; gap: 0 34px; margin-top: 4px; list-style: none; font-size: .92rem; line-height: 1.45; }
+.questions { overflow-wrap: anywhere; display: grid; gap: 0 34px; margin-top: 4px; list-style: none; font-size: .92rem; line-height: 1.45; }
 .questions li { padding: 10px 0; border-top: 1px solid var(--line); }
 .questions span { display: block; color: var(--muted); font-size: .84rem; }
 @container (min-width: 560px) { .questions { grid-template-columns: 1fr 1fr; } }
@@ -159,7 +161,7 @@
 .advert { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-height: 178px; padding: 18px 20px 20px; border-radius: 3px; }
 .advert span { font-size: .82rem; font-weight: 600; }
 .advert p { font-size: 1.62rem; font-weight: 640; line-height: 1.12; letter-spacing: -.035em; overflow-wrap: anywhere; }
-.findings { display: grid; align-content: start; list-style: none; font-size: .9rem; line-height: 1.45; }
+.findings { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; overflow-wrap: anywhere; list-style: none; font-size: .9rem; line-height: 1.45; }
 .findings li { display: grid; justify-items: start; gap: 7px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .findings li:first-child { padding-top: 0; }
 .findings li:last-child { border: 0; }
@@ -171,6 +173,7 @@
 .findings summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .findings details p { margin-top: 4px; font-size: .86rem; }
 
+@media (forced-colors: active) { .slider input { appearance: auto; } }
 @media (prefers-reduced-motion: reduce) {
   .verdict[data-changed="true"] { animation: none; }
   .buttons button:active, .findings button:active { transform: none; }

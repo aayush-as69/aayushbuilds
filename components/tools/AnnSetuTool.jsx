@@ -64,7 +64,7 @@ export default function AnnSetuTool() {
     ? "Every shelter fails at least one check, and AnnSetu won’t bend a check to make a match."
     : unallocated
       ? `${unallocated} meals have no safe place yet. AnnSetu says so instead of sending them anyway.`
-      : `All ${meals} meals have a place. Each shelter has to accept before a volunteer sets off.`;
+      : "Every meal has a place. Each shelter has to accept before a volunteer sets off.";
 
   return (
     <Panel label="Try AnnSetu’s matching rule" tone={!plan.length ? "stop" : unallocated ? "warn" : "good"}

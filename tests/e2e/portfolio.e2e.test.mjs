@@ -31,6 +31,13 @@ async function waitForServer(url, timeoutMs = 25000) {
   throw new Error("Next server failed to start in time");
 }
 
+// Sections whose content is wider than they are, including parts not on screen yet.
+function tooWide(page) {
+  return page.locator("main section, main article, main [aria-label^=Try]").evaluateAll((elements) => elements
+    .filter((element) => element.scrollWidth > element.clientWidth + 1)
+    .map((element) => element.id || element.ariaLabel || element.className));
+}
+
 async function runAxe(page) {
   await page.addScriptTag({ content: axeSource });
   return page.evaluate(async () => {
@@ -154,6 +161,12 @@ test("each homepage tool answers its question", async (t) => {
   assert.equal(await codes(), "G-04.");
   await page.getByRole("textbox", { name: "Advert copy" }).fill("Hello, try our affordable blend.");
   assert.equal(await codes(), "None that it can find.");
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const name of ["A client’s message", "Advert copy", "The claim", "The quote behind it"]) {
+    await page.getByRole("textbox", { name }).fill("verylongword".repeat(16));
+  }
+  assert.deepEqual(await tooWide(page), []);
 });
 
 test("evidence check reads the sources and reports what it cannot find", async (t) => {
@@ -238,10 +251,7 @@ test("six responsive widths and reduced motion", async (t) => {
       await page.evaluate(() => document.fonts.ready);
       const bodyWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       assert.ok(bodyWidth <= width, `${route} overflows at ${width}px: ${bodyWidth}px`);
-      const clipped = await page.locator("main section, main article").evaluateAll((sections) => sections
-        .filter((section) => section.scrollWidth > section.clientWidth + 1)
-        .map((section) => section.id || section.className));
-      assert.deepEqual(clipped, [], `${route} has wide content at ${width}px`);
+      assert.deepEqual(await tooWide(page), [], `${route} has wide content at ${width}px`);
       assert.ok(await page.getByRole("navigation", { name: "Main navigation" }).isVisible());
     }
   }
