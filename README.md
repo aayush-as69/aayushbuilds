@@ -28,7 +28,7 @@
 
 ## Overview
 
-AayushBuilds is a statically rendered Next.js site that presents Aayush’s projects as an interactive card collection, five small tools that run the rule at the centre of each main project, a list of claims that can be checked against their sources, a project archive, and a detailed case study per project (problem, solution, architecture, decisions, challenges, security notes, results and future work). A résumé page mirrors the downloadable single-page PDF and has a print layout.
+AayushBuilds is a statically rendered Next.js site that presents Aayush’s projects as an interactive card collection, five small tools that run the rule at the centre of each main project, a list of claims that can be checked against their sources, a project list, and a detailed case study per project (a three-line summary, problem, solution, architecture, decisions, challenges, security notes, results and future work). A résumé page mirrors the downloadable single-page PDF and has a print layout.
 
 All content is plain JavaScript data in `data/`, so updating the site means editing data files rather than components.
 
@@ -37,12 +37,12 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 - **Project collection** on the homepage: an interactive card deck (click, arrow buttons or swipe) with a short description and a link to each case study.
 - **Five tools to try** on the homepage. Each runs a small JavaScript port of a rule from FlowForge, AnnSetu, Handover, BriefReady or BrandGuard (`lib/rules/`). The ports are tested against answers recorded from the original engines (`tests/fixtures/rule-parity.json`).
 - **Checkable claims** at `/evidence`: every claim quotes a line in a public repository, pinned to one commit. Visitors can check the quotes in their own browser, and `npm run check:evidence` does the same from the command line.
-- **Case studies** for every project in `data/projects.js`, statically generated at `/projects/[slug]` with previous/next navigation and per-project Open Graph images.
-- **Project archive** at `/projects`, plus a “More on GitHub” list of related repositories.
+- **Case studies** for every project in `data/projects.js`, statically generated at `/projects/[slug]`: a short version first, the tool itself for the five main projects, the system as a connected flow, claims to check, and per-project Open Graph images.
+- **Project list** at `/projects`, with drifting landing-page previews (they pause on hover, on focus and with a button), a filter by technology that works by URL (`/projects?with=FastAPI`), and a “More on GitHub” list of related repositories.
 - **Résumé** page with a PDF download and a print button; the PDF can be regenerated from the page.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all based on `NEXT_PUBLIC_SITE_URL`.
-- **Accessibility**: skip link, keyboard-reachable controls, live region for the card deck, reduced-motion support, and axe-core checks in the browser test suite.
+- **Accessibility**: skip link, keyboard-reachable controls, live regions for the card deck and the tools, reduced-motion support, and axe-core checks in the browser test suite.
 - **Performance**: Server Components by default, self-hosted fonts via `next/font/local`, `next/image` with AVIF/WebP output.
 - **Security headers** on every route: `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` (see `next.config.mjs`).
 
@@ -63,7 +63,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 | Route | Content |
 | --- | --- |
 | `/` | Introduction, project collection (card deck), the five tools, checkable claims, about, skills, and contact |
-| `/projects` | Case-study archive and related repositories on GitHub |
+| `/projects` | Project list with previews and a technology filter, plus related repositories on GitHub |
 | `/projects/[slug]` | Statically generated case study with project links and previous/next navigation; unknown slugs return 404 |
 | `/evidence` | Every checkable claim with its source, and what can’t be checked |
 | `/resume` | Résumé with PDF download and print layout |
@@ -104,7 +104,7 @@ cp .env.example .env.local
 
 | What | Where |
 | --- | --- |
-| Case studies (copy, stack, architecture, links, screenshots) | `data/projects.js` (`projects`) |
+| Case studies (short version, copy, stack, architecture, links, screenshots) | `data/projects.js` (`projects`) |
 | Related repositories on `/projects` | `data/projects.js` (`moreRepos`) |
 | Profile, education, experience, hackathon entries, résumé data, and the skills list shown on the homepage and résumé | `data/site.js` |
 | Homepage copy | `app/page.js` |
@@ -146,7 +146,7 @@ npm run test:e2e
 ```
 
 - **Unit tests** check that the codebase is JavaScript-only, that project slugs are unique and every case study is complete, that screenshot files exist, that every project has its own card artwork and description, that résumé projects link to existing case studies, that profile and repository links are well-formed, and that each rule port gives the same answers as the project it came from.
-- **Browser tests** start `next start` on port 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, the five tools, the evidence check, every case-study URL and 404s, résumé print and PDF download, six viewport widths (320–1440 px) with reduced motion, and axe-core WCAG 2.x A/AA scans in both themes.
+- **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, the five tools, the evidence check, every case-study URL and 404s, the gallery and the technology filter, résumé print and PDF download, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
 
 There is no CI workflow in this repository; run these locally before deploying.
 
@@ -163,12 +163,16 @@ aayushbuilds/
 │   ├── page.js                 # homepage
 │   ├── globals.css             # design tokens and global styles
 │   ├── projects/
-│   │   ├── page.js             # archive
+│   │   ├── page.js             # project list
 │   │   └── [slug]/             # case study + Open Graph image
+│   ├── evidence/page.js        # every checkable claim
 │   ├── resume/page.js          # résumé
 │   ├── opengraph-image.jsx     # site Open Graph image
 │   ├── sitemap.js, robots.js, not-found.js, icon.svg
-├── components/                 # Navbar, Footer, ThemeToggle, ProductEditions, ProjectPreview, ...
+├── components/
+│   ├── tools/                  # the five homepage tools
+│   ├── projects/               # gallery, filter, flow diagram, contents list
+│   └── ...                     # Navbar, Footer, ProductEditions, QuoteCheck, ...
 ├── data/
 │   ├── evidence.js             # claims and their sources
 │   ├── questions.js            # the five questions on the homepage
@@ -190,7 +194,7 @@ aayushbuilds/
 
 ## Screenshots
 
-| Homepage | Project archive | Case study | Mobile homepage | Dark theme |
+| Homepage | Project list | Case study | Mobile homepage | Dark theme |
 | --- | --- | --- | --- | --- |
 | [Desktop](docs/screenshots/01-home.jpg) | [Desktop](docs/screenshots/02-projects.jpg) | [Desktop](docs/screenshots/03-case-study.jpg) | [Mobile](docs/screenshots/04-mobile.jpg) | [Desktop](docs/screenshots/05-dark.jpg) |
 
