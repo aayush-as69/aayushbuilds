@@ -16,7 +16,7 @@
 
 /* The laptop's own background is this exact green, so the band runs across the whole page. */
 .picture { background: var(--green); }
-.picture img { display: block; width: min(960px, 100%); height: auto; max-height: 82vh; margin-inline: auto; object-fit: contain; }
+.picture > div { width: min(960px, 100%, 131vh); margin-inline: auto; }
 
 .story { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(46px, 6.4vw, 88px); padding-block: clamp(46px, 6.4vw, 88px); }
 .story h2 { font-size: clamp(1.6rem, 2.9vw, 2.3rem); font-weight: 600; letter-spacing: -.045em; }

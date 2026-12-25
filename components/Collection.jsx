@@ -5,6 +5,7 @@ import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
 import { numeral } from "@/data/cards";
+import { play } from "@/lib/sound";
 import styles from "./Collection.module.css";
 
 // These outlive the component, so coming back from a project finds the table where it was left.
@@ -47,6 +48,7 @@ export default function Collection({ cards, signature }) {
           };
         },
         onTurn: setActive,
+        onTick: () => play("tick"),
         onLost() { stage.current = null; setView("flat"); },
       });
       if (left) return made.stop();

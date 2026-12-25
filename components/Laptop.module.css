@@ -1,0 +1,33 @@
+.laptop { position: relative; aspect-ratio: 8 / 5; overflow: hidden; background: var(--green); }
+.scene { width: 100%; height: 100%; }
+.scene > img { display: block; width: 100%; height: 100%; }
+
+/* Over the picture until the laptop opens. Only where it can open: with scripts, and without a wish for less motion. */
+.lid { display: none; position: absolute; inset: 0; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .laptop[data-lid] .lid { display: block; background: url("/laptops/shut.webp") 0 0 / 100% 100%; }
+  /* 26 pictures one above the other. The last one has the same laptop as the picture, still dark. */
+  .laptop[data-lid="opening"] .lid { background: url("/laptops/opening.webp") 0 0 / 100% 2600%; }
+  /* If the script never comes, neither does anyone to open it. */
+  .laptop[data-lid="shut"] .lid { animation: give-up 1ms 7s forwards; }
+}
+@keyframes give-up { to { visibility: hidden; } }
+
+/* Laid onto the laptop's screen by a transform. Where it is empty, the screenshot shows. */
+.screen { visibility: hidden; position: absolute; top: 0; left: 0; width: 720px; height: 450px; transform-origin: 0 0; }
+.laptop[data-playing] .screen { visibility: visible; }
+
+.play {
+  position: absolute; z-index: 1; right: clamp(8px, 2.4%, 22px); bottom: clamp(8px, 3.6%, 22px);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: #0b1f19e6; color: #e3c27e; cursor: pointer;
+}
+.play svg { width: 100%; height: 100%; fill: currentColor; }
+.play circle { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.play .track { opacity: .55; }
+.play .played { stroke-width: 3; stroke-dasharray: var(--played, 0) 1; transform: rotate(-90deg); transform-origin: center; }
+.play:focus-visible { outline: 3px solid #ffe5a4; outline-offset: 2px; }
+.play:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .play:hover { background: #e3c27e; color: #0b1f19; } }
+@media (scripting: none) { .play { display: none; } }
+@media print { .play { display: none; } }

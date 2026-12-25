@@ -1,7 +1,8 @@
 // Makes the site's pictures ahead of time, at the sizes they are shown at: every project's screenshot on a brass
-// laptop, in public/laptops, a small copy of the screenshot for the gallery, in public/projects/small, and the
-// homepage's preview picture for links, in app/opengraph-image.jpg.
-// Run it after changing a screenshot, a card or the name: node scripts/draw-pictures.mjs [preview] [slug ...]
+// laptop, in public/laptops, with a strip of frames of the laptop opening, a small copy of the screenshot for the
+// gallery, in public/projects/small, and the homepage's preview picture for links, in app/opengraph-image.jpg.
+// Run it after changing a screenshot, a card, the mark or the name:
+// node scripts/draw-pictures.mjs [opening] [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,12 +14,14 @@ import { launchBrowser } from "./launch-browser.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOST = "http://pictures.test";
 const TYPES = { ".js": "text/javascript", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const OPENING = { width: 520, height: 325, frames: 26 };
 const wanted = process.argv.slice(2);
 const asked = (name) => !wanted.length || wanted.includes(name);
 
 // The functions below run in the page. Drawings are made at twice their size and then shrunk, for smooth edges.
-async function drawLaptop({ shot, width, height }) {
-  const [{ Renderer }, { Mesh }, laptop, { box, lookAt, multiply, perspective, unit }] = await Promise.all(
+// Draws one laptop, from shut at a `start` of 0 to open at 1, or a strip of them opening for the browser to run through.
+async function drawLaptops({ shot, width, height, frames = 1, start = 1, sizes = [width], quality = 0.74 }) {
+  const [{ Renderer }, { Mesh }, laptop, { box, clamp, lookAt, mix, multiply, unit }] = await Promise.all(
     ["renderer", "mesh", "objects/laptop", "math"].map((name) => import(`/lib/clockwork/${name}.js`)),
   );
   const renderer = new Renderer(document.createElement("canvas"));
@@ -28,26 +31,39 @@ async function drawLaptop({ shot, width, height }) {
   renderer.check();
   renderer.resize(width * 2, height * 2);
 
-  const image = new Image();
-  image.src = `/public${shot}`;
-  await image.decode();
-  const screen = Object.assign(document.createElement("canvas"), { width: 1440, height: 900 });
-  screen.getContext("2d").drawImage(image, 0, 0, 1440, 900);
-
-  const pixels = 4; // the lines are drawn for a picture shown about 800 pixels wide
-  const target = [0, 1.45, 0], distance = 17, pitch = 0.18;
-  const eye = [0, target[1] + Math.sin(pitch) * distance, Math.cos(pitch) * distance];
-  const zoom = (width * 0.715 * distance) / 5.1;
+  const load = async (file) => { const image = new Image(); image.src = file; await image.decode(); return image; };
+  const surface = (wide, high, draw) => { const canvas = Object.assign(document.createElement("canvas"), { width: wide, height: high }); draw(canvas.getContext("2d")); return renderer.picture(canvas); };
+  const image = shot && await load(`/public${shot}`), mark = await load("/assets/mark.svg");
+  const picture = surface(1440, 900, (ctx) => (image ? ctx.drawImage(image, 0, 0, 1440, 900) : ctx.fillRect(0, 0, 1440, 900)));
+  const sign = surface(720, 720, (ctx) => ctx.drawImage(mark, 0, 0, 720, 720));
   const lamp = unit([-0.50, 0.70, 0.62]);
-  renderer.render({
-    solid: laptop.pose(groups, { turn: -0.36, open: -0.22, picture: renderer.picture(screen) }),
-    view: multiply(perspective({ zoom, near: 6, far: 50, width, height, at: [width * 0.488, height * 0.515] }), lookAt(eye, target)),
-    eye, lamp: multiply(box(5, 1, 60), lookAt(lamp.map((side) => side * 30), [0, 1, 0])), key: lamp, fill: unit([0.78, 0.18, 0.60]),
-    spacing: 2.5 * pixels, lens: [6, 50, 1 / (zoom * 2), pixels], glow: [-9, -9],
-    // No glow, so the edges are exactly the green the page puts behind them.
-    ground: [0x0e / 255, 0x2f / 255, 0x26 / 255], fade: [0, 0, 0, 0],
-  });
-  return [width, 720].map((wide) => window.shrink(renderer.canvas, wide, "image/webp", 0.74));
+
+  const strip = Object.assign(document.createElement("canvas"), { width, height: height * frames });
+  const paper = strip.getContext("2d");
+  paper.imageSmoothingQuality = "high";
+  for (let frame = 0; frame < frames; frame += 1) {
+    const t = frames > 1 ? frame / (frames - 1) : start;
+    const swing = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const raise = 1 - (1 - clamp((t - 0.16) / 0.84)) ** 2.4;
+    const between = (from, to, share) => (Array.isArray(from) ? from.map((side, i) => mix(side, to[i], share)) : mix(from, to, share));
+    const pose = Object.fromEntries(Object.keys(laptop.SHOWN).map((key) => [key, between(laptop.SHUT[key], laptop.SHOWN[key], key === "open" ? raise : swing)]));
+    // Step back a little halfway, where the lid stands tallest.
+    const back = Math.sin(Math.PI * t);
+    pose.zoom *= 1 - 0.12 * back;
+    pose.at = [pose.at[0], pose.at[1] + 0.055 * back];
+    const { eye, scale, view } = laptop.camera(pose, { width, height });
+    const pixels = 4 * (width / 1600); // the lines are drawn for a picture shown about 800 pixels wide
+    renderer.render({
+      solid: laptop.pose(groups, { ...pose, picture, sign }), view, eye,
+      lamp: multiply(box(5, 1, 60), lookAt(lamp.map((side) => side * 30), [0, 1, 0])),
+      key: lamp, fill: unit([0.78, 0.18, 0.60]),
+      spacing: 2.5 * pixels, lens: [laptop.NEAR, laptop.FAR, 1 / (scale * 2), pixels], glow: [-9, -9],
+      // No glow, so the edges are exactly the green the page puts behind them.
+      ground: [0x0e / 255, 0x2f / 255, 0x26 / 255], fade: [0, 0, 0, 0],
+    });
+    paper.drawImage(renderer.canvas, 0, frame * height, width, height);
+  }
+  return sizes.map((wide) => window.shrink(strip, wide, "image/webp", quality));
 }
 
 async function drawPreview({ cards, name, line, width, height, card }) {
@@ -115,10 +131,16 @@ async function save(file, picture) {
 }
 
 for (const { slug, shot } of projects.filter((project) => asked(project.slug))) {
-  const [large, small] = await page.evaluate(drawLaptop, { shot, width: 1600, height: 1000 });
+  const [large, small] = await page.evaluate(drawLaptops, { shot, width: 1600, height: 1000, sizes: [1600, 720] });
   await save(`public/laptops/${slug}.webp`, large);
   await save(`public/laptops/small/${slug}.webp`, small);
   await save(`public/projects/small/${slug}.webp`, await page.evaluate(shrinkShot, { shot, width: 640 }));
+}
+if (asked("opening")) {
+  const [strip] = await page.evaluate(drawLaptops, { ...OPENING, quality: 0.66 });
+  await save("public/laptops/opening.webp", strip);
+  const [first] = await page.evaluate(drawLaptops, { width: 1600, height: 1000, frames: 1, start: 0, sizes: [720] });
+  await save("public/laptops/shut.webp", first);
 }
 if (asked("preview")) {
   const cards = projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) }));

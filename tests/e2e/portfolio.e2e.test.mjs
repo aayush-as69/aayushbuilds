@@ -40,7 +40,7 @@ test("the homepage shows six projects, each one a single link, and leads to the 
     assert.ok(await tile.getByRole("heading", { name }).isVisible());
     assert.ok(await tile.getByText(tagline).isVisible());
     await tile.scrollIntoViewIfNeeded();
-    await tile.locator("img").evaluate((image) => image.decode());
+    await page.locator("#work li").nth(index).locator("img").evaluate((image) => image.decode());
   }
   await page.getByRole("link", { name: `See all ${projects.length} projects` }).click();
   await page.waitForURL("**/projects");

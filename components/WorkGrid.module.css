@@ -1,15 +1,18 @@
 .grid { display: grid; gap: clamp(26px, 3vw, 40px) clamp(18px, 2.4vw, 32px); list-style: none; }
+.grid li { position: relative; }
+.grid li > div { border-radius: 8px; }
 .grid a { display: block; text-decoration: none; }
-.picture { display: block; overflow: hidden; border-radius: 8px; background: var(--green); }
-.picture img { display: block; width: 100%; height: auto; }
+.grid a::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.grid a:focus-visible { outline: 0; }
+.grid a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 4px; }
 .grid h2, .grid h3 { margin-top: 14px; color: var(--accent); font-size: 1.32rem; font-weight: 600; letter-spacing: -.03em; }
 .grid p { margin-top: 4px; color: var(--muted); }
 
 @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (hover: hover) and (pointer: fine) {
-  .picture img { transition: transform 240ms cubic-bezier(.23, 1, .32, 1); }
-  .grid a:hover img { transform: scale(1.045); }
-  .grid a:hover :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  .grid li > div > div { transition: transform 240ms cubic-bezier(.23, 1, .32, 1); }
+  .grid li:hover > div > div { transform: scale(1.045); }
+  .grid li:hover a :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 }
-@media (prefers-reduced-motion: reduce) { .grid a:hover img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .grid li:hover > div > div { transform: none; } }

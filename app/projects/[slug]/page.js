@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
+import Laptop from "@/components/Laptop";
 import Neighbours from "@/components/projects/Neighbours";
 import { numeral } from "@/data/cards";
 import { projects } from "@/data/projects";
@@ -72,12 +73,13 @@ export default async function ProjectPage({ params }) {
         <div className="shell"><Header project={project} /></div>
 
         <div className={styles.picture}>
-          {/* Phones get the small one unless their screen is very sharp. */}
-          <img
-            src={`/laptops/${slug}.webp`} srcSet={`/laptops/small/${slug}.webp 720w, /laptops/${slug}.webp 1600w`} sizes="(min-width: 1000px) 960px, 66vw"
-            alt={`${name} open on a laptop`} width={1600} height={1000} fetchPriority="high"
-            data-picture={slug} style={{ viewTransitionName: "project-picture" }}
-          />
+          <Laptop slug={slug} name={name} titles={steps.map(({ title }) => title)} style={{ viewTransitionName: "project-picture" }}>
+            {/* Phones get the small one unless their screen is very sharp. */}
+            <img
+              src={`/laptops/${slug}.webp`} srcSet={`/laptops/small/${slug}.webp 720w, /laptops/${slug}.webp 1600w`} sizes="(min-width: 1000px) 960px, 66vw"
+              alt={`${name} open on a laptop`} width={1600} height={1000} fetchPriority="high"
+            />
+          </Laptop>
         </div>
 
         <div className={`shell ${styles.story}`}>

@@ -105,7 +105,8 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 }
 .site-header nav a:hover { text-decoration: underline; }
 .site-header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
-.theme-toggle {
+.switches { display: flex; gap: 10px; }
+.round-button {
   display: grid;
   place-items: center;
   width: 38px;
@@ -118,8 +119,8 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
   color: var(--accent);
   cursor: pointer;
 }
-.theme-toggle:hover { border-color: currentColor; }
-.theme-toggle svg { width: 16px; height: 16px; }
+.round-button:hover { border-color: currentColor; }
+.round-button svg { width: 18px; height: 18px; }
 
 .button, .text-link { min-height: 46px; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .button {

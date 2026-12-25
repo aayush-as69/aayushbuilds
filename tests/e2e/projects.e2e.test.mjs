@@ -6,7 +6,7 @@ import { pageWidth, setTheme, violations, visitSite } from "./site.mjs";
 const { open } = visitSite(3197);
 
 const gallery = (page) => page.getByRole("region", { name: "Landing pages" });
-const tiles = (page) => page.getByRole("link").filter({ has: page.locator("[data-picture]") });
+const tiles = (page) => page.locator("li:has([data-picture])").getByRole("link");
 const motion = (page) => gallery(page).locator("ul").evaluateAll((tracks) => tracks.map((track) => {
   const [drift] = track.getAnimations();
   return { state: drift?.playState, y: new DOMMatrix(getComputedStyle(track).transform).m42 };

@@ -35,7 +35,8 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 ## Features
 
 - **A 3D card table** on the homepage, with my name engraved round it. Turn it by dragging, swiping, picking a card or using the arrow buttons. It is drawn with a small hand-written WebGL2 renderer that shades everything with engraved lines, like the card artwork, and it loads after the page is ready. Browsers without fast 3D graphics keep a flat card that flips, and without JavaScript the first card is still there.
-- **Brass laptops** that show each project’s screenshot, drawn ahead of time by the same renderer. Opening a project carries its card or its laptop across to the new page where the browser supports it.
+- **Laptops that come alive.** Every project sits on a brass laptop with my AS mark on its lid. The laptops open as you scroll to them, then take turns acting out what the project does: one short scene for each of the four steps on its page, drawn on a canvas that is laid onto the tilted screen. Opening a project carries its card or its laptop across to the new page where the browser supports it.
+- **Sound** that is made in the browser with the Web Audio API, so there is nothing to download: typing, stamps, bells, a scooter, and a tick as the card table turns. It is off until someone presses a play button or the switch at the top, and the choice is remembered.
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
 - **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
 - **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
@@ -53,6 +54,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 | UI | React 19, JavaScript/JSX only (TypeScript files are rejected by a unit test) |
 | Styling | Global CSS design tokens in `app/globals.css`, CSS Modules for components |
 | 3D | WebGL2 without a library, in `lib/clockwork/` |
+| Animation and sound | Canvas 2D and Web Audio without a library, in `lib/screens/` and `lib/sound.js` |
 | Fonts | Instrument Sans for text and a slimmed-down IM Fell Double Pica for card titles (both self-hosted, OFL) |
 | Linting | ESLint 9 with `eslint-config-next` |
 | Tests | Node’s built-in test runner (`node --test`), Playwright and axe-core for browser checks |
@@ -108,12 +110,14 @@ cp .env.example .env.local
 | Homepage copy | `app/page.js` |
 | Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
 | Project screenshots | `public/projects/`; the script below makes the small copies and the ones on laptops from these |
+| What each laptop’s screen acts out | `lib/screens/stories.js`: four scenes for each project, with their sounds |
+| The mark on the laptops’ lids | `assets/mark.svg` |
 | Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
 
-After changing a screenshot, a card or a project’s name, make the pictures that depend on it again:
+After changing a screenshot, a card, the mark or a project’s name, make the pictures that depend on it again:
 
 ```bash
-node scripts/draw-pictures.mjs                 # everything, or name what changed: preview flowforge annsetu
+node scripts/draw-pictures.mjs                 # everything, or name what changed: opening preview flowforge
 ```
 
 After changing résumé content, rebuild and regenerate the single-page PDF:
@@ -146,8 +150,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-- **Unit tests** check that the codebase is JavaScript-only, that every project has a unique page, card, screenshot, laptop and working links, that each one is explained in a few short sentences without technical terms, that the résumé PDF links to the live site, and that a click on the 3D table finds the right card.
-- **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check keyboard navigation and theme persistence, the card table with and without 3D graphics, every project page and 404s, the gallery, résumé print and PDF download, preview pictures, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
+- **Unit tests** check that the codebase is JavaScript-only, that every project has a unique page, card, screenshot, laptop and working links, that each one is explained in a few short sentences without technical terms, that the résumé PDF links to the live site, that a click on the 3D table finds the right card, and that every moment of every laptop’s story can be drawn.
+- **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check keyboard navigation and theme persistence, the card table with and without 3D graphics, the laptops and their sound, every project page and 404s, the gallery, résumé print and PDF download, preview pictures, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
 
 GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
 
@@ -171,9 +175,13 @@ aayushbuilds/
 │   ├── sitemap.js, robots.js, not-found.js, icon.svg
 ├── components/
 │   ├── Collection.jsx          # the cards on the homepage: flat, or on the 3D table
+│   ├── Laptop.jsx              # a project’s laptop, with its screen and play button
 │   ├── projects/               # gallery, previous/next links
 │   └── ...                     # Navbar, Footer, WorkGrid, SocialImage, ...
-├── lib/clockwork/              # the 3D table: maths, shapes, shaders, renderer and movement
+├── lib/
+│   ├── clockwork/              # the 3D table and laptops: maths, shapes, shaders, renderer and movement
+│   ├── screens/                # the stories on the laptop screens, and whose turn it is to play
+│   └── sound.js                # every sound on the site
 ├── data/
 │   ├── cards.js                # card numerals
 │   ├── projects.js             # every project, in plain words
