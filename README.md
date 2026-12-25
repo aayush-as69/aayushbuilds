@@ -36,7 +36,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 
 - **A 3D card table** on the homepage, with my name engraved round it. Turn it by dragging, swiping, picking a card or using the arrow buttons. It is drawn with a small hand-written WebGL2 renderer that shades everything with engraved lines, like the card artwork, and it loads after the page is ready. Browsers without fast 3D graphics keep a flat card that flips, and without JavaScript the first card is still there.
 - **Laptops that come alive.** Every project sits on a brass laptop with my AS mark on its lid. The laptops open as you scroll to them, then take turns acting out what the project does: one short scene for each of the four steps on its page, drawn on a canvas that is laid onto the tilted screen. Opening a project carries its card or its laptop across to the new page where the browser supports it.
-- **Sound** that is made in the browser with the Web Audio API, so there is nothing to download: typing, stamps, bells, a scooter, and a tick as the card table turns. It is off until someone presses a play button or the switch at the top, and the choice is remembered.
+- **Sound** that is made in the browser with the Web Audio API, so there is nothing to download: typing, stamps, bells, a scooter, and a tick as the card table turns. It is off until someone presses a play button or a sound switch, at the top or beside the laptop that is playing. The switch is remembered.
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
 - **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
 - **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
@@ -204,7 +204,7 @@ aayushbuilds/
 
 | Homepage | Work | Phone |
 | --- | --- | --- |
-| ![Homepage with the card table](docs/screenshots/01-home.jpg) | ![All twelve projects beside drifting previews](docs/screenshots/03-projects.jpg) | <img src="docs/screenshots/05-mobile.jpg" alt="Homepage on a phone" width="220"> |
+| ![Homepage with the card table](docs/screenshots/01-home.jpg) | ![Six laptops opening, and one of them acting out how BriefReady works](docs/screenshots/02-laptops.webp) | <img src="docs/screenshots/03-mobile.jpg" alt="Homepage on a phone" width="220"> |
 
 ## License
 

@@ -17,17 +17,28 @@
 .screen { visibility: hidden; position: absolute; top: 0; left: 0; width: 720px; height: 450px; transform-origin: 0 0; }
 .laptop[data-playing] .screen { visibility: visible; }
 
-.play {
+/* The play button in the corner, and above it the sound for as long as the laptop plays. */
+.buttons {
   position: absolute; z-index: 1; right: clamp(8px, 2.4%, 22px); bottom: clamp(8px, 3.6%, 22px);
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 0; border-radius: 50%; background: #0b1f19e6; color: #e3c27e; cursor: pointer;
+  display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none;
 }
+.buttons button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: #0b1f19e6; color: #e3c27e; cursor: pointer; pointer-events: auto;
+}
+.buttons button:focus-visible { outline: 3px solid #ffe5a4; outline-offset: 2px; }
+.buttons button:active { transform: scale(.94); }
+
 .play svg { width: 100%; height: 100%; fill: currentColor; }
 .play circle { fill: none; stroke: currentColor; stroke-width: 1.6; }
 .play .track { opacity: .55; }
 .play .played { stroke-width: 3; stroke-dasharray: var(--played, 0) 1; transform: rotate(-90deg); transform-origin: center; }
-.play:focus-visible { outline: 3px solid #ffe5a4; outline-offset: 2px; }
-.play:active { transform: scale(.94); }
-@media (hover: hover) and (pointer: fine) { .play:hover { background: #e3c27e; color: #0b1f19; } }
-@media (scripting: none) { .play { display: none; } }
-@media print { .play { display: none; } }
+
+.sound { visibility: hidden; opacity: 0; box-shadow: inset 0 0 0 1.5px #e3c27e8c; transition: opacity 160ms ease-out, visibility 0s 160ms; }
+.sound svg { width: 21px; height: 21px; }
+/* It stays while someone is on it with the keyboard, so they don't lose their place. */
+.laptop[data-playing] .sound, .sound:focus-visible { visibility: visible; opacity: 1; transition-delay: 0s; }
+
+@media (hover: hover) and (pointer: fine) { .buttons button:hover { background: #e3c27e; color: #0b1f19; } }
+@media (scripting: none) { .buttons { display: none; } }
+@media print { .buttons { display: none; } }

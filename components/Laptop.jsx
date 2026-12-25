@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import SoundToggle from "@/components/SoundToggle";
 import { opened } from "@/lib/screens/opened";
 import { setSound } from "@/lib/sound";
 import styles from "./Laptop.module.css";
@@ -40,13 +41,16 @@ export default function Laptop({ slug, name, titles, shuts = false, children, ..
         <span ref={lid} className={styles.lid} aria-hidden="true" />
         <canvas ref={canvas} className={styles.screen} aria-hidden="true" />
       </div>
-      <button type="button" className={styles.play} aria-label={playing ? `Stop ${name}` : `Play ${name} with sound`} onClick={press}>
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <circle className={styles.track} cx="24" cy="24" r="21.5" />
-          <circle className={styles.played} cx="24" cy="24" r="21.5" pathLength="1" />
-          <path d={playing ? "M17.5 17.5h13v13h-13z" : "M19 15.5v17l14-8.5z"} />
-        </svg>
-      </button>
+      <div className={styles.buttons}>
+        <button type="button" className={styles.play} aria-label={playing ? `Stop ${name}` : `Play ${name} with sound`} onClick={press}>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle className={styles.track} cx="24" cy="24" r="21.5" />
+            <circle className={styles.played} cx="24" cy="24" r="21.5" pathLength="1" />
+            <path d={playing ? "M17.5 17.5h13v13h-13z" : "M19 15.5v17l14-8.5z"} />
+          </svg>
+        </button>
+        <SoundToggle className={styles.sound} />
+      </div>
     </div>
   );
 }

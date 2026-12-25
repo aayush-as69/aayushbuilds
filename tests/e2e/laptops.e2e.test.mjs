@@ -43,28 +43,41 @@ test("the laptops open when someone reaches them, and then play one at a time", 
   assert.deepEqual(page.errors, []);
 });
 
-test("the play button plays with sound, and the switch at the top turns the sound off for good", async (t) => {
+test("sound comes only when someone asks for it, and stop means stop", async (t) => {
   const page = await open(t, "/projects/annsetu", { before: countSounds });
   const sounds = () => page.evaluate(() => window.sounds);
-  await page.locator("[data-picture]").scrollIntoViewIfNeeded();
+  const top = page.locator("header"), laptop = page.locator("[data-picture]");
+  await laptop.scrollIntoViewIfNeeded();
   await playing(page).waitFor();
   assert.equal(await sounds(), 0, "Nothing makes a sound by itself");
-  await page.getByRole("button", { name: "Stop AnnSetu" }).click();
 
-  await page.getByRole("button", { name: "Play AnnSetu with sound" }).click();
-  await playing(page).waitFor();
+  // It can join a laptop that is already playing, and leave again.
+  await laptop.getByRole("button", { name: "Turn sound on" }).click();
   await until(page, () => window.sounds > 3);
-  await page.getByRole("button", { name: "Turn sound off" }).click();
+  await laptop.getByRole("button", { name: "Turn sound off" }).click();
   const before = await sounds();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
   assert.equal(await playing(page).count(), 1, "The screen plays on");
   assert.equal(await sounds(), before, "The sound doesn’t");
 
+  await page.getByRole("button", { name: "Stop AnnSetu" }).click();
+  await laptop.getByRole("button", { name: "Turn sound on" }).waitFor({ state: "hidden" });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  await laptop.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  assert.equal(await playing(page).count(), 0, "Nothing starts again by itself");
+
+  await page.getByRole("button", { name: "Play AnnSetu with sound" }).click();
+  await playing(page).waitFor();
+  await page.waitForFunction((count) => window.sounds > count, before);
+
+  // Only a switch is remembered for the next visit.
   await page.reload();
-  await page.getByRole("button", { name: "Turn sound on" }).click();
+  await top.getByRole("button", { name: "Turn sound on" }).click();
   await until(page, () => window.sounds > 0);
   await page.reload();
-  await page.getByRole("button", { name: "Turn sound off" }).waitFor();
+  await top.getByRole("button", { name: "Turn sound off" }).waitFor();
   assert.deepEqual(page.errors, []);
 });
 
@@ -84,6 +97,17 @@ test("with less motion nothing opens or plays by itself, but the button still wo
   assert.equal(await playing(page).count(), 0);
   await page.getByRole("button", { name: "Play FlowForge with sound" }).press("Enter");
   await page.locator('[data-picture="flowforge"][data-playing]').waitFor();
+});
+
+test("laptops don’t stay shut when the pictures of them opening never arrive", async (t) => {
+  const page = await open(t, "/projects", {
+    before: () => {
+      const { decode } = HTMLImageElement.prototype;
+      HTMLImageElement.prototype.decode = function slow() { return this.src.endsWith("/opening.webp") ? new Promise(() => {}) : decode.call(this); };
+    },
+  });
+  await until(page, () => document.querySelector('[data-lid="waiting"]'));
+  await until(page, () => !document.querySelector("[data-lid]"));
 });
 
 test("without JavaScript the laptops are simply open", async (t) => {
