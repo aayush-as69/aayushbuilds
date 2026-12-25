@@ -8,7 +8,7 @@ export const metadata = {
   alternates: { canonical: "/evidence" },
 };
 
-const names = Object.fromEntries(projects.map(({ slug, name }) => [slug, name]));
+const names = Object.fromEntries(projects.map(({ slug, name }) => [slug, name.split(" — ")[0]]));
 
 export default function EvidencePage() {
   return (
@@ -22,11 +22,11 @@ export default function EvidencePage() {
       </section>
       <section className="home-section split-section" aria-labelledby="limits-heading">
         <h2 id="limits-heading">What you can’t check here</h2>
-        <ul className="copy limits">
-          <li>A quote shows what my repositories say. It doesn’t prove the code is right, so the tests and the live demos are linked from every case study.</li>
+        <ul className="limits">
+          <li>A quote shows what my repositories say. It doesn’t prove the code is right, so every case study links to the full source, and to a live demo where there is one.</li>
           <li>AnnSetu and MaskChat were built by teams of four, and TerraSync with Team BitBenders. The case studies say which part was mine, but a repository can’t show who had which idea.</li>
           <li>Test scores come from questions and messages I wrote or was given for practice. Real clients and callers will be messier.</li>
-          <li>I haven’t claimed any users or prizes, because there are none to show yet.</li>
+          <li>You won’t find user numbers or prizes on this site. If I can’t show it, I don’t claim it.</li>
         </ul>
       </section>
     </main>

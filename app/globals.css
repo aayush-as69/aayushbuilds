@@ -58,6 +58,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 a:hover, .text-link:hover { color: var(--accent); }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 [id] { scroll-margin-top: 24px; }
+main[id] { scroll-margin-top: 120px; outline: 0; }
 
 .shell { width: min(1120px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
 .meta, .tech-line { font-family: var(--mono); font-size: .75rem; line-height: 1.6; color: var(--muted); }
@@ -69,11 +70,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   top: 10px;
   left: 10px;
   padding: 8px 14px;
-  transform: translateY(calc(-100% - 20px));
   background: var(--surface);
   color: var(--ink);
 }
-.skip-link:focus { transform: translateY(0); }
+.skip-link:not(:focus) { clip-path: inset(50%); }
 
 .header-inner {
   display: flex;
@@ -99,6 +99,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   text-decoration: none;
 }
 .site-header nav a:hover { text-decoration: underline; }
+.site-header nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+@media (max-width: 519px) { .site-header nav a[data-wide] { display: none; } }
 .theme-toggle {
   display: grid;
   place-items: center;
@@ -175,6 +177,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .questions > header { padding-bottom: clamp(30px, 5vw, 62px); }
 .questions > header p, .evidence > header p { margin-top: 14px; max-width: 62ch; color: var(--muted); }
 .evidence > .text-link { margin-top: 14px; }
+.limits { max-width: var(--reading); list-style: none; color: var(--muted); }
+.limits li + li { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* For the first moments, lay out only what is near the screen so the first paint is quick.
+   Then show it all, so page search, printing and full-page captures find everything. */
+.late { content-visibility: auto; overflow-clip-margin: 16px; animation: arrive 0s 1.2s forwards; }
+@keyframes arrive { to { content-visibility: visible; contain-intrinsic-size: none; } }
 
 .split-section { display: grid; gap: 20px clamp(24px, 6vw, 96px); }
 .copy { max-width: var(--reading); }
@@ -190,8 +199,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .tool-list > div:first-child { padding-top: 0; }
 .tool-list dt { font-weight: 600; }
 .tool-list dd { color: var(--muted); }
-.contact .meta { color: var(--accent); margin-bottom: 12px; }
-.contact h2 { max-width: 19ch; font-size: clamp(2.15rem, 6.6vw, 5.45rem); }
+.contact { contain-intrinsic-size: auto 400px; }
+.contact h2 { font-family: var(--question); font-size: clamp(2.6rem, 8vw, 6.2rem); font-weight: 400; letter-spacing: -.015em; line-height: 1; }
 .contact > p { margin-top: 13px; color: var(--muted); }
 .contact-email { display: inline-block; min-height: 44px; margin-top: 14px; padding-block: 7px; font-size: clamp(.98rem, 2.35vw, 1.45rem); font-weight: 600; overflow-wrap: anywhere; }
 
@@ -304,6 +313,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
   .work-image-link:hover img, .archive-image:hover img { transform: none; }
 }
+
+::view-transition-group(root) { animation-duration: 220ms; }
+::view-transition-group(project-card) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
 
 @page { size: A4; margin: 12mm; }
 @media print {

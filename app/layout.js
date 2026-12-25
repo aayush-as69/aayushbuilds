@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PageTransitions from "@/components/PageTransitions";
 import { profile, siteUrl } from "@/data/site";
 import "./globals.css";
 
@@ -30,7 +31,7 @@ const questionRoman = localFont({
 });
 
 const title = "Aayush Singh · Software Developer";
-const description = "Aayush Singh’s portfolio of software and applied AI projects, from first prototypes to working products.";
+const description = "Aayush Singh is a Computer Science student who builds tools that show their evidence. Try the rule behind five of his projects, and check each claim at its source.";
 
 export const viewport = { themeColor: "#F7F6F2" };
 
@@ -54,6 +55,7 @@ export default function RootLayout({ children }) {
       <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
       <body>
         <a href="#main" className="skip-link">Skip to main content</a>
+        <PageTransitions />
         <Navbar />
         {children}
         <Footer />

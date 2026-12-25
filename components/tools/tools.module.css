@@ -13,6 +13,8 @@
 
 .answer { padding-left: 16px; border-left: 3px solid var(--tone); transition: border-color 200ms ease; }
 .verdict { font-size: clamp(1.4rem, 3.1vw, 2rem); font-weight: 640; line-height: 1.14; letter-spacing: -.04em; text-wrap: balance; }
+.verdict[data-changed="true"] { animation: answer 220ms cubic-bezier(.23, 1, .32, 1); }
+@keyframes answer { from { opacity: .2; transform: translateY(5px); } }
 .reason { margin-top: 7px; max-width: 58ch; color: var(--muted); font-size: .96rem; line-height: 1.5; }
 .note { color: var(--muted); font-size: .82rem; line-height: 1.5; }
 
@@ -26,8 +28,8 @@
 /* Sliders */
 .slider { display: grid; font-size: .9rem; }
 .sliderHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.sliderHead > span, .field > label, .choices legend, .listTitle { font-size: .9rem; font-weight: 600; letter-spacing: 0; line-height: 1.5; }
-.slider output { font-variant-numeric: tabular-nums; }
+.sliderHead > label, .field > label, .choices legend, .listTitle { font-size: .9rem; font-weight: 600; letter-spacing: 0; line-height: 1.5; }
+.sliderHead > span { flex: none; font-variant-numeric: tabular-nums; }
 .slider input {
   appearance: none;
   width: 100%;
@@ -88,13 +90,14 @@
 .trace strong { font-weight: 600; }
 
 /* AnnSetu */
-.flow { display: grid; grid-template-columns: 1fr 1.15fr 2.2fr; align-items: stretch; }
+.flow { display: grid; grid-template-columns: 1fr 1.25fr 2.1fr; }
 .flow .source { align-self: center; font-size: .86rem; line-height: 1.4; color: var(--muted); }
 .flow strong { display: block; color: var(--ink); font-size: .96rem; font-weight: 600; line-height: 1.3; }
-.flow svg { width: 100%; height: 100%; min-height: 264px; color: var(--stop); }
-.flow path { fill: var(--grain); }
+.ribbons { position: relative; color: var(--stop); }
+.ribbons svg { position: absolute; width: 100%; height: 100%; }
+.ribbons path { fill: var(--grain); }
 .flow ul { display: grid; grid-auto-rows: 1fr; list-style: none; }
-.flow li { display: flex; flex-direction: column; justify-content: center; min-height: 66px; padding: 6px 0 6px 14px; font-size: .84rem; line-height: 1.38; color: var(--muted); }
+.flow li { display: flex; flex-direction: column; justify-content: center; min-height: 74px; padding: 6px 0 6px 16px; font-size: .84rem; line-height: 1.38; color: var(--muted); }
 .flow li > span { display: flex; gap: 6px; }
 .flow li .mark { width: 13px; height: 13px; margin-top: .2em; }
 .flow li[data-state="out"] strong { color: var(--muted); }
@@ -159,12 +162,15 @@
 .findings li { display: grid; justify-items: start; gap: 7px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .findings li:first-child { padding-top: 0; }
 .findings li:last-child { border: 0; }
-.findings li > span, .findings details, .findings li[data-clear] { color: var(--muted); }
+.findings li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.findings details[open] { flex-basis: 100%; }
+.findings li span, .findings details, .findings li[data-clear] { color: var(--muted); }
 .findings strong { color: var(--stop); font-weight: 650; }
 .findings summary { width: fit-content; font-size: .84rem; cursor: pointer; }
 .findings summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .findings details p { margin-top: 4px; font-size: .86rem; }
 
 @media (prefers-reduced-motion: reduce) {
+  .verdict[data-changed="true"] { animation: none; }
   .buttons button:active, .findings button:active { transform: none; }
 }

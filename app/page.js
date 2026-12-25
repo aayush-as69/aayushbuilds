@@ -20,7 +20,7 @@ const person = {
   affiliation: { "@type": "CollegeOrUniversity", name: education.school },
 };
 
-const names = Object.fromEntries(projects.map(({ slug, name }) => [slug, name]));
+const names = Object.fromEntries(projects.map(({ slug, name }) => [slug, name.split(" — ")[0]]));
 
 export default function Home() {
   return (
@@ -76,10 +76,9 @@ export default function Home() {
         </dl>
       </section>
 
-      <section id="contact" className="home-section contact" aria-labelledby="contact-heading">
-        <div className="meta">Contact</div>
-        <h2 id="contact-heading">Have something interesting in mind?</h2>
-        <p>I’m open to collaboration and opportunities to build useful software.</p>
+      <section id="contact" className="home-section contact late" aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Have a question for me?</h2>
+        <p>I’m looking for a software engineering internship, and I’m always glad to talk about a project or a hackathon.</p>
         <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email} <Arrow /></a>
       </section>
     </main>

@@ -41,7 +41,7 @@ export default function FlowForgeTool() {
               <span data-on={level === 1}>automatic</span><span data-on={level === 2}>reviewed</span><span data-on={level === 3}>a person decides</span>
             </span>
           </Slider>
-          <Slider label="Price compared with past orders" text={priceDelta ? `${priceDelta}% higher` : "the same"}
+          <Slider label="Price against past orders" text={priceDelta ? `${priceDelta}% higher` : "the same"}
             min={0} max={40} value={priceDelta} onChange={setPriceDelta} />
           <label className={styles.check}>
             <input type="checkbox" checked={vendorApproved} onChange={(event) => setVendorApproved(event.target.checked)} />

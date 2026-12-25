@@ -23,18 +23,16 @@ export default function Questions() {
     const { name, liveDemo } = projects.find((project) => project.slug === slug);
     const Tool = tools[slug];
     return (
-      <article key={slug} id={slug} className={styles.row} aria-labelledby={`${slug}-question`}>
+      <article key={slug} id={slug} className={`late ${styles.row}`} aria-labelledby={`${slug}-question`}>
         <h3 id={`${slug}-question`} className={styles.question}>{question}</h3>
         <div className={styles.side}>
-          <div className={styles.card} aria-hidden="true"><Engraving slug={slug} name={name} /></div>
-          <div>
-            <p className={styles.about}>{about}</p>
-            <ul className="link-list" aria-label={`${name} links`}>
-              <li><Link href={`/projects/${slug}`} aria-label={`${name} case study`}>Case study <Arrow direction="right" /></Link></li>
-              <li><a href={liveDemo} aria-label={`${name} live demo`}>Live demo <Arrow /></a></li>
-              <li><a href={ruleUrl} aria-label={`The original ${name} rule on GitHub`}>The original rule <Arrow /></a></li>
-            </ul>
-          </div>
+          <div className={styles.card} data-card={slug} aria-hidden="true"><Engraving slug={slug} name={name} /></div>
+          <p className={styles.about}>{about}</p>
+          <ul className="link-list" aria-label={`${name} links`}>
+            <li><Link href={`/projects/${slug}`} aria-label={`${name} case study`}>Case study <Arrow direction="right" /></Link></li>
+            <li><a href={liveDemo} aria-label={`${name} live demo`}>Live demo <Arrow /></a></li>
+            <li><a href={ruleUrl} aria-label={`The original rule for ${name}, on GitHub`}>The original rule <Arrow /></a></li>
+          </ul>
         </div>
         <div className={styles.tool}><Tool /></div>
       </article>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NavLinks from "@/components/NavLinks";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Navbar() {
@@ -9,9 +10,7 @@ export default function Navbar() {
           aayushbuilds<span aria-hidden="true">.</span>
         </Link>
         <nav aria-label="Main navigation">
-          <Link href="/projects">Work</Link>
-          <Link href="/#about">About</Link>
-          <Link href="/#contact">Contact</Link>
+          <NavLinks />
         </nav>
         <ThemeToggle />
       </div>

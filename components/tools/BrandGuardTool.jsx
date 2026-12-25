@@ -8,7 +8,12 @@ import styles from "./tools.module.css";
 const START = "Dude, try our cheap blend. Best coffee in town!";
 const BACKGROUND = "#3B2314";
 const colours = [["Copper", "#B87333"], ["Crema", "#F4E9D8"]];
-const list = (names) => names.join(", ").replace(/, ([^,]*)$/, " and $1");
+// The invisible joiners stop a rule code from breaking across two lines at its hyphen.
+const list = (codes) => codes.join(", ").replace(/, ([^,]*)$/, " and $1").replace(/-/g, "\u2060-\u2060");
+
+function Rule({ code }) {
+  return <details><summary>Rule {code}</summary><p>{RULES[code]}</p></details>;
+}
 
 export default function BrandGuardTool() {
   const [copy, setCopy] = useState(START);
@@ -29,7 +34,7 @@ export default function BrandGuardTool() {
       <div className={styles.split}>
         <div className={styles.controls}>
           <div className={styles.advert} style={{ background: BACKGROUND, color: colour }} aria-hidden="true">
-            <span>Brewline Coffee</span><p>{copy}</p>
+            <span style={{ color: colours[1][1] }}>Brewline Coffee</span><p>{copy}</p>
           </div>
           <div className={styles.field}>
             <label htmlFor={id}>Advert copy</label>
@@ -47,15 +52,19 @@ export default function BrandGuardTool() {
           {findings.map((finding) => (
             <li key={`${finding.rule}-${finding.start}`}>
               <p><strong>{finding.rule}</strong> {finding.issue}</p>
-              <details><summary>The rule</summary><p>{RULES[finding.rule]}</p></details>
-              {finding.fix ? <button type="button" onClick={() => fix(finding)}>Change to “{finding.fix}”</button> : <span>Needs a person to reword it.</span>}
+              <div>
+                {finding.fix ? <button type="button" onClick={() => fix(finding)}>Change to “{finding.fix}”</button> : <span>Needs a person to reword it.</span>}
+                <Rule code={finding.rule} />
+              </div>
             </li>
           ))}
           {!contrast.passes && (
             <li>
               <p><strong>G-06</strong> The text has {contrast.ratio.toFixed(2)}:1 contrast; the guideline asks for 4.5:1.</p>
-              <details><summary>The rule</summary><p>{RULES["G-06"]}</p></details>
-              <button type="button" onClick={() => setColour(colours[1][1])}>Change to Crema</button>
+              <div>
+                <button type="button" onClick={() => setColour(colours[1][1])}>Change to Crema</button>
+                <Rule code="G-06" />
+              </div>
             </li>
           )}
           {!broken.length && <li data-clear>No findings. Text contrast is {contrast.ratio.toFixed(1)}:1.</li>}

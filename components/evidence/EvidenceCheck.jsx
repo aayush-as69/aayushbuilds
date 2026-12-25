@@ -55,8 +55,8 @@ export default function EvidenceCheck({ items, names }) {
               <div className={styles.source}>
                 <q>{item.quote.replace(/^\| | \|$/g, "").replace(/\*\*/g, "")}</q>
                 <p>
-                  <a href={sourceUrl(item)} aria-label={`${names[item.slug]}, ${item.path} line ${item.line}, on GitHub`}>
-                    {names[item.slug]}, {item.path}, line {item.line} <Arrow />
+                  <a href={sourceUrl(item)} aria-label={`${names[item.slug]}, ${item.path}, line ${item.line}, on GitHub`}>
+                    {names[item.slug]}, {item.path}, <span className={styles.line}>line {item.line} <Arrow /></span>
                   </a>
                   <span className={styles.status} data-result={result > 0 ? "found" : result}>
                     {result > 0 ? `✓ Found on line ${result}` : messages[result]}

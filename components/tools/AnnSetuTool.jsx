@@ -22,21 +22,20 @@ const clock = (minutes) => {
 };
 const list = (names) => names.join(", ").replace(/, ([^,]*)$/, " and $1");
 
-// Ribbons are drawn on a 100-wide grid with 100 units of height per shelter, then stretched.
+// Each shelter gets a band 100 units tall, and one meal is one unit. The drawing is then
+// stretched to the height of the list beside it.
 function ribbons(plan, unallocated) {
   const height = shelters.length * 100;
-  const scale = (height * 0.86) / MAX_MEALS;
-  const total = plan.reduce((sum, { meals }) => sum + meals, unallocated) * scale;
+  const total = plan.reduce((sum, { meals }) => sum + meals, unallocated);
   let from = (height - total) / 2;
   const bySlot = [...plan].sort((a, b) => shelters.indexOf(a.org) - shelters.indexOf(b.org));
   const paths = bySlot.map(({ id, org, meals }) => {
-    const width = meals * scale;
-    const to = shelters.indexOf(org) * 100 + 50 - width / 2;
-    const path = `M0 ${from}C50 ${from} 50 ${to} 100 ${to}V${to + width}C50 ${to + width} 50 ${from + width} 0 ${from + width}Z`;
-    from += width;
+    const to = shelters.indexOf(org) * 100 + 50 - meals / 2;
+    const path = `M0 ${from}C50 ${from} 50 ${to} 100 ${to}V${to + meals}C50 ${to + meals} 50 ${from + meals} 0 ${from + meals}Z`;
+    from += meals;
     return { id, path };
   });
-  return { height, paths, spare: { y: from, height: unallocated * scale } };
+  return { height, paths, spare: { y: from, height: unallocated } };
 }
 
 export default function AnnSetuTool() {
@@ -66,11 +65,13 @@ export default function AnnSetuTool() {
       </div>
       <div className={styles.flow}>
         <p className={styles.source}><strong>Wedding dinner</strong>cooked at {clock(PREPARED)}</p>
-        <svg viewBox={`0 0 100 ${flow.height}`} preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="annsetu-spare"><stop offset="0" stopColor="currentColor" stopOpacity=".35" /><stop offset=".55" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
-          {flow.paths.map(({ id, path }) => <path key={id} d={path} />)}
-          {flow.spare.height > 0 && <rect x="0" width="100" y={flow.spare.y} height={flow.spare.height} fill="url(#annsetu-spare)" />}
-        </svg>
+        <div className={styles.ribbons} aria-hidden="true">
+          <svg viewBox={`0 0 100 ${flow.height}`} preserveAspectRatio="none">
+            <defs><linearGradient id="annsetu-spare"><stop offset="0" stopColor="currentColor" stopOpacity=".42" /><stop offset=".62" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
+            {flow.paths.map(({ id, path }) => <path key={id} d={path} />)}
+            {flow.spare.height > 0 && <rect width="100" y={flow.spare.y} height={flow.spare.height} fill="url(#annsetu-spare)" />}
+          </svg>
+        </div>
         <ul aria-label="Shelters">
           {shelters.map((org) => {
             const sent = plan.find(({ id }) => id === org.id);

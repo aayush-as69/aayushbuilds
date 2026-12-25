@@ -1,11 +1,15 @@
+import { useId, useState } from "react";
 import styles from "./tools.module.css";
 
 // The answer comes first, directly under the question, and is read out when it changes.
 export default function Panel({ label, answer, reason, tone, children }) {
+  const [last, setLast] = useState({ answer, changed: false });
+  if (last.answer !== answer) setLast({ answer, changed: true });
+
   return (
     <div className={styles.panel} role="group" aria-label={label} data-tone={tone}>
       <div className={styles.answer} role="status">
-        <p className={styles.verdict}>{answer}</p>
+        <p key={answer} className={styles.verdict} data-changed={last.changed}>{answer}</p>
         <p className={styles.reason}>{reason}</p>
       </div>
       {children}
@@ -22,12 +26,13 @@ export function Mark({ ok }) {
 }
 
 export function Slider({ label, value, min, max, step = 1, text, onChange, children }) {
+  const id = useId();
   return (
-    <label className={styles.slider}>
-      <span className={styles.sliderHead}><span>{label}</span><output>{text}</output></span>
+    <div className={styles.slider}>
+      <div className={styles.sliderHead}><label htmlFor={id}>{label}</label><span aria-hidden="true">{text}</span></div>
       {children}
-      <input type="range" min={min} max={max} step={step} value={value} aria-valuetext={text}
+      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text}
         onChange={(event) => onChange(Number(event.target.value))} />
-    </label>
+    </div>
   );
 }

@@ -28,20 +28,22 @@
 
 ## Overview
 
-AayushBuilds is a statically rendered Next.js site that presents Aayush’s projects as an interactive card collection on the homepage, a project archive, and a detailed case study per project (problem, solution, architecture, decisions, challenges, security notes, results and future work). A résumé page mirrors the downloadable single-page PDF and has a print layout.
+AayushBuilds is a statically rendered Next.js site that presents Aayush’s projects as an interactive card collection, five small tools that run the rule at the centre of each main project, a list of claims that can be checked against their sources, a project archive, and a detailed case study per project (problem, solution, architecture, decisions, challenges, security notes, results and future work). A résumé page mirrors the downloadable single-page PDF and has a print layout.
 
 All content is plain JavaScript data in `data/`, so updating the site means editing data files rather than components.
 
 ## Features
 
 - **Project collection** on the homepage: an interactive card deck (click, arrow buttons or swipe) with a short description and a link to each case study.
+- **Five tools to try** on the homepage. Each runs a small JavaScript port of a rule from FlowForge, AnnSetu, Handover, BriefReady or BrandGuard (`lib/rules/`). The ports are tested against answers recorded from the original engines (`tests/fixtures/rule-parity.json`).
+- **Checkable claims** at `/evidence`: every claim quotes a line in a public repository, pinned to one commit. Visitors can check the quotes in their own browser, and `npm run check:evidence` does the same from the command line.
 - **Case studies** for every project in `data/projects.js`, statically generated at `/projects/[slug]` with previous/next navigation and per-project Open Graph images.
 - **Project archive** at `/projects`, plus a “More on GitHub” list of related repositories.
 - **Résumé** page with a PDF download and a print button; the PDF can be regenerated from the page.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all based on `NEXT_PUBLIC_SITE_URL`.
 - **Accessibility**: skip link, keyboard-reachable controls, live region for the card deck, reduced-motion support, and axe-core checks in the browser test suite.
-- **Performance**: Server Components by default, self-hosted Instrument Sans via `next/font/local`, `next/image` with AVIF/WebP output.
+- **Performance**: Server Components by default, self-hosted fonts via `next/font/local`, `next/image` with AVIF/WebP output.
 - **Security headers** on every route: `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` (see `next.config.mjs`).
 
 ## Tech stack
@@ -50,8 +52,8 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 | --- | --- |
 | Framework | [Next.js](https://nextjs.org/) 15.5 (App Router) |
 | UI | React 19, JavaScript/JSX only (TypeScript files are rejected by a unit test) |
-| Styling | Global CSS design tokens in `app/globals.css`, a CSS Module for the card deck |
-| Fonts | Instrument Sans (self-hosted, OFL), system monospace for metadata |
+| Styling | Global CSS design tokens in `app/globals.css`, CSS Modules for components |
+| Fonts | Instrument Sans for text and a cut-down IM Fell Double Pica for questions and card titles (both self-hosted, OFL) |
 | Linting | ESLint 9 with `eslint-config-next` |
 | Tests | Node’s built-in test runner (`node --test`), Playwright and axe-core for browser checks |
 | Hosting | Vercel |
@@ -60,9 +62,10 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 
 | Route | Content |
 | --- | --- |
-| `/` | Introduction, project collection (card deck), about, tools, and contact |
+| `/` | Introduction, project collection (card deck), the five tools, checkable claims, about, skills, and contact |
 | `/projects` | Case-study archive and related repositories on GitHub |
 | `/projects/[slug]` | Statically generated case study with project links and previous/next navigation; unknown slugs return 404 |
+| `/evidence` | Every checkable claim with its source, and what can’t be checked |
 | `/resume` | Résumé with PDF download and print layout |
 | `/sitemap.xml`, `/robots.txt` | Generated from `app/sitemap.js` and `app/robots.js` |
 
@@ -105,6 +108,8 @@ cp .env.example .env.local
 | Related repositories on `/projects` | `data/projects.js` (`moreRepos`) |
 | Profile, education, experience, credentials, résumé data, and the skills list shown on the homepage and résumé | `data/site.js` |
 | Homepage copy | `app/page.js` |
+| The five questions and their introductions | `data/questions.js` |
+| Claims and the source lines behind them | `data/evidence.js` |
 | Card-deck descriptions and artwork order | `data/cards.js`, `public/cards/engravings.webp` (four tiles per row) |
 | Project screenshots | `public/projects/` |
 | Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
@@ -126,7 +131,8 @@ The script fails if the PDF is not exactly one page.
 | `npm run build` | Production build |
 | `npm start` | Serve the production build |
 | `npm run lint` | Run ESLint |
-| `npm test` | Unit tests: data integrity (`tests/unit`) |
+| `npm test` | Unit tests: data integrity, rule ports and evidence (`tests/unit`) |
+| `npm run check:evidence` | Download every quoted source file and check each quote is on its line |
 | `npm run test:e2e` | Browser tests against the production build (`tests/e2e`) |
 
 ## Testing
@@ -139,8 +145,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-- **Unit tests** check that the codebase is JavaScript-only, that project slugs are unique and every case study is complete, that screenshot files exist, that every project has its own card artwork and description, that résumé projects link to existing case studies, and that profile and repository links are well-formed.
-- **Browser tests** start `next start` on port 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, every case-study URL and 404s, résumé print and PDF download, six viewport widths (320–1440 px) with reduced motion, and axe-core WCAG 2.x A/AA scans in both themes.
+- **Unit tests** check that the codebase is JavaScript-only, that project slugs are unique and every case study is complete, that screenshot files exist, that every project has its own card artwork and description, that résumé projects link to existing case studies, that profile and repository links are well-formed, and that each rule port gives the same answers as the project it came from.
+- **Browser tests** start `next start` on port 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, the five tools, the evidence check, every case-study URL and 404s, résumé print and PDF download, six viewport widths (320–1440 px) with reduced motion, and axe-core WCAG 2.x A/AA scans in both themes.
 
 There is no CI workflow in this repository; run these locally before deploying.
 
@@ -164,9 +170,12 @@ aayushbuilds/
 │   ├── sitemap.js, robots.js, not-found.js, icon.svg
 ├── components/                 # Navbar, Footer, ThemeToggle, ProductEditions, ProjectPreview, ...
 ├── data/
+│   ├── evidence.js             # claims and their sources
+│   ├── questions.js            # the five questions on the homepage
 │   ├── cards.js                # homepage card descriptions and artwork order
 │   ├── projects.js             # case studies and related repos
 │   └── site.js                 # profile, education, experience, résumé data
+├── lib/rules/                  # rule ports behind the homepage tools
 ├── public/                     # fonts, project screenshots, card artwork, résumé PDF
 ├── scripts/
 │   ├── generate-resume-pdf.mjs # regenerate the résumé PDF
@@ -187,4 +196,4 @@ aayushbuilds/
 
 ## License
 
-Code is released under the [MIT License](LICENSE). Instrument Sans is licensed under the SIL Open Font License ([public/fonts/OFL-Instrument-Sans.txt](public/fonts/OFL-Instrument-Sans.txt)).
+Code is released under the [MIT License](LICENSE). The fonts are licensed under the SIL Open Font License: [Instrument Sans](public/fonts/OFL-Instrument-Sans.txt) and [IM Fell Double Pica](public/fonts/OFL-IM-Fell-Double-Pica.txt), whose cut-down copies are renamed as that licence asks.

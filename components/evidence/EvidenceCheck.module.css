@@ -9,6 +9,7 @@
 .source q { display: block; font-family: var(--mono); font-size: .8rem; line-height: 1.55; overflow-wrap: anywhere; }
 .source p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin-top: 5px; }
 .source a { overflow-wrap: anywhere; }
+.line { white-space: nowrap; }
 .status { color: var(--muted); font-weight: 600; }
 .status[data-result="found"] { color: var(--good); }
 .status[data-result="missing"], .status[data-result="offline"] { color: var(--stop); }
