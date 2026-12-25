@@ -4,13 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
-import { descriptions, numeral } from "@/data/cards";
-import { questions } from "@/data/questions";
+import { numeral } from "@/data/cards";
 import styles from "./ProductEditions.module.css";
 
-const tools = new Set(questions.map(({ slug }) => slug));
-
-// Outlives the component, so coming back from a case study finds the deck where it was left.
+// Outlives the component, so coming back from a project finds the deck where it was left.
 let lastActive = null;
 
 export default function ProductEditions({ products }) {
@@ -160,10 +157,9 @@ export default function ProductEditions({ products }) {
       </div>
       <div className={styles.info}>
         <button type="button" aria-label="Previous project" onClick={(event) => turn(-1, pace(event))}><Arrow direction="left" /></button>
-        <p aria-live="polite">{descriptions[current.slug] || current.summary}</p>
+        <p aria-live="polite">{current.tagline}</p>
         <div className={styles.links}>
-          <Link href={`/projects/${current.slug}`} aria-label={`Read case study for ${current.name}`}>Read case study</Link>
-          {tools.has(current.slug) && <a href={`#${current.slug}`} aria-label={`Try it: ${current.name}`}>Try it <Arrow direction="down" /></a>}
+          <Link href={`/projects/${current.slug}`} aria-label={`Read more about ${current.name}`}>Read more</Link>
         </div>
         <button type="button" aria-label="Next project" onClick={(event) => turn(1, pace(event))}><Arrow direction="right" /></button>
       </div>

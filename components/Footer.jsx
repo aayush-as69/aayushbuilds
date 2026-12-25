@@ -19,7 +19,6 @@ export default function Footer() {
       <div className="shell footer-inner">
         <span>© {new Date().getUTCFullYear()} {profile.name}</span>
         <ProfileLinks>
-          <li><Link href="/evidence">Evidence <Arrow direction="right" /></Link></li>
           <li><a href={`${profile.github}/aayushbuilds`}>This site’s code <Arrow /></a></li>
         </ProfileLinks>
       </div>

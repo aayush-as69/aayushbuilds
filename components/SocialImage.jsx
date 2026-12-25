@@ -39,8 +39,8 @@ async function drawCard({ slug, width, centre, tilt }) {
 const line = { display: "flex", color: "#f3dbab", textWrap: "balance" };
 
 // The deck from the homepage beside a line of text. `cards` are project slugs, front card first.
-export default async function SocialImage({ cards, question, tagline, introduce = false }) {
-  const [sans, roman, italic] = await Promise.all(["instrument-sans-640", "collection-roman", "collection-italic"].map((name) => asset("fonts", `${name}.ttf`)));
+export default async function SocialImage({ cards, tagline, introduce = false }) {
+  const [sans, roman] = await Promise.all(["instrument-sans-640", "collection-roman"].map((name) => asset("fonts", `${name}.ttf`)));
   const places = cards.length > 1
     ? [{ width: 312, centre: 898, tilt: 0 }, { width: 312, centre: 956, tilt: 8 }, { width: 312, centre: 840, tilt: -8 }]
     : [{ width: 370, centre: 954, tilt: 3 }];
@@ -50,8 +50,7 @@ export default async function SocialImage({ cards, question, tagline, introduce 
     <div style={{ display: "flex", width: "100%", height: "100%", background: "#0b1f19", color: "#eee5cf", fontFamily: "Sans" }}>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: introduce ? "center" : "space-between", width: 712, padding: "64px 0 68px 72px" }}>
         {introduce && <div style={{ display: "flex", width: 480, marginBottom: 40, fontSize: 136, lineHeight: 0.92, letterSpacing: -10 }}>Aayush Singh.</div>}
-        {question && <div style={{ ...line, fontFamily: "Italic", fontSize: introduce ? 58 : 108, lineHeight: 1 }}>{question}</div>}
-        {tagline && <div style={{ ...line, fontFamily: "Roman", fontSize: 78, lineHeight: 1.04 }}>{tagline}</div>}
+        <div style={{ ...line, fontFamily: "Roman", fontSize: introduce ? 58 : 78, lineHeight: 1.04 }}>{tagline}</div>
         {!introduce && <div style={{ display: "flex", fontSize: 44, lineHeight: 1, letterSpacing: -2 }}>Aayush Singh</div>}
       </div>
       {fan.reverse()}
@@ -61,7 +60,6 @@ export default async function SocialImage({ cards, question, tagline, introduce 
       fonts: [
         { name: "Sans", data: sans },
         { name: "Roman", data: roman },
-        { name: "Italic", data: italic },
       ],
     }
   );

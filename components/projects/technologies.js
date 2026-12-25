@@ -1,16 +1,9 @@
 import { projects } from "../../data/projects.js";
 
-const aliases = { "GitHub REST API": "GitHub API", PGlite: "PostgreSQL" };
+// Drops a note in brackets, so "PostgreSQL (PGlite)" counts as "PostgreSQL".
+export const technologyName = (entry) => entry.replace(/ \(.*\)$/, "");
 
-// Drops the version or note from a stack entry: "Next.js 16" and "Next.js 15" are both "Next.js".
-export function technologyName(entry) {
-  const name = entry.replace(/ \(.*\)$/, "").replace(/ \d[\d.]*$/, "");
-  return aliases[name] || name;
-}
-
-export function technologiesIn({ tech }) {
-  return [...new Set(tech.map(technologyName))];
-}
+export const technologiesIn = ({ tech }) => tech.map(technologyName);
 
 const used = projects.flatMap(technologiesIn);
 
@@ -20,6 +13,7 @@ export const technologies = [...new Set(used)]
   .sort((a, b) => b.count - a.count);
 
 // The project list, filtered to one technology. Null when no project uses it.
-export function filterUrl(name) {
+export function filterUrl(entry) {
+  const name = technologyName(entry);
   return technologies.some((item) => item.name === name) ? `/projects?with=${encodeURIComponent(name)}#work` : null;
 }

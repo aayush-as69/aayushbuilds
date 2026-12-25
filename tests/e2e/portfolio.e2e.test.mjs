@@ -5,8 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { evidence, rawUrl } from "../../data/evidence.js";
-import { projects } from "../../data/projects.js";
+import { featured, projects } from "../../data/projects.js";
 import { launchBrowser } from "../../scripts/launch-browser.mjs";
 
 const require = createRequire(import.meta.url);
@@ -40,7 +39,7 @@ async function open(page, url) {
 // Sections whose content is wider than they are, including parts not on screen yet.
 // The card deck is left out because its side cards are meant to run past the edge.
 function tooWide(page) {
-  return page.locator("main section:not(#collection), main article, main [aria-label^=Try]").evaluateAll((elements) => elements
+  return page.locator("main section:not(#collection), main article").evaluateAll((elements) => elements
     .filter((element) => element.scrollWidth > element.clientWidth + 1)
     .map((element) => element.id || element.ariaLabel || element.className));
 }
@@ -104,13 +103,13 @@ test("homepage keyboard navigation, contact links, and persisted themes", async 
   for (const project of projects) {
     const card = page.getByRole("button", { name: project.name, exact: true });
     assert.equal(await card.getAttribute("aria-pressed"), "true");
-    const link = page.getByRole("link", { name: `Read case study for ${project.name}` });
+    const link = page.locator("#collection").getByRole("link", { name: `Read more about ${project.name}` });
     assert.equal(await link.getAttribute("href"), `/projects/${project.slug}`);
     await next.press("Enter");
   }
   assert.equal(await page.getByRole("button", { name: projects[0].name, exact: true }).getAttribute("aria-pressed"), "true");
 
-  await page.getByRole("link", { name: "Explore my work" }).click();
+  await page.getByRole("link", { name: "See my projects" }).click();
   await page.waitForURL("**/#projects");
   await page.getByRole("link", { name: "Get in touch" }).click();
   await page.waitForURL("**/#contact");
@@ -125,76 +124,23 @@ test("homepage keyboard navigation, contact links, and persisted themes", async 
   assert.deepEqual(errors, []);
 });
 
-test("each homepage tool answers its question", async (t) => {
+test("the homepage describes each main project and links to it", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
-  await open(page, BASE_URL);
-  const answer = (slug) => page.locator(`#${slug} [role=status] p`).first();
-  const slide = (label, value) => page.getByRole("slider", { name: label }).fill(String(value));
-
-  assert.equal(await answer("flowforge").innerText(), "Nobody had to.");
-  await slide("Order value", 50);
-  assert.equal(await answer("flowforge").innerText(), "An approver, after a review.");
-  await page.getByRole("checkbox", { name: "The vendor is on the approved list" }).uncheck();
-  assert.equal(await answer("flowforge").innerText(), "A manager made that call.");
-  await slide("Order value", 100);
-  assert.equal(await answer("flowforge").innerText(), "An admin made that call.");
-
-  assert.equal(await answer("annsetu").innerText(), "To Asha, Roshni and Gyan Jyoti.");
-  await page.getByRole("radio", { name: "Has meat" }).check();
-  assert.equal(await answer("annsetu").innerText(), "To Gyan Jyoti.");
-  await page.getByRole("button", { name: "Let the night go by" }).click();
-  await page.getByRole("button", { name: "Start the night again" }).waitFor({ timeout: 15000 });
-  assert.equal(await answer("annsetu").innerText(), "Nowhere, safely.");
-  await slide("Time now", 1200);
-  assert.equal(await answer("annsetu").innerText(), "To Gyan Jyoti.");
-
-  assert.equal(await answer("handover").innerText(), "Straight from the meeting notes.");
-  await page.getByRole("button", { name: "Change the number" }).click();
-  assert.equal(await answer("handover").innerText(), "The notes, but they don’t quite say that.");
-  await page.getByRole("button", { name: "Invent a quote" }).click();
-  assert.equal(await answer("handover").innerText(), "Nobody can show you.");
-
-  assert.equal(await answer("briefready").innerText(), "Two things for certain.");
-  await page.getByRole("textbox", { name: "A client’s message" }).fill("We need a logo by 1 June 2027. The budget is $500.");
-  assert.equal(await answer("briefready").innerText(), "Three things for certain.");
-  assert.equal(await page.locator("#briefready ol li").count(), 1);
-
-  const codes = async () => (await answer("brandguard").innerText()).replace(/\u2060/g, "");
-  assert.equal(await codes(), "G-01, G-03, G-04 and G-06.");
-  for (const fix of ["Change to “Hello”", "Change to “affordable”", "Change to Crema"]) {
-    await page.getByRole("button", { name: fix }).click();
+  await page.goto(BASE_URL);
+  const rows = page.locator("#projects li[id]");
+  assert.equal(await rows.count(), featured.length);
+  for (const [index, { slug, name, about, liveDemo }] of featured.entries()) {
+    const row = rows.nth(index);
+    assert.ok(await row.getByText(about).isVisible(), slug);
+    assert.equal(await row.getByRole("link", { name, exact: true }).getAttribute("href"), `/projects/${slug}`);
+    assert.equal(await row.getByRole("link", { name: `${name} live demo` }).getAttribute("href"), liveDemo);
   }
-  assert.equal(await codes(), "G-04.");
-  await page.getByRole("textbox", { name: "Advert copy" }).fill("Hello, try our affordable blend.");
-  assert.equal(await codes(), "None that it can find.");
-
-  await page.setViewportSize({ width: 320, height: 800 });
-  for (const name of ["A client’s message", "Advert copy", "The claim", "The quote behind it"]) {
-    await page.getByRole("textbox", { name }).fill("verylongword".repeat(16));
-  }
-  assert.deepEqual(await tooWide(page), []);
+  await page.getByRole("link", { name: `All ${projects.length} projects` }).click();
+  await page.waitForURL("**/projects");
 });
 
-test("evidence page checks every quote and says which one it cannot find", async (t) => {
-  const page = await browser.newPage();
-  t.after(() => page.close());
-  const broken = evidence[0];
-  await page.route("https://raw.githubusercontent.com/**", (route) => {
-    const url = route.request().url();
-    const lines = [];
-    for (const item of evidence) if (item !== broken && rawUrl(item) === url) lines[item.line - 1] = item.quote;
-    route.fulfill({ body: Array.from(lines, (line) => line ?? "").join("\n") });
-  });
-  await open(page, `${BASE_URL}/evidence`);
-  assert.equal(await page.locator("figure").count(), evidence.length);
-  await page.getByRole("button", { name: `Find all ${evidence.length} quotes on GitHub` }).click();
-  await page.getByText(`${evidence.length - 1} of ${evidence.length} found.`).waitFor();
-  assert.equal(await page.getByText("These words aren’t in the file.").count(), 1);
-  assert.equal(await page.getByText("✓ Found").count(), evidence.length - 1);
-});
-
-test("archive, every case-study URL, pagination, metadata, and missing routes", async (t) => {
+test("the project list, moving between projects, page details and missing pages", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
   await page.goto(BASE_URL);
@@ -202,25 +148,16 @@ test("archive, every case-study URL, pagination, metadata, and missing routes", 
   await page.waitForURL("**/projects");
   assert.equal(await page.locator(".archive-row").count(), projects.length);
 
-  for (const project of projects) {
-    const response = await page.goto(`${BASE_URL}/projects/${project.slug}`);
-    assert.equal(response.status(), 200, project.slug);
-    assert.equal(await page.locator("h1").innerText(), project.name);
-    assert.equal(await page.getByRole("link", { name: `${project.name} on GitHub` }).getAttribute("href"), project.github);
-    if (project.liveDemo) {
-      assert.equal(await page.getByRole("link", { name: `${project.name} live demo` }).getAttribute("href"), project.liveDemo);
-    }
-    assert.ok(await page.locator("#results").isVisible(), project.slug);
-    await page.locator(".case-figure img").evaluate((image) => image.decode());
-  }
-
+  const last = projects.at(-1);
+  await page.goto(`${BASE_URL}/projects/${last.slug}`);
+  await page.locator(".project-preview img").evaluate((image) => image.decode());
   await page.getByRole("link", { name: /Next project/ }).click();
   await page.waitForURL(`**/projects/${projects[0].slug}`);
   await page.getByRole("link", { name: "All projects" }).click();
   await page.waitForURL("**/projects");
 
-  const sitemap = await page.request.get(`${BASE_URL}/sitemap.xml`);
-  assert.match(await sitemap.text(), /\/projects<\/loc>/);
+  const sitemap = await (await page.request.get(`${BASE_URL}/sitemap.xml`)).text();
+  for (const { slug } of projects) assert.ok(sitemap.includes(`/projects/${slug}</loc>`), slug);
   const shareImage = await page.request.get(`${BASE_URL}/opengraph-image`);
   assert.equal(shareImage.status(), 200);
   assert.match(shareImage.headers()["content-type"], /image\/png/);
@@ -252,7 +189,7 @@ test("six responsive widths and reduced motion", async (t) => {
   t.after(() => page.close());
   for (const width of [320, 375, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/", "/projects", "/projects/voiceops", "/evidence", "/resume"]) {
+    for (const route of ["/", "/projects", "/projects/voiceops", "/resume"]) {
       await page.goto(`${BASE_URL}${route}`);
       await page.evaluate(() => document.fonts.ready);
       const bodyWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -266,11 +203,11 @@ test("six responsive widths and reduced motion", async (t) => {
   assert.equal(duration, "0s");
 });
 
-test("axe scans on homepage, archive, case study, résumé, and 404 in both themes", async (t) => {
+test("axe finds nothing on the homepage, project list, a project, the résumé or the 404 page, in both themes", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
   for (const theme of ["light", "dark"]) {
-    for (const route of ["/", "/projects", "/projects/handover", "/evidence", "/resume", "/unknown-page"]) {
+    for (const route of ["/", "/projects", "/projects/handover", "/resume", "/unknown-page"]) {
       await page.goto(`${BASE_URL}${route}`);
       await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
       assert.deepEqual(await runAxe(page), [], `${theme}: ${route}`);

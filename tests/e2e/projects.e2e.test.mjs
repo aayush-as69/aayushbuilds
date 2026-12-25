@@ -6,9 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { technologies, technologiesIn } from "../../components/projects/technologies.js";
-import { evidence } from "../../data/evidence.js";
-import { projects } from "../../data/projects.js";
-import { questions } from "../../data/questions.js";
+import { featured, projects } from "../../data/projects.js";
 import { launchBrowser } from "../../scripts/launch-browser.mjs";
 
 const require = createRequire(import.meta.url);
@@ -16,7 +14,6 @@ const axeSource = fs.readFileSync(require.resolve("axe-core"), "utf8");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PORT = 3197;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const GITHUB = "https://raw.githubusercontent.com/**";
 
 let server;
 let browser;
@@ -63,25 +60,20 @@ test.after(async () => {
   server?.kill("SIGTERM");
 });
 
-test("every case study has the short version, the steps, its rule and its evidence", async (t) => {
+test("every project page says what it is, how it works and where to see it", async (t) => {
   const page = await open(t, "/projects");
-  for (const [index, { slug, name, short, architecture, context, status }] of projects.entries()) {
+  for (const [index, { slug, name, about, problem, steps, learned, now, context, github, liveDemo }] of projects.entries()) {
     await page.goto(`${BASE_URL}/projects/${slug}`);
     const main = page.locator("main");
     assert.equal(await page.locator("h1").innerText(), name);
-    assert.deepEqual(await page.locator("#short dd").allInnerTexts(), Object.values(short), slug);
-    for (const fact of [context, status]) assert.ok(await main.getByText(fact, { exact: true }).isVisible(), `${slug}: ${fact}`);
+    for (const text of [about, problem, learned, now, context]) assert.ok(await main.getByText(text, { exact: true }).isVisible(), `${slug}: ${text}`);
+    assert.deepEqual(await main.locator("ol h3").allInnerTexts(), steps.map(({ title }) => title), slug);
+    assert.equal(await main.getByRole("link", { name: `${name} on GitHub` }).getAttribute("href"), github);
+    const demo = main.getByRole("link", { name: `${name} live demo` });
+    assert.equal(await demo.count(), liveDemo ? 1 : 0, slug);
+    if (liveDemo) assert.equal(await demo.getAttribute("href"), liveDemo);
 
-    assert.equal(await page.locator("#architecture ol > li").count(), architecture.pipeline.length, slug);
-    assert.equal(await page.locator("#check li").count(), evidence.filter((item) => item.slug === slug).length, slug);
-    assert.equal(await page.locator("details[open]").count(), 0, slug);
-    for (const id of ["problem", "solution", "architecture", "results"]) assert.ok(await page.locator(`#${id} h2`).isVisible(), `${slug} #${id}`);
-
-    const question = questions.find((item) => item.slug === slug);
-    assert.equal(await page.locator("#try").count(), question ? 1 : 0, slug);
-    if (question) assert.ok(await page.getByRole("heading", { name: question.question }).isVisible());
-
-    const around = await page.getByRole("navigation", { name: "More case studies" }).getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const around = await page.getByRole("navigation", { name: "More projects" }).getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     assert.deepEqual(around, [projects.at(index - 1), projects[(index + 1) % projects.length]].map((project) => `/projects/${project.slug}`));
   }
   assert.deepEqual(page.errors, []);
@@ -95,53 +87,6 @@ test("headings never skip a level on either page", async (t) => {
     assert.equal(levels.filter((level) => level === 1).length, 1, route);
     levels.reduce((previous, level) => { assert.ok(level <= previous + 1, `${route}: h${previous} then h${level}`); return level; }, 0);
   }
-});
-
-test("the contents list marks the section being read, and only shows where there is room", async (t) => {
-  const page = await open(t, "/projects/handover");
-  const contents = page.getByRole("navigation", { name: "On this page" });
-  const current = contents.locator("[aria-current=location]");
-  assert.equal(await current.innerText(), "In short");
-  for (const title of ["How it works", "Check it yourself", "The problem"]) {
-    await contents.getByRole("link", { name: title }).click();
-    await current.filter({ hasText: title }).waitFor();
-    assert.equal(await current.count(), 1);
-  }
-  await page.setViewportSize({ width: 1099, height: 800 });
-  assert.equal(await contents.isVisible(), false);
-});
-
-test("folded lists open from the keyboard", async (t) => {
-  const page = await open(t, "/projects/annsetu");
-  const hard = page.locator("#challenges");
-  assert.equal(await hard.locator("li").first().isVisible(), false);
-  await hard.locator("summary").press("Enter");
-  assert.ok(await hard.locator("li").first().isVisible());
-});
-
-test("a quote check shows the lines from GitHub, and says so when it can't", async (t) => {
-  const page = await open(t, "/projects/maskchat");
-  const [{ quote }] = evidence.filter(({ slug }) => slug === "maskchat");
-  const section = page.locator("#check");
-  const files = { found: `one\ntwo\n    ${quote}\nfour\nfive\nsix`, missing: "nothing of the sort" };
-
-  await page.route(GITHUB, (route) => route.fulfill({ body: files.found }));
-  await section.getByRole("button", { name: "Find this quote on GitHub" }).click();
-  await section.getByText("Found, just now, in your browser.").waitFor();
-  assert.equal(await section.locator("mark").innerText(), quote);
-  assert.deepEqual(await section.locator("[data-quoted] > span").allInnerTexts(), ["1", "2", "3", "4", "5"]);
-
-  await page.unroute(GITHUB);
-  await page.route(GITHUB, (route) => route.fulfill({ body: files.missing }));
-  await section.getByRole("button", { name: "Check again" }).click();
-  await section.getByText("These words aren’t in the file.").waitFor();
-  assert.equal(await section.getByRole("status").innerText(), "0 of 1 found.");
-
-  await page.unroute(GITHUB);
-  await page.route(GITHUB, (route) => route.abort());
-  await section.getByRole("button", { name: "Check again" }).click();
-  await section.getByText("GitHub didn’t answer.").waitFor();
-  assert.equal(await section.locator("mark").count(), 0);
 });
 
 test("the gallery drifts both ways and holds still on hover, on Pause and off screen", async (t) => {
@@ -243,12 +188,11 @@ test("without JavaScript the full list is there and no dead controls are", async
   assert.equal(await page.locator("main button:visible").count(), 0);
 });
 
-test("no sideways scrolling from 320 to 1440px, with every list open", async (t) => {
+test("no sideways scrolling from 320 to 1440px", async (t) => {
   const page = await open(t, "/projects");
   for (const route of ["/projects?with=PostgreSQL", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
     await page.goto(`${BASE_URL}${route}`);
     await page.evaluate(() => document.fonts.ready);
-    await page.locator("details").evaluateAll((lists) => lists.forEach((list) => { list.open = true; }));
     for (const width of [320, 375, 768, 1100, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       const wide = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -257,19 +201,12 @@ test("no sideways scrolling from 320 to 1440px, with every list open", async (t)
   }
 });
 
-test("axe finds nothing on the pages with a tool or a filter, in both themes", async (t) => {
+test("axe finds nothing on the project pages or a filtered list, in both themes", async (t) => {
   const page = await open(t, "/projects", { reducedMotion: "reduce" });
-  await page.route(GITHUB, (route) => route.abort());
   for (const theme of ["light", "dark"]) {
-    for (const route of ["/projects?with=Python", ...questions.map(({ slug }) => `/projects/${slug}`), "/projects/meetloop"]) {
+    for (const route of ["/projects?with=Python", ...featured.map(({ slug }) => `/projects/${slug}`), "/projects/meetloop"]) {
       await page.goto(`${BASE_URL}${route}`);
       await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
-      await page.locator("details").evaluateAll((lists) => lists.forEach((list) => { list.open = true; }));
-      const check = page.locator("#check button");
-      if (await check.count()) {
-        await check.click();
-        await page.locator("#check").getByText("GitHub didn’t answer.").first().waitFor();
-      }
       assert.deepEqual(await violations(page), [], `${theme}: ${route}`);
     }
   }

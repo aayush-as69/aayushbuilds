@@ -1,12 +1,9 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
-import Calendar from "@/components/Calendar";
 import { ProfileLinks } from "@/components/Footer";
+import Featured from "@/components/Featured";
 import ProductEditions from "@/components/ProductEditions";
-import Questions from "@/components/Questions";
-import QuoteCheck from "@/components/QuoteCheck";
-import { filterUrl, technologies } from "@/components/projects/technologies";
-import { claims, evidence } from "@/data/evidence";
+import { filterUrl, technologies, technologyName } from "@/components/projects/technologies";
 import { projects } from "@/data/projects";
 import { education, profile, resumeData, siteUrl } from "@/data/site";
 
@@ -25,7 +22,7 @@ const person = {
 function Skill({ name }) {
   const url = filterUrl(name);
   if (!url) return <span>{name}</span>;
-  const { count } = technologies.find((item) => item.name === name);
+  const { count } = technologies.find((item) => item.name === technologyName(name));
   return <Link href={url}>{name} <small>{count}<span className="unseen">{count === 1 ? " project" : " projects"}</span></small></Link>;
 }
 
@@ -37,43 +34,28 @@ export default function Home() {
       <section id="home" className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <h1 id="hero-title">{profile.name}<span aria-hidden="true">.</span></h1>
-          <p className="hero-role">I build tools for the person who has to make the call.</p>
-          <p className="hero-intro">I’m a CSE student at GCET in Greater Noida, looking for a software engineering internship. My projects grew out of questions I kept asking at hackathons, and you can try five of them below.</p>
+          <p className="hero-role">I build web apps and AI tools.</p>
+          <p className="hero-intro">I’m a Computer Science student at GCET in Greater Noida, and I’m looking for a software engineering internship.</p>
           <div className="hero-actions">
-            <a className="button" href="#projects">Explore my work <Arrow direction="down" /></a>
+            <a className="button" href="#projects">See my projects <Arrow direction="down" /></a>
             <a className="text-link" href="#contact">Get in touch <Arrow /></a>
           </div>
           <ProfileLinks />
         </div>
-        <ProductEditions products={projects.map(({ slug, name, summary }) => ({ slug, name, summary }))} />
+        <ProductEditions products={projects.map(({ slug, name, tagline }) => ({ slug, name, tagline }))} />
       </section>
 
-      <section id="projects" className="home-section questions" aria-labelledby="questions-heading">
-        <header>
-          <h2 id="questions-heading">Five questions my projects answer</h2>
-          <p>Each panel runs the rule at the centre of that project. They’re small JavaScript ports, tested against the original code, so change anything you like and see what happens.</p>
-        </header>
-        <Questions />
-      </section>
-
-      <section id="evidence" className="home-section evidence" aria-labelledby="evidence-heading">
-        <header>
-          <h2 id="evidence-heading">The same rule applies to me</h2>
-          <p>You shouldn’t have to take a portfolio’s word for it. Each claim here quotes a line from one of my public repositories. The button downloads those files from GitHub and looks for every quote.</p>
-        </header>
-        <QuoteCheck items={claims(({ home }) => home)} />
-        <Link className="text-link" href="/evidence">All {evidence.length} claims, and what you can’t check here <Arrow direction="right" /></Link>
+      <section id="projects" className="home-section" aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <Featured />
+        <Link className="text-link" href="/projects">All {projects.length} projects <Arrow direction="right" /></Link>
       </section>
 
       <section id="about" className="home-section split-section" aria-labelledby="about-heading">
-        <div>
-          <h2 id="about-heading">About me</h2>
-          <Calendar />
-        </div>
+        <h2 id="about-heading">About me</h2>
         <div className="copy">
           <p>As a kid I used to look at a small calendar that listed different kinds of engineers. I’m now studying to be one of them, in Computer Science at {education.school} ({education.years}).</p>
-          <p>I learn by building things end to end, from the first sketch through the database and deployment. I’m drawn to software that still works when something goes wrong. With AI, that often means showing where an answer came from and giving someone a clear way to check it.</p>
-          <p>Away from the keyboard it’s mostly shooters, manga and web novels. My favourite is Lord of the Mysteries, which may explain the cards.</p>
+          <p>I learn by building things end to end, from the first sketch to the database and deployment.</p>
         </div>
       </section>
 

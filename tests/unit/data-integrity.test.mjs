@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 
 import { projects, moreRepos } from "../../data/projects.js";
 import { profile, experience, entries, resumeData } from "../../data/site.js";
-import { descriptions } from "../../data/cards.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -29,56 +28,30 @@ test("enforces JavaScript/JSX-only codebase (no .ts or .tsx files)", () => {
   assert.deepEqual(tsFiles, [], `Unexpected TypeScript files: ${tsFiles.join(", ")}`);
 });
 
-test("all flagship and listed projects have unique slugs, valid shots, and rich case studies", () => {
-  const expectedSlugs = [
-    "annsetu",
-    "handover",
-    "briefready",
-    "flowforge",
-    "brandguard",
-    "maskchat",
-    "terrasync",
-    "mentiq",
-  ];
+test("every project has its own page, links and screenshot", () => {
   const slugs = projects.map((p) => p.slug);
-  for (const s of expectedSlugs) {
-    assert.ok(slugs.includes(s), `Missing flagship project slug: ${s}`);
-  }
-
   assert.equal(new Set(slugs).size, slugs.length, "Duplicate project slugs found");
-
   for (const p of projects) {
-    assert.ok(p.name && p.tagline && p.summary && p.problem && p.solution, `Incomplete copy on ${p.slug}`);
-    assert.ok(Array.isArray(p.tech) && p.tech.length >= 4, `Expected stack list on ${p.slug}`);
-    assert.ok(Array.isArray(p.highlights) && p.highlights.length >= 4, `Expected highlights on ${p.slug}`);
-    assert.ok(p.architecture?.pipeline?.length >= 3, `Expected architecture pipeline on ${p.slug}`);
-    assert.ok(p.decisions?.length >= 2, `Expected engineering decisions on ${p.slug}`);
-    assert.ok(p.challenges?.length >= 2, `Expected challenges on ${p.slug}`);
-    assert.ok(p.security?.length >= 2, `Expected security notes on ${p.slug}`);
-    assert.ok(p.results?.length >= 1, `Expected verified results on ${p.slug}`);
-    assert.ok(p.future?.length >= 2, `Expected future improvements on ${p.slug}`);
+    assert.match(p.slug, /^[a-z0-9-]+$/);
+    assert.ok(p.name && p.context, p.slug);
+    assert.ok(p.tech.length >= 4, `Expected what ${p.slug} is made with`);
     assert.ok(p.github.startsWith("https://github.com/aayush-as69/"), `Invalid GitHub URL on ${p.slug}`);
-    if (p.liveDemo) {
-      assert.ok(p.liveDemo.startsWith("https://"), `Live demo must be https on ${p.slug}`);
-    }
-    if (p.shot) {
-      const diskPath = path.join(ROOT, "public", p.shot.replace(/^\//, ""));
-      assert.ok(fs.existsSync(diskPath), `Missing screenshot file: ${diskPath}`);
-    }
+    if (p.liveDemo) assert.ok(p.liveDemo.startsWith("https://"), `Live demo must be https on ${p.slug}`);
+    assert.ok(p.shotWidth && p.shotHeight, `No screenshot size on ${p.slug}`);
+    assert.ok(fs.existsSync(path.join(ROOT, "public", p.shot)), `Missing screenshot: ${p.shot}`);
   }
 });
 
-test("every project has its own card artwork and description", () => {
+test("every project has its own card artwork", () => {
   const artwork = projects.map(({ slug }) => {
     const file = path.join(ROOT, "public/cards", `${slug}.webp`);
     assert.ok(fs.existsSync(file), `No card artwork for ${slug}`);
-    assert.ok(descriptions[slug], `No card description for ${slug}`);
     return fs.readFileSync(file).toString("base64");
   });
   assert.equal(new Set(artwork).size, projects.length, "Two projects share the same artwork");
 });
 
-test("résumé project links resolve to existing case studies", () => {
+test("résumé project links lead to a project page", () => {
   const slugs = new Set(projects.map(({ slug }) => slug));
   for (const { slug } of resumeData.projects) {
     assert.ok(slugs.has(slug), `Missing résumé project: ${slug}`);

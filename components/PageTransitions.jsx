@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 const NAME = "project-card";
 
-// Opening a case study carries the project's card across to the next page. Browsers without
+// Opening a project carries its card across to the next page. Browsers without
 // view transitions, and people who prefer less motion, just get the normal navigation.
 export default function PageTransitions() {
   const router = useRouter();

@@ -37,7 +37,7 @@ export default function Drift({ children }) {
     <section className={styles.panel} aria-label="Landing pages">
       <div ref={frame} className={styles.window} data-still={paused || !onScreen} onFocus={reveal} onScroll={resetScroll}>{children}</div>
       <div className={styles.foot}>
-        <p>Pick a landing page to read its case study.</p>
+        <p>Pick one to read about it.</p>
         <button type="button" aria-label={paused ? "Play" : "Pause"} onClick={() => setPaused(!paused)}>
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d={paused ? "M5 2.5v11l8.5-5.5z" : "M4 3h2.6v10H4zM9.4 3H12v10H9.4z"} />

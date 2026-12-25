@@ -18,7 +18,6 @@
 /* The five main projects */
 .main { grid-template: "card head" "text text" "facts facts" / 92px minmax(0, 1fr); gap: 14px 18px; margin-top: 26px; padding-top: 26px; }
 .main h2 { font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 600; letter-spacing: -.055em; }
-.question { margin-top: 8px; font: 400 clamp(1.4rem, 2.5vw, 1.95rem)/1.1 var(--question); }
 
 /* The rest, in a tighter list */
 .others { margin-top: 34px; padding-bottom: 0; border: 0; }
@@ -27,8 +26,6 @@
 .other { grid-template: "card head" "text text" "facts facts" / 56px minmax(0, 1fr); gap: 8px 16px; padding-block: 18px; }
 .other .head { align-self: center; }
 .other h3 { font-size: 1.42rem; font-weight: 600; letter-spacing: -.038em; }
-
-.stack { font-size: .88rem; }
 
 @media (min-width: 720px) {
   .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }

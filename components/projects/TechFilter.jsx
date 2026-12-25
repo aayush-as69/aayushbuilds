@@ -53,10 +53,10 @@ export function Row({ uses, className, children }) {
   return <li className={`archive-row ${className}`} hidden={Boolean(choice) && !uses.includes(choice)}>{children}</li>;
 }
 
-// A project's stack, with the chosen technology marked so it's clear why the project is listed.
-export function Stack({ entries }) {
+// What a project is made with, with the chosen technology marked so it's clear why the project is listed.
+export function Stack({ names }) {
   const choice = useContext(Choice);
-  return entries.map(({ label, name }, index) => (
-    <Fragment key={label}>{index > 0 && ", "}{name === choice ? <mark className={styles.match}>{label}</mark> : label}</Fragment>
+  return names.map((name, index) => (
+    <Fragment key={name}>{index > 0 && ", "}{name === choice ? <mark className={styles.match}>{name}</mark> : name}</Fragment>
   ));
 }

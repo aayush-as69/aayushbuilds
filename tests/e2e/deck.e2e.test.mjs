@@ -6,7 +6,6 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { projects } from "../../data/projects.js";
-import { questions } from "../../data/questions.js";
 import { launchBrowser } from "../../scripts/launch-browser.mjs";
 
 const require = createRequire(import.meta.url);
@@ -176,7 +175,7 @@ test("a card at the side comes to the front when clicked", async (t) => {
   assert.equal(await settled(deck), first);
 });
 
-test("the front card opens its case study, and going back finds the deck where it was", async (t) => {
+test("the front card opens its project, and going back finds the deck where it was", async (t) => {
   const deck = await openDeck(t);
   await deck.deck.getByRole("button", { name: "Next project" }).click();
   assert.equal(await settled(deck), second);
@@ -206,21 +205,6 @@ test("on a phone, swipes turn the deck and vertical swipes still scroll the page
   assert.deepEqual(deck.problems, []);
 });
 
-test("projects with a tool on the page link to it", async (t) => {
-  const { page, deck } = await openDeck(t);
-  const tools = questions.map(({ slug }) => slug);
-  for (const { slug, name } of projects) {
-    await deck.getByRole("button", { name, exact: true, pressed: true }).waitFor();
-    const link = deck.getByRole("link", { name: "Try it" });
-    assert.equal(await link.count(), tools.includes(slug) ? 1 : 0, slug);
-    if (tools.includes(slug)) {
-      assert.equal(await link.getAttribute("href"), `#${slug}`);
-      assert.equal(await page.locator(`#${slug}`).count(), 1, `Nothing on the page has the id ${slug}`);
-    }
-    await deck.getByRole("button", { name: "Next project" }).press("Enter");
-  }
-});
-
 test("works without JavaScript, and holds still when motion is reduced", async (t) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
   t.after(() => context.close());
@@ -230,7 +214,7 @@ test("works without JavaScript, and holds still when motion is reduced", async (
   const places = [];
   for (const card of await plain.locator("#collection [role=group] button").all()) places.push(Math.round((await middle(card)).x));
   assert.equal(new Set(places).size, 5, `The cards are not fanned out: ${places}`);
-  assert.ok(await plain.getByRole("link", { name: `Read case study for ${first}` }).isVisible());
+  assert.ok(await plain.locator("#collection").getByRole("link", { name: `Read more about ${first}` }).isVisible());
 
   const deck = await openDeck(t, { reducedMotion: "reduce" });
   const moving = () => deck.cards.evaluate((stage) => stage.getAnimations({ subtree: true }).length);
@@ -265,7 +249,7 @@ test("every page shares a picture of its card, small enough for WhatsApp", async
   t.after(() => page.close());
   const content = (property) => page.locator(`meta[property="${property}"]`).getAttribute("content");
   const seen = new Set();
-  for (const route of ["/", "/evidence", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
+  for (const route of ["/", "/projects", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
     await page.goto(`${BASE_URL}${route}`);
     assert.match(await content("og:image:alt"), /Aayush Singh/, route);
     const { pathname, search } = new URL(await content("og:image"));

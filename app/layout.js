@@ -13,7 +13,7 @@ const instrument = localFont({
   variable: "--font-instrument",
 });
 
-// Questions are set in an italic from the 1670s; card titles use its upright.
+// An italic from the 1670s for the last heading on the homepage. Card titles use its upright.
 const question = localFont({
   src: "../public/fonts/double-pica-italic.woff2",
   weight: "400",
@@ -32,7 +32,7 @@ const questionRoman = localFont({
 });
 
 const title = "Aayush Singh · Software Developer";
-const description = "Aayush Singh is a Computer Science student who builds tools that show their evidence. Try the rule behind five of his projects, and check each claim at its source.";
+const description = "Aayush Singh is a Computer Science student in Greater Noida who builds web apps and AI tools. See his projects, what each one does and how it was built.";
 
 export const viewport = { themeColor: "#F7F6F2" };
 

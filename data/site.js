@@ -39,8 +39,6 @@ export const spokenLanguages = ["English", "Hindi"];
 export const interests = [
   "Hackathons and entrepreneurship challenges",
   "Weekend side projects and AI experiments",
-  "Reading web novels, manga and sci-fi",
-  "Gaming",
 ];
 
 export const experience = [

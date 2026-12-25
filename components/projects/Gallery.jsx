@@ -10,7 +10,7 @@ function Column({ projects }) {
     <ul className={styles.track}>
       {[false, true].flatMap((copy) => projects.map(({ slug, name, shot, shotWidth = 1200, shotHeight = 750 }) => (
         <li key={`${slug}-${copy}`} className={copy ? styles.copy : undefined} aria-hidden={copy || undefined}>
-          <Link className={styles.card} href={`/projects/${slug}`} tabIndex={copy ? -1 : undefined} aria-label={`${name} case study`}>
+          <Link className={styles.card} href={`/projects/${slug}`} tabIndex={copy ? -1 : undefined} aria-label={name}>
             <Image src={shot} alt="" width={shotWidth} height={shotHeight} sizes="(min-width: 1250px) 260px, (min-width: 720px) 23vw, 44vw" />
             <span className={styles.name}>{name} <Arrow direction="right" /></span>
           </Link>

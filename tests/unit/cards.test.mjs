@@ -4,7 +4,6 @@ import fs from "node:fs";
 
 import { numeral } from "../../data/cards.js";
 import { projects } from "../../data/projects.js";
-import { questions } from "../../data/questions.js";
 
 const file = (path) => fs.readFileSync(new URL(`../../${path}`, import.meta.url));
 const slugs = [...projects.map(({ slug }) => slug), "star"];
@@ -33,11 +32,8 @@ test("share images have a readable copy of every card", () => {
 });
 
 // The licence reserves the name "IM Fell" for the original fonts, so these copies go by another one.
-test("share image fonts keep their own names and can set every title", () => {
-  for (const style of ["Roman", "Italic"]) {
-    const name = [...`Collection ${style}`].map((letter) => `\0${letter}`).join("");
-    assert.ok(file(`assets/fonts/collection-${style.toLowerCase()}.ttf`).includes(name, 0, "latin1"), style);
-  }
-  const lines = [...questions.map(({ question }) => question), ...projects.flatMap(({ name, tagline }) => [name, tagline])];
-  for (const line of lines) assert.match(line, /^[A-Za-zé0-9 !&'(),./:;?–—‘’“”-]+$/, "The card fonts have no glyph for part of this title");
+test("the share image font keeps its own name and can set every title", () => {
+  const name = [..."Collection Roman"].map((letter) => `\0${letter}`).join("");
+  assert.ok(file("assets/fonts/collection-roman.ttf").includes(name, 0, "latin1"));
+  for (const line of projects.flatMap((project) => [project.name, project.tagline])) assert.match(line, /^[A-Za-zé0-9 !&'(),./:;?–—‘’“”-]+$/, "The card fonts have no glyph for part of this title");
 });
