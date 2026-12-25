@@ -147,6 +147,7 @@ Every card is frozen until it comes to the front, where it thaws and its own pic
 - `living.js` has what each card does, and `weather.js` all the snow. A test checks that every project has its own animation.
 - Browsers without 3D get a picture of the globe with the same snow falling on it. After changing a card or the look, draw those pictures again with `node scripts/draw-pictures.mjs winter`.
 - `public/editions/winter/frost.webp` holds four things the cards need side by side: frost, cracks, the broken plates of ice, and one tooth and one spoke of FlowForge’s gear.
+- “Shake the globe” sets off a storm: `weather.js` throws up the snow that lies on the table, and `blizzard()` in `shaders.js` adds thousands of finer flakes in the glass.
 - `app/winter.css` has the rest of the page. **Animate snowfall** in Editions stops the snow and everything that moves by itself. Reduced motion keeps it all still and hides the shake button.
 
 The festival dates in `data/editions.js` cover 2026–2028. For later years add the dates for [Rangwali Holi](https://www.drikpanchang.com/festivals/holi/festivals-holi-rangwali.html?geoname-id=7279746) and [Lakshmi Puja](https://www.drikpanchang.com/festivals/lakshmipuja/festivals-lakshmipuja-timings.html?geoname-id=7279746) in Noida, then check the boundaries in `tests/unit/editions.test.mjs`.
