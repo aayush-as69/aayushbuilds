@@ -9,10 +9,15 @@ export const projects = [
     category: "AI Agents · Business Automation",
     context: "Solo build · Homingo Hackathon",
     tagline: "Automate the function, not just the task",
+    short: {
+      problem: "Buying anything at work means checking the vendor, the budget and the rules, and it isn’t safe to let an AI approve the spending.",
+      built: "An app that carries a purchase from a plain-English request to a checked invoice, and stops for a person whenever the limits say so.",
+      result: "The live demo handles five kinds of request, from purchases to IT access, and it never pays a vendor by itself.",
+    },
     summary:
       "End-to-end business workflow engine where AI gathers context and deterministic policy code controls autonomy, approvals, and spend.",
     problem:
-      "Point automations handle isolated prompts while humans still bridge intake, vendor checks, policy evaluation, exception handling, and ERP posting — and granting an LLM direct execution authority over financial approvals is unsafe.",
+      "Point automations handle isolated prompts while humans still bridge intake, vendor checks, policy evaluation, exception handling, and ERP posting. Granting an LLM direct execution authority over financial approvals is unsafe.",
     solution:
       "FlowForge models entire business functions as durable, resumable workflows on a single PostgreSQL-backed engine. Procurement and Company Sourcing run as native handlers while Expense Approval, IT Access, and Invoice Processing ship as pure Workflow Builder data specs.",
     description:
@@ -104,7 +109,7 @@ export const projects = [
     shotWidth: 1440,
     shotHeight: 900,
     reflection:
-      "The sharpest lesson in FlowForge is that reliability in agentic apps has very little to do with prompt phrasing — it comes from conditional UPDATE locks, idempotency ledgers keyed by step and arguments, credit caps checked before spend, and deterministic code owning every threshold and approval boundary.",
+      "The sharpest lesson in FlowForge is that reliability in agentic apps has very little to do with prompt phrasing. It comes from conditional UPDATE locks, idempotency ledgers keyed by step and arguments, credit caps checked before spend, and deterministic code owning every threshold and approval boundary.",
   },
   {
     name: "AnnSetu",
@@ -112,6 +117,11 @@ export const projects = [
     category: "Full-Stack · Food Rescue",
     context: "Team STARTEND (team of four) · Backend and infrastructure · Winter Hacks",
     tagline: "Surplus food, matched to shelters and confirmed on arrival",
+    short: {
+      problem: "A wedding dinner can end at 10 pm with trays of good food left over, and finding it a home means ringing one shelter after another.",
+      built: "Four of us built an app that matches leftover food to shelters and sends a volunteer once one accepts; I worked on backend and infrastructure.",
+      result: "The live demo follows a made-up wedding: 150 meals go to two shelters, one volunteer cancels, and both deliveries still get confirmed.",
+    },
     summary:
       "Matches surplus event food with nearby shelters, sends a volunteer once a shelter accepts, and counts only the meals that shelter confirms.",
     problem:
@@ -208,6 +218,11 @@ export const projects = [
     category: "AI · Knowledge Transfer",
     context: "Solo build · CodeFrontier Hackathon (Round 2)",
     tagline: "Evidence-backed project knowledge transfer",
+    short: {
+      problem: "When someone leaves a project, the reasons behind its decisions leave with them.",
+      built: "A tool that gathers notes, chats and tasks into one handover, links every claim to the words behind it, and publishes nothing until a person approves.",
+      result: "The demo is live, and in my test without AI it found all 8 facts in notes and tasks but none of the 9 in chats.",
+    },
     summary:
       "Every claim in a handover links to its source quote, is checked mechanically and labelled, and waits for human approval before release.",
     problem:
@@ -297,7 +312,7 @@ export const projects = [
     shotWidth: 1440,
     shotHeight: 900,
     reflection:
-      "Handover began with research — five survey and eight interview responses before writing code — so the workflow matched real team transitions. The rule I carried forward is that AI can propose a claim, but only a person should publish it. Next time, I would put the workflow in front of someone outside the project much earlier: a handoff tool has to make sense to someone with zero prior context.",
+      "Handover began with research, five survey and eight interview responses before writing code, so the workflow matched real team transitions. The rule I carried forward is that AI can propose a claim, but only a person should publish it. Next time, I would put the workflow in front of someone outside the project much earlier: a handoff tool has to make sense to someone with zero prior context.",
   },
   {
     name: "BriefReady",
@@ -305,8 +320,13 @@ export const projects = [
     category: "AI · Client Intake",
     context: "Solo build · CodeAstra Hackathon (Round 2)",
     tagline: "From vague client request to honest brief",
+    short: {
+      problem: "Clients ask for something “modern” on a “flexible budget”, and guessing what they meant causes trouble once the work has started.",
+      built: "A tool that splits a client’s message into settled, vague and missing, then turns the gaps into questions to send back.",
+      result: "It passes all 693 of its checks and has a live demo, but those checks use made-up messages, not real clients.",
+    },
     summary:
-      "Sorts messy client messages into Confirmed, Unclear, and Missing — where every confirmed point quotes the client's own words.",
+      "Sorts messy client messages into Confirmed, Unclear, and Missing, where every confirmed point quotes the client's own words.",
     problem:
       "Client inquiries arrive full of undefined adjectives ('modern', 'ASAP', 'flexible budget') and missing scope boundaries. Typical AI brief generators invent plausible answers to fill gaps, hiding unresolved risks until development is already underway.",
     solution:
@@ -399,8 +419,13 @@ export const projects = [
     name: "BrandGuard",
     slug: "brandguard",
     category: "AI · Brand Governance",
-    context: "Team STARTEND · CodeTitan Hackathon (Round 2)",
+    context: "Solo build · CodeTitan Hackathon (Round 2)",
     tagline: "Brand consistency, grounded in evidence",
+    short: {
+      problem: "Brand rules live in scattered PDFs and reviewers’ opinions, so off-brand words and unapproved claims slip through before a launch.",
+      built: "A review app that checks words and images against a brand’s own rules, shows which rule was broken, and leaves approval to a second person.",
+      result: "In the live demo you can walk a made-up coffee brand’s draft from first finding to sign-off, with 311 automated tests behind it.",
+    },
     summary:
       "Deterministic rules, pixel-level image checks, and a rule-verified AI judge with human sign-off for brand reviews.",
     problem:
@@ -487,7 +512,7 @@ export const projects = [
     shotWidth: 1440,
     shotHeight: 900,
     reflection:
-      "BrandGuard's deterministic core made it easy to write strict regression tests for rules, checked rewrites, and pixel measurements. Deploying the live Brewline Coffee demo on Render turned out to be just as valuable — letting visitors walk a draft from finding to sign-off in the browser instead of cloning locally.",
+      "BrandGuard's deterministic core made it easy to write strict regression tests for rules, checked rewrites, and pixel measurements. Deploying the live Brewline Coffee demo on Render turned out to be just as valuable, letting visitors walk a draft from finding to sign-off in the browser instead of cloning locally.",
   },
   {
     name: "MaskChat",
@@ -495,14 +520,19 @@ export const projects = [
     category: "Full-Stack · Social Good",
     context: "Team leader, team of four · College mini project",
     tagline: "Privacy-first peer mentorship for campus communities",
+    short: {
+      problem: "Students often don’t ask seniors for help because it means showing who they are, but open anonymous chats bring spam and abuse.",
+      built: "I led the team of four that built a chat app where students ask mentors for help under an alias, and an admin approves every mentor first.",
+      result: "It’s a working prototype with a live demo, though we haven’t tried it with real students yet.",
+    },
     summary:
       "Anonymous real-time mentorship matching students with verified senior mentors without exposing personal identities.",
     problem:
-      "Students often avoid asking academic or career questions when reaching out to seniors exposes their real name and profile — while open anonymous chats invite impersonation, spam, and unmoderated abuse.",
+      "Students often avoid asking academic or career questions when reaching out to seniors exposes their real name and profile, while open anonymous chats invite impersonation, spam, and unmoderated abuse.",
     solution:
       "MaskChat separates internal identity from each user's stable public alias on the server, verifies mentors via admin-reviewed institutional ID uploads, dispatches requests across a persisted matching queue (top 3 ranked mentors simultaneously), and runs real-time Socket.IO chat behind strict membership and content checks.",
     description:
-      "A MERN-stack platform (React 19, Vite, Express, MongoDB, Socket.IO) engineered around the server as the trust boundary — supporting 1:1 mentoring, group sessions, institution-scoped forums, moderation evidence views, and optional Prometheus metrics.",
+      "A MERN-stack platform (React 19, Vite, Express, MongoDB, Socket.IO) engineered around the server as the trust boundary, supporting 1:1 mentoring, group sessions, institution-scoped forums, moderation evidence views, and optional Prometheus metrics.",
     highlights: [
       "Identity separation: stable anonymous aliases in chat while real profiles remain strictly server-side",
       "Persisted matching queue ranks mentors by institution, topic, language, and weekly slots, offering requests to top 3 mentors simultaneously",
@@ -588,6 +618,11 @@ export const projects = [
     category: "AI · Civic Tech",
     context: "Team BitBenders (Backend Lead) · HackBase HackDays Ed. 2",
     tagline: "Civic complaints, triaged by AI and checked by a trust layer",
+    short: {
+      problem: "Complaints to a city arrive incomplete, duplicated or at the wrong desk, and an AI left alone could send an urgent one astray.",
+      built: "An app for reporting city problems where AI only suggests a department, fixed checks vet it, and a person takes unsure cases; I led the backend.",
+      result: "It’s a working prototype with 28 automated tests that runs on your own computer, and it isn’t online yet.",
+    },
     summary:
       "Routes citizen text, voice, photo, and GPS reports to wards and departments through a server-side AI trust layer.",
     problem:
@@ -595,7 +630,7 @@ export const projects = [
     solution:
       "TerraSync treats Gemini strictly as an advisory recommender. Citizens submit complaints via text or browser voice with GPS and photos; Flask validates AI classifications against live database categories, departments, confidence gates, and duplicates before auto-routing, while low-confidence items drop cleanly to human triage.",
     description:
-      "A Flask and MySQL 8 civic operations platform built with Team BitBenders — spanning citizen reporting, optional ward polygon matching, supervisor command maps, field repair verification, SLA escalation workers, and a community feed that leaves out personal details.",
+      "A Flask and MySQL 8 civic operations platform built with Team BitBenders, spanning citizen reporting, optional ward polygon matching, supervisor command maps, field repair verification, SLA escalation workers, and a community feed that leaves out personal details.",
     highlights: [
       "Server-side AI trust policy checks schema, live DB categories/departments, duplicate signals, and confidence thresholds before auto-routing",
       "Three-tier resilience: primary Gemini model -> fallback Gemini model -> deterministic local fallback so a report is still filed when AI is down",
@@ -677,14 +712,19 @@ export const projects = [
     name: "Mentiq",
     slug: "mentiq",
     category: "AI · Adaptive EdTech",
-    context: "Independent Full-Stack EdTech Build",
+    context: "Independent project",
     tagline: "A private study app that runs on your own computer",
+    short: {
+      problem: "A chatbot will answer the question, but it won’t remember what you got wrong yesterday or spot the mistake you keep making.",
+      built: "A study app that marks answers without AI, remembers weak spots and picks what to practise next, all on the student’s own computer.",
+      result: "It comes with 18 study packs, from Class 10 Physics to B.Tech subjects, but you have to install it to see it work.",
+    },
     summary:
       "Local-first study app with installable course packs, a deterministic learner model, misconception detection, and spaced repetition.",
     problem:
       "Generic AI chat tutors give students answers without remembering what concepts they missed yesterday or diagnosing systematic mistakes like sign errors or unit conversion slips.",
     solution:
-      "Mentiq isolates pedagogical state in a pure, deterministic JavaScript engine (src/engine) tracking mastery, difficulty calibration, and spaced repetition intervals across 18 bundled study packs, from Class 10 Physics to B.Tech subjects, plus named misconceptions in the packs that define them — keeping AI strictly as an optional enhancement. It runs on the student's own computer with no login.",
+      "Mentiq isolates pedagogical state in a pure, deterministic JavaScript engine (src/engine) tracking mastery, difficulty calibration, and spaced repetition intervals across 18 bundled study packs, from Class 10 Physics to B.Tech subjects, plus named misconceptions in the packs that define them, keeping AI strictly as an optional enhancement. It runs on the student's own computer with no login.",
     description:
       "A Next.js 16 and React 19 application on embedded PostgreSQL (PGlite) with Drizzle, covering adaptive practice, timed mock exams, notes and documents, revision, and a tutor that works offline when no LLM API key is configured.",
     highlights: [
@@ -768,8 +808,13 @@ export const projects = [
     name: "ExceptionPilot",
     slug: "exceptionpilot",
     category: "Full-Stack · Finance Ops",
-    context: "Independent Finance Workflow System",
+    context: "Independent project",
     tagline: "Explainable invoice exception management",
+    short: {
+      problem: "When an invoice doesn’t match its order, the answer is scattered across spreadsheets and emails, and mistakes end up being paid.",
+      built: "A workspace that compares an order with its delivery and invoice, shows the policy that applies, and needs a second person to approve.",
+      result: "It’s a working demonstration you run yourself; it never releases a payment, and there’s no hosted demo yet.",
+    },
     summary:
       "Matches POs, invoices, and goods receipts with deterministic risk factors, version-aware policy retrieval, and an append-only audit trail.",
     problem:
@@ -846,14 +891,19 @@ export const projects = [
     shotWidth: 1200,
     shotHeight: 675,
     reflection:
-      "The three-way matching gets the attention, but the part I'd defend hardest is the append-only audit trail, single-use approvals, and separation of duties — they're what make an exception decision explainable later. What I'd do differently is ship a hosted demo with seeded invoices so visitors can trace an exception without running PostgreSQL locally.",
+      "The three-way matching gets the attention, but the part I'd defend hardest is the append-only audit trail, single-use approvals, and separation of duties. They're what make an exception decision explainable later. What I'd do differently is ship a hosted demo with seeded invoices so visitors can trace an exception without running PostgreSQL locally.",
   },
   {
     name: "BharatCode Atlas",
     slug: "bharatcode-atlas",
     category: "Full-Stack · Developer Tools",
-    context: "JavaScript-only Next.js 15 Research Workspace",
+    context: "Independent project",
     tagline: "A research workspace for a 294-project build league",
+    short: {
+      problem: "When hundreds of hackathon projects come out at once, it’s hard to tell which are interesting and how they were really built.",
+      built: "A searchable guide to hackathon projects that compares them side by side, and trusts each one’s files over its own description.",
+      result: "It’s live with 294 projects, and it labels its scores as its own, never as the league’s official ones.",
+    },
     summary:
       "Search, compare, and inspect repository-level architecture signals across 294 BharatCode Build League projects.",
     problem:
@@ -930,11 +980,16 @@ export const projects = [
       "Atlas shows the evidence behind its repository signals: dependency manifests rank above file paths, which rank above README claims, and even the AI Researcher links directly to the retrieved projects behind every answer.",
   },
   {
-    name: "VoiceOps — ZentroMart",
+    name: "VoiceOps",
     slug: "voiceops",
     category: "AI · Voice & RAG",
     context: "Solo build, registered as Team BitBenders · Academic capstone",
     tagline: "Grounded customer support through text and voice",
+    short: {
+      problem: "Support chatbots sometimes invent a return policy or an order status instead of looking it up or saying they don’t know.",
+      built: "A support agent for ZentroMart, a made-up store, that answers from its documents by text or voice and checks who’s asking before sharing order details.",
+      result: "It got all 52 practice questions right, against 11 without the documents, but I tuned it on those same questions, so new ones may score lower.",
+    },
     summary:
       "Retrieval-grounded support agent that answers from the store's policy documents, verifies callers before sharing order details, and integrates Gnani.ai speech.",
     problem:
@@ -1017,8 +1072,13 @@ export const projects = [
     name: "Meetloop",
     slug: "meetloop",
     category: "AI Agents · Productivity",
-    context: "Time-Boxed 4-Hour Hackathon Prototype",
+    context: "Hackathon prototype, built in four hours",
     tagline: "Meeting transcripts into confirmed execution",
+    short: {
+      problem: "Tasks people agree to in a meeting get lost in the notes, and tools that post them automatically fill the tracker with mistakes.",
+      built: "A tool I made in four hours that finds decisions and tasks in a meeting transcript, and posts a task only once someone approves it.",
+      result: "It’s a working prototype for your own computer, and it still finds tasks with no AI connected.",
+    },
     summary:
       "Extracts decisions, owners, and deadlines from spoken transcripts, flags contradictions with past meetings, and files GitHub issues only after explicit sign-off.",
     problem:
@@ -1109,9 +1169,9 @@ export const moreRepos = [
     liveDemo: null,
   },
   {
-    name: "vibex",
+    name: "VibeX Shield",
     description:
-      "VibeX Shield — explainable deterministic cyber-safety scanner for suspicious links, scam messages, and risky code + MV3 extension.",
+      "An explainable, deterministic cyber-safety scanner for suspicious links, scam messages, and risky code + MV3 extension.",
     tech: ["Next.js 16", "React 19", "JavaScript", "node:test"],
     github: "https://github.com/aayush-as69/vibex",
     liveDemo: "https://vibex-olive-pi.vercel.app/",
@@ -1133,15 +1193,15 @@ export const moreRepos = [
     liveDemo: null,
   },
   {
-    name: "terrasync",
+    name: "TerraSync",
     description:
-      "Gemini-assisted civic reporting with a server-side AI trust layer and row-locked MySQL workers — HackBase HackDays (Ed. 2).",
+      "Gemini-assisted civic reporting with a server-side AI trust layer and row-locked MySQL workers, for HackBase HackDays (Ed. 2).",
     tech: ["Python", "Flask", "MySQL", "Gemini", "Docker"],
     github: "https://github.com/aayush-as69/terrasync",
     liveDemo: null,
   },
   {
-    name: "civicsync",
+    name: "CivicSync",
     description:
       "Municipal operations platform that grew out of TerraSync: complaint intake, work orders, SLA tracking, and ward maps, with Gemini triage and a rule-based fallback. The demo runs on sample data.",
     tech: ["Python", "Flask", "MySQL", "Gemini", "Docker"],
@@ -1149,7 +1209,7 @@ export const moreRepos = [
     liveDemo: "https://civicsync-cdrs.onrender.com",
   },
   {
-    name: "maskchat",
+    name: "MaskChat, first version",
     description:
       "Original Socket.IO + PostgreSQL anonymous peer mentorship build that preceded the MaskChat MERN rebuild.",
     tech: ["JavaScript", "React", "Express", "Socket.IO", "PostgreSQL"],

@@ -1,0 +1,13 @@
+.neighbours { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid var(--line); padding-block: clamp(26px, 4vw, 44px); }
+.neighbours a { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; justify-self: start; text-decoration: none; }
+.neighbours a:last-child { flex-direction: row-reverse; justify-self: end; text-align: right; }
+.neighbours small { display: block; color: var(--muted); font-size: .9rem; }
+.neighbours strong { display: block; font-size: clamp(1.05rem, 2.6vw, 1.7rem); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.neighbours a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.card { flex: none; width: clamp(76px, 10vw, 116px); aspect-ratio: 5 / 7; transition: transform 240ms cubic-bezier(.23, 1, .32, 1); }
+
+@media (hover: hover) and (pointer: fine) {
+  .neighbours a:first-child:hover .card { transform: translateY(-4px) rotate(-3deg); }
+  .neighbours a:last-child:hover .card { transform: translateY(-4px) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .neighbours a:hover .card { transform: none; } }

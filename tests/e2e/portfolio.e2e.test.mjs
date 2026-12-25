@@ -175,23 +175,22 @@ test("each homepage tool answers its question", async (t) => {
   assert.deepEqual(await tooWide(page), []);
 });
 
-test("evidence check reads the sources and reports what it cannot find", async (t) => {
+test("evidence page checks every quote and says which one it cannot find", async (t) => {
   const page = await browser.newPage();
   t.after(() => page.close());
   const broken = evidence[0];
   await page.route("https://raw.githubusercontent.com/**", (route) => {
     const url = route.request().url();
-    const quotes = evidence.filter((item) => item !== broken && rawUrl(item) === url).sort((a, b) => a.line - b.line);
     const lines = [];
-    for (const { quote, line } of quotes) lines[line - 1] = quote;
-    route.fulfill({ body: Array.from(lines, (line) => line ?? "").join("\n"), headers: { "access-control-allow-origin": "*" } });
+    for (const item of evidence) if (item !== broken && rawUrl(item) === url) lines[item.line - 1] = item.quote;
+    route.fulfill({ body: Array.from(lines, (line) => line ?? "").join("\n") });
   });
   await open(page, `${BASE_URL}/evidence`);
-  assert.equal(await page.locator("main li q").count(), evidence.length);
-  await page.getByRole("button", { name: "Check every quote now" }).click();
-  await page.getByText(`${evidence.length - 1} of ${evidence.length} quotes found.`).waitFor();
-  assert.equal(await page.getByText("Not found", { exact: true }).count(), 1);
-  assert.equal(await page.getByText(`✓ Found on line ${evidence[1].line}`).count(), evidence.filter(({ line }) => line === evidence[1].line).length);
+  assert.equal(await page.locator("figure").count(), evidence.length);
+  await page.getByRole("button", { name: `Find all ${evidence.length} quotes on GitHub` }).click();
+  await page.getByText(`${evidence.length - 1} of ${evidence.length} found.`).waitFor();
+  assert.equal(await page.getByText("These words aren’t in the file.").count(), 1);
+  assert.equal(await page.getByText("✓ Found").count(), evidence.length - 1);
 });
 
 test("archive, every case-study URL, pagination, metadata, and missing routes", async (t) => {

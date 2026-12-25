@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import Calendar from "@/components/Calendar";
-import EvidenceCheck from "@/components/evidence/EvidenceCheck";
 import { ProfileLinks } from "@/components/Footer";
 import ProductEditions from "@/components/ProductEditions";
 import Questions from "@/components/Questions";
-import { evidence } from "@/data/evidence";
+import QuoteCheck from "@/components/QuoteCheck";
+import { filterUrl, technologies } from "@/components/projects/technologies";
+import { claims, evidence } from "@/data/evidence";
 import { projects } from "@/data/projects";
 import { education, profile, resumeData, siteUrl } from "@/data/site";
 
@@ -21,7 +22,12 @@ const person = {
   affiliation: { "@type": "CollegeOrUniversity", name: education.school },
 };
 
-const names = Object.fromEntries(projects.map(({ slug, name }) => [slug, name.split(" — ")[0]]));
+function Skill({ name }) {
+  const url = filterUrl(name);
+  if (!url) return <span>{name}</span>;
+  const { count } = technologies.find((item) => item.name === name);
+  return <Link href={url}>{name} <small>{count}<span className="unseen">{count === 1 ? " project" : " projects"}</span></small></Link>;
+}
 
 export default function Home() {
   return (
@@ -55,7 +61,7 @@ export default function Home() {
           <h2 id="evidence-heading">The same rule applies to me</h2>
           <p>You shouldn’t have to take a portfolio’s word for it. Each claim here quotes a line from one of my public repositories. The button downloads those files from GitHub and looks for every quote.</p>
         </header>
-        <EvidenceCheck items={evidence.filter(({ home }) => home)} names={names} />
+        <QuoteCheck items={claims(({ home }) => home)} />
         <Link className="text-link" href="/evidence">All {evidence.length} claims, and what you can’t check here <Arrow direction="right" /></Link>
       </section>
 
@@ -72,10 +78,13 @@ export default function Home() {
       </section>
 
       <section id="skills" className="home-section split-section" aria-labelledby="tools-heading">
-        <h2 id="tools-heading">What I work with</h2>
+        <div>
+          <h2 id="tools-heading">What I work with</h2>
+          <p className="tool-note">The numbers count the projects here that use each one. Pick one to see them.</p>
+        </div>
         <dl className="tool-list">
           {resumeData.skillCategories.map(({ name, items }) => (
-            <div key={name}><dt>{name}</dt><dd>{items.join(", ")}</dd></div>
+            <div key={name}><dt>{name}</dt><dd>{items.map((item) => <Skill key={item} name={item} />)}</dd></div>
           ))}
         </dl>
       </section>

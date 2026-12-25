@@ -2,27 +2,27 @@
 // Commits are pinned so the links keep pointing at the same text. `npm run check:evidence`
 // downloads every file and fails if a quote is not on its line.
 const repositories = {
-  flowforge: ["FlowForge", "c02679e2d28e4e1211c659b53508a132b9c6522f"],
-  annsetu: ["AnnSetu", "7b016e454cc06fd937521da37d324f20897f777e"],
-  handover: ["Handover", "dd2927c4410338cb6d5798283fad8ed6d3f741a7"],
-  briefready: ["BriefReady", "23af8730e639be699b94a092da561a95f13f04a8"],
-  brandguard: ["BrandGuard", "cc0afedf9feea2f97bb608173fc71edbcc47c390"],
-  maskchat: ["MaskChat-MERN", "4f8bd64ad31723af740fb565723bbaeb4608f323"],
-  terrasync: ["terrasync", "f14a5899c5261bc9759caab373a55f97e2656de7"],
-  mentiq: ["mentiq", "be425cf2417b3b74e5d7fce0ead26501a347b516"],
-  exceptionpilot: ["exceptionpilot", "fb00bc23b0d9b3564ca3e0e6e29e275f5715f9c8"],
-  "bharatcode-atlas": ["BharatCode-Atlas", "e1bdbd296d12154a2cc64247d45467902bc0bd8b"],
-  voiceops: ["voiceops-zentromart", "72f63b2c3df0a6a6771fb3ca7e85c11f97b251a1"],
-  meetloop: ["meet-loop", "bd14755e62405277b1ec775a78b249b4486ff92c"],
+  flowforge: { project: "FlowForge", repo: "FlowForge", commit: "c02679e2d28e4e1211c659b53508a132b9c6522f" },
+  annsetu: { project: "AnnSetu", repo: "AnnSetu", commit: "7b016e454cc06fd937521da37d324f20897f777e" },
+  handover: { project: "Handover", repo: "Handover", commit: "dd2927c4410338cb6d5798283fad8ed6d3f741a7" },
+  briefready: { project: "BriefReady", repo: "BriefReady", commit: "23af8730e639be699b94a092da561a95f13f04a8" },
+  brandguard: { project: "BrandGuard", repo: "BrandGuard", commit: "cc0afedf9feea2f97bb608173fc71edbcc47c390" },
+  maskchat: { project: "MaskChat", repo: "MaskChat-MERN", commit: "4f8bd64ad31723af740fb565723bbaeb4608f323" },
+  terrasync: { project: "TerraSync", repo: "terrasync", commit: "f14a5899c5261bc9759caab373a55f97e2656de7" },
+  mentiq: { project: "Mentiq", repo: "mentiq", commit: "be425cf2417b3b74e5d7fce0ead26501a347b516" },
+  exceptionpilot: { project: "ExceptionPilot", repo: "exceptionpilot", commit: "fb00bc23b0d9b3564ca3e0e6e29e275f5715f9c8" },
+  "bharatcode-atlas": { project: "BharatCode Atlas", repo: "BharatCode-Atlas", commit: "e1bdbd296d12154a2cc64247d45467902bc0bd8b" },
+  voiceops: { project: "VoiceOps", repo: "voiceops-zentromart", commit: "72f63b2c3df0a6a6771fb3ca7e85c11f97b251a1" },
+  meetloop: { project: "Meetloop", repo: "meet-loop", commit: "bd14755e62405277b1ec775a78b249b4486ff92c" },
 };
 
 export function sourceUrl({ slug, path, line, to }) {
-  const [repo, commit] = repositories[slug];
+  const { repo, commit } = repositories[slug];
   return `https://github.com/aayush-as69/${repo}/blob/${commit}/${path}${path.endsWith(".md") ? "?plain=1" : ""}#L${line}${to ? `-L${to}` : ""}`;
 }
 
 export function rawUrl({ slug, path }) {
-  const [repo, commit] = repositories[slug];
+  const { repo, commit } = repositories[slug];
   return `https://raw.githubusercontent.com/aayush-as69/${repo}/${commit}/${path}`;
 }
 
@@ -101,6 +101,12 @@ export const evidence = [
     path: "brandguard/workflow.py", line: 671,
   },
   {
+    slug: "brandguard",
+    claim: "I built BrandGuard on my own.",
+    quote: "The project was developed by **Aayush Singh**.",
+    path: "README.md", line: 513,
+  },
+  {
     slug: "voiceops", home: true,
     claim: "VoiceOps answered all 52 practice questions, the same ones I tuned it on, once it could read the store’s documents.",
     quote: "| Step 2: RAG, same 52 questions | 52/52 · 100% |",
@@ -149,3 +155,10 @@ export const evidence = [
     path: "README.md", line: 49,
   },
 ];
+
+// The claims a page shows, with everything the browser needs to check them.
+export function claims(wanted = () => true) {
+  return evidence.filter(wanted).map((item) => ({
+    ...item, project: repositories[item.slug].project, raw: rawUrl(item), source: sourceUrl(item),
+  }));
+}
