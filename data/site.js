@@ -1,3 +1,9 @@
+// Where the site lives. On Vercel this is whichever address the project has, so moving it needs no change here.
+const onVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || (onVercel ? `https://${onVercel}` : "https://aayushbuilds-delta.vercel.app")
+).replace(/\/$/, "");
+
 export const profile = {
   name: "Aayush Singh",
   brand: "AayushBuilds",
@@ -8,17 +14,13 @@ export const profile = {
   location: "Greater Noida, Uttar Pradesh, India",
   shortLocation: "Greater Noida, Uttar Pradesh",
   email: "aayush669.as@gmail.com",
-  portfolioDisplay: "aayushbuilds.vercel.app",
+  portfolioDisplay: siteUrl.replace(/^https?:\/\//, ""),
   github: "https://github.com/aayush-as69",
   githubHandle: "aayush-as69",
   linkedin: "https://www.linkedin.com/in/ays669",
   linkedinHandle: "ays669",
   resumePdf: "/Aayush-Singh-Resume.pdf",
 };
-
-export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://aayushbuilds.vercel.app"
-).replace(/\/$/, "");
 
 export const education = {
   degree: "Bachelor of Technology (B.Tech) in CSE",
@@ -36,6 +38,11 @@ export const education = {
 
 export const spokenLanguages = ["English", "Hindi"];
 
+// What the About section says I work with.
+export const tools = [
+  "Python", "JavaScript", "React", "Next.js", "FastAPI", "Flask", "Node.js", "PostgreSQL", "MySQL", "MongoDB", "Tailwind CSS", "Docker", "Git",
+];
+
 export const interests = [
   "Hackathons and entrepreneurship challenges",
   "Weekend side projects and AI experiments",
@@ -43,44 +50,35 @@ export const interests = [
 
 export const experience = [
   {
-    role: "Team Leader · Backend & Agent Architecture",
+    role: "Team Leader",
     org: "Team BitBenders",
-    track: "Team Leadership & Hackathons",
-    period: "HackBase HackDays (Ed. 2) · Team Builds",
     points: [
-      "Led backend and agent architecture across our team's hackathon and college projects.",
-      "TerraSync — built the Flask + MySQL backend, Gemini advisory trust policy, and row-locked SMS and escalation workers.",
-      "CivicSync — rebuilt TerraSync as a larger Flask + MySQL municipal operations app with work orders, SLA tracking, and ward maps.",
-      "MaskChat — led a college team of four building privacy-first MERN campus mentorship, with a persisted matching queue and real-time chat.",
+      "Led the team and the backend work on our hackathon and college projects.",
+      "TerraSync — led the backend of an app that sends city complaints to the right department.",
+      "CivicSync — rebuilt TerraSync as a larger app with work orders, deadlines and maps.",
+      "MaskChat — led the team of four that built an anonymous chat app for students and mentors.",
     ],
-    tags: ["Python", "Flask", "FastAPI", "MySQL", "Gemini API", "Pytest"],
   },
   {
-    role: "Independent & Hackathon Systems Builder",
-    org: "STARTEND & Personal Open Source",
-    track: "Independent Engineering",
-    period: "github.com/aayush-as69",
+    role: "Hackathon and independent projects",
+    org: "STARTEND",
     points: [
-      "FlowForge (Homingo Hackathon) — built Next.js + FastAPI procurement workflows solo, with Level 1/2/3 autonomy, Olostep price checks, Crustdata credit caps, and three-way invoice matching.",
-      "AnnSetu (Winter Hacks, team of four) — worked on backend and infrastructure for a surplus-food rescue app with row-locked meal reservations, one-time handover codes, and private S3 evidence files.",
-      "Handover (CodeFrontier Round 2) — built a FastAPI + PostgreSQL knowledge-transfer app solo with secret masking, quote checks, and Playwright E2E CI.",
-      "BriefReady (CodeAstra Round 2) — built a zero-database Flask intake verifier solo, passing 693/693 synthetic evaluation checks plus axe-core audits.",
-      "BrandGuard (CodeTitan Round 2) — built a brand review app solo with deterministic rules, Pillow/NumPy pixel checks, and Playwright browser tests.",
-      "VoiceOps — built the FastAPI TF-IDF support assistant on my own as a capstone, with caller verification before order details are shared.",
-      "Mentiq — built a local-first adaptive study app in Next.js + Drizzle.",
+      "FlowForge (Homingo Hackathon) — built on my own. It takes an office purchase from request to invoice.",
+      "AnnSetu (Winter Hacks, team of four) — worked on the backend and infrastructure of an app that brings leftover food to shelters.",
+      "Handover (CodeFrontier Round 2) — built on my own. It helps someone new take over a project.",
+      "BriefReady (CodeAstra Round 2) — built on my own. It turns a messy client message into a clear brief.",
+      "BrandGuard (CodeTitan Round 2) — built on my own. It checks adverts against a brand’s own rules.",
+      "VoiceOps — my college capstone, built on my own. It answers customer questions by text or voice.",
+      "Mentiq — a private study app that runs on the student’s own computer.",
     ],
-    tags: ["Next.js", "FastAPI", "PostgreSQL", "Docker", "Playwright", "GitHub Actions"],
   },
   {
     role: "Class Representative",
     org: "Galgotias College of Engineering and Technology",
-    track: "Campus Leadership",
-    period: "2026–Present · B.Tech CSE (2025–2029)",
     points: [
-      "Day-to-day link between faculty and the batch, helping keep communication clear in both directions.",
-      "Organise classmates around schedules, submission deadlines, and academic activities.",
+      "The day-to-day link between faculty and the batch, since 2026.",
+      "Keep classmates up to date on schedules, deadlines and academic activities.",
     ],
-    tags: ["Leadership", "Coordination", "Communication"],
   },
 ];
 

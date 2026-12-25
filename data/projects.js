@@ -1,5 +1,5 @@
-// Every project on the site, in plain words. The first list is each project's page; the main ones also
-// appear on the homepage. The technical side lives in each project's own repository.
+// Every project on the site, in plain words. The technical side lives in each project's own repository.
+// The card table on the homepage has twelve places, so a new project takes the place of an old one.
 export const projects = [
   {
     name: "FlowForge",
@@ -75,7 +75,7 @@ export const projects = [
     slug: "briefready",
     featured: true,
     context: "Solo build · CodeAstra Hackathon (Round 2)",
-    tagline: "Messy client messages, turned into clear briefs",
+    tagline: "Messy messages, turned into clear briefs",
     about: "BriefReady turns a messy client message into a clear project brief. It sorts out what’s decided, what’s vague and what’s missing, then writes the questions to send back.",
     problem: "Clients ask for something “modern” on a “flexible budget”. If you guess what they meant, the trouble starts once the work has begun.",
     steps: [
@@ -119,6 +119,7 @@ export const projects = [
   {
     name: "MaskChat",
     slug: "maskchat",
+    featured: true,
     context: "Team leader, team of four · College mini project",
     tagline: "Ask a senior, without saying who you are",
     about: "MaskChat is a chat app where students can ask seniors for help without showing who they are. I led the team of four that built it, and an admin checks every mentor first.",
@@ -272,44 +273,5 @@ export const projects = [
   },
 ];
 
+// The ones shown first on the homepage.
 export const featured = projects.filter((project) => project.featured);
-
-// Smaller or earlier work, listed under "More on GitHub" on /projects.
-export const moreRepos = [
-  {
-    name: "DemoForge",
-    description: "Turns a website, a GitHub project or a screen recording into a short demo video with captions.",
-    github: "https://github.com/aayush-as69/DemoForge",
-    liveDemo: null,
-  },
-  {
-    name: "VibeX Shield",
-    description: "Checks suspicious links, scam messages and risky code, and explains why something looks unsafe. It also works as a browser extension.",
-    github: "https://github.com/aayush-as69/vibex",
-    liveDemo: "https://vibex-olive-pi.vercel.app/",
-  },
-  {
-    name: "AegisRun",
-    description: "Runs automated coding work in a sealed-off space, tests the result and keeps a record of every step.",
-    github: "https://github.com/aayush-as69/AegisRun",
-    liveDemo: null,
-  },
-  {
-    name: "MedFlow",
-    description: "Helps a hospital plan beds, staff, equipment and transfers. It suggests an action, checks it again, and a person approves it. It uses made-up data.",
-    github: "https://github.com/aayush-as69/MedFlow",
-    liveDemo: null,
-  },
-  {
-    name: "CivicSync",
-    description: "Grew out of TerraSync. A city team can take complaints, plan the repairs, track deadlines and see it all on a map. It uses sample data.",
-    github: "https://github.com/aayush-as69/civicsync",
-    liveDemo: "https://civicsync-cdrs.onrender.com",
-  },
-  {
-    name: "MaskChat, first version",
-    description: "The original MaskChat, before we rebuilt it.",
-    github: "https://github.com/aayush-as69/maskchat",
-    liveDemo: "https://maskchat-nine.vercel.app/",
-  },
-];

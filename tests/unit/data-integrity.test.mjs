@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { projects, moreRepos } from "../../data/projects.js";
+import { projects } from "../../data/projects.js";
 import { profile, experience, entries, resumeData } from "../../data/site.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -39,6 +39,7 @@ test("every project has its own page, links and screenshot", () => {
     if (p.liveDemo) assert.ok(p.liveDemo.startsWith("https://"), `Live demo must be https on ${p.slug}`);
     assert.ok(p.shotWidth && p.shotHeight, `No screenshot size on ${p.slug}`);
     assert.ok(fs.existsSync(path.join(ROOT, "public", p.shot)), `Missing screenshot: ${p.shot}`);
+    assert.ok(fs.existsSync(path.join(ROOT, "public/laptops", `${p.slug}.webp`)), `Run node scripts/draw-pictures.mjs ${p.slug}`);
   }
 });
 
@@ -58,7 +59,7 @@ test("résumé project links lead to a project page", () => {
   }
 });
 
-test("profile, experience, entries, and secondary repos are well-formed", () => {
+test("profile, experience and entries are well-formed", () => {
   assert.equal(profile.email, "aayush669.as@gmail.com");
   assert.ok(profile.github.startsWith("https://github.com/"));
   assert.ok(profile.linkedin.startsWith("https://www.linkedin.com/"));
@@ -69,8 +70,11 @@ test("profile, experience, entries, and secondary repos are well-formed", () => 
     const slug = link.match(/^\/projects\/([\w-]+)$/)?.[1];
     assert.ok(slug ? projects.some((item) => item.slug === slug) : link.startsWith("https://github.com/"), `Broken link: ${link}`);
   }
-  assert.ok(moreRepos.length >= 4);
-  for (const r of moreRepos) {
-    assert.ok(r.github.startsWith("https://github.com/"));
-  }
+});
+
+test("links in the résumé PDF work away from the site", () => {
+  const file = fs.readFileSync(path.join(ROOT, "public/Aayush-Singh-Resume.pdf"), "latin1");
+  const links = [...file.matchAll(/\/URI \(([^)]*)\)/g)].map(([, link]) => link);
+  for (const { slug } of resumeData.projects) assert.ok(links.some((link) => link.endsWith(`/projects/${slug}`)), `No link to ${slug}`);
+  for (const link of links) assert.match(link, /^(https:\/\/(?!localhost|127\.)|mailto:)/, `Run node scripts/generate-resume-pdf.mjs: ${link}`);
 });

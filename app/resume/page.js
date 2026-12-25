@@ -20,10 +20,11 @@ function Point({ text }) {
 
 export default function ResumePage() {
   return (
-    <main id="main" tabIndex={-1} className="shell resume">
+    <main id="main" tabIndex={-1}>
+      <div className="shell">
       <header className="page-intro no-print resume-intro">
         <h1>Résumé</h1>
-        <div className="hero-actions">
+        <div className="actions">
           <a className="button" href={profile.resumePdf} download>Download PDF <Arrow direction="down" /></a>
           <PrintResumeButton />
         </div>
@@ -105,7 +106,7 @@ export default function ResumePage() {
         </div>
       </article>
 
-      <section id="experience" className="split-section home-section no-print" aria-labelledby="experience-heading">
+      <section id="experience" className="split section no-print" aria-labelledby="experience-heading">
         <h2 id="experience-heading">Experience</h2>
         <ul className="repo-list">
           {experience.map(({ org, role, points }) => (
@@ -113,7 +114,7 @@ export default function ResumePage() {
           ))}
         </ul>
       </section>
-      <section id="entries" className="split-section home-section no-print" aria-labelledby="entries-heading">
+      <section id="entries" className="split section no-print" aria-labelledby="entries-heading">
         <h2 id="entries-heading">Hackathons and coursework</h2>
         <ul className="entry-list">
           {entries.map(({ event, project, note, link }) => (
@@ -125,6 +126,7 @@ export default function ResumePage() {
           ))}
         </ul>
       </section>
+      </div>
     </main>
   );
 }

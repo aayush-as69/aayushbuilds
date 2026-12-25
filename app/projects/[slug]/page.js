@@ -1,8 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
-import ProjectPreview from "@/components/ProjectPreview";
 import Neighbours from "@/components/projects/Neighbours";
 import { numeral } from "@/data/cards";
 import { projects } from "@/data/projects";
@@ -27,14 +27,14 @@ export async function generateMetadata({ params }) {
 function Header({ project: { slug, name, about, github, liveDemo, context, tech } }) {
   return (
     <header className={styles.header}>
-      <Link className={`text-link ${styles.back}`} href="/projects"><Arrow direction="left" /> All projects</Link>
+      <Link className={`text-link ${styles.back}`} href="/projects"><Arrow direction="left" /> All work</Link>
       <h1>{name}</h1>
       <div className={styles.card} data-card={slug} style={{ viewTransitionName: "project-card" }} aria-hidden="true">
         <Engraving slug={slug} name={name} />
       </div>
       <div className={styles.lead}>
         <p>{about}</p>
-        <div className={styles.actions}>
+        <div className={`actions ${styles.actions}`}>
           {liveDemo && <a className="button" href={liveDemo} aria-label={`${name} live demo`}>Live demo <Arrow /></a>}
           <a className={liveDemo ? "text-link" : "button"} href={github} aria-label={`${name} on GitHub`}>GitHub <Arrow /></a>
         </div>
@@ -67,42 +67,50 @@ export default async function ProjectPage({ params }) {
   };
 
   return (
-    <main id="main" tabIndex={-1} className="shell">
+    <main id="main" tabIndex={-1}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <article className={styles.article}>
-        <Header project={project} />
-        <ProjectPreview project={project} sizes="(min-width: 1250px) 1120px, 92vw" />
+        <div className="shell"><Header project={project} /></div>
 
-        <section className={styles.words} aria-labelledby="problem-heading">
-          <h2 id="problem-heading">The problem</h2>
-          <p>{problem}</p>
-        </section>
+        <div className={styles.picture}>
+          <Image
+            src={`/laptops/${slug}.webp`} alt={`${name} open on a laptop`} width={1600} height={1000} sizes="(min-width: 1000px) 960px, 100vw" priority
+            data-picture={slug} style={{ viewTransitionName: "project-picture" }}
+          />
+        </div>
 
-        <section aria-labelledby="steps-heading">
-          <h2 id="steps-heading">How it works</h2>
-          <ol className={styles.steps}>
-            {steps.map(({ title, text }, step) => (
-              <li key={title}>
-                <span className={styles.number} aria-hidden="true">{numeral(step + 1)}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <div className={`shell ${styles.story}`}>
+          <section className="split copy" aria-labelledby="problem-heading">
+            <h2 id="problem-heading">The problem</h2>
+            <p>{problem}</p>
+          </section>
 
-        <section className={styles.words} aria-labelledby="learned-heading">
-          <h2 id="learned-heading">What I learned</h2>
-          <p>{learned}</p>
-        </section>
+          <section aria-labelledby="steps-heading">
+            <h2 id="steps-heading">How it works</h2>
+            <ol className={styles.steps}>
+              {steps.map(({ title, text }, step) => (
+                <li key={title}>
+                  <span className={styles.number} aria-hidden="true">{numeral(step + 1)}</span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-        <section className={styles.words} aria-labelledby="now-heading">
-          <h2 id="now-heading">Where it is now</h2>
-          <p>{now}</p>
-        </section>
+          <section className="split copy" aria-labelledby="learned-heading">
+            <h2 id="learned-heading">What I learned</h2>
+            <p>{learned}</p>
+          </section>
+
+          <section className="split copy" aria-labelledby="now-heading">
+            <h2 id="now-heading">Where it is now</h2>
+            <p>{now}</p>
+          </section>
+        </div>
       </article>
 
-      <Neighbours previous={projects.at(index - 1)} next={projects[(index + 1) % projects.length]} />
+      <div className="shell"><Neighbours previous={projects.at(index - 1)} next={projects[(index + 1) % projects.length]} /></div>
     </main>
   );
 }

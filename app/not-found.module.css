@@ -1,7 +1,6 @@
 .page { display: grid; gap: 8px clamp(24px, 6vw, 80px); align-content: center; min-height: 62vh; padding-bottom: var(--section-space); }
 .card {
-  order: -1; width: 148px; aspect-ratio: 5 / 7; margin: 40px 0 0 6px; border-radius: 5% / 3.6%;
-  box-shadow: 0 1px 2px #0005, 0 14px 28px -8px #0008; transform: rotate(-4deg);
+  order: -1; width: 148px; aspect-ratio: 5 / 7; margin: 40px 0 0 6px; transform: rotate(-4deg);
 }
 .page h1 { max-width: 8ch; }
 .page header { padding-block: 28px 0; }

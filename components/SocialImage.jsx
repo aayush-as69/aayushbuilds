@@ -17,7 +17,7 @@ async function drawCard({ slug, width, centre, tilt }) {
     <div key={slug} style={{
       position: "absolute", top: (socialSize.height - height) / 2, left: centre - width / 2, width, height, display: "flex",
       transform: `rotate(${tilt}deg)`, transformOrigin: "50% 95%",
-      background: "#0e2f26", border: "4px solid #c8a667", borderRadius: 18, boxShadow: "0 14px 34px rgba(0, 0, 0, .5)",
+      background: "#0e2f26", border: "4px solid #c8a667", borderRadius: 18,
     }}>
       <div style={{
         position: "absolute", top: 10, right: 10, bottom: 10, left: 10, display: "flex", flexDirection: "column",
@@ -36,11 +36,9 @@ async function drawCard({ slug, width, centre, tilt }) {
   );
 }
 
-const line = { display: "flex", color: "#f3dbab", textWrap: "balance" };
-
-// The deck from the homepage beside a line of text. `cards` are project slugs, front card first.
-export default async function SocialImage({ cards, tagline, introduce = false }) {
-  const [sans, roman] = await Promise.all(["instrument-sans-640", "collection-roman"].map((name) => asset("fonts", `${name}.ttf`)));
+// One line of text beside a fan of cards. `cards` are project slugs, front card first.
+export default async function SocialImage({ cards, tagline }) {
+  const [sans, card] = await Promise.all(["instrument-sans-640", "collection-roman"].map((name) => asset("fonts", `${name}.ttf`)));
   const places = cards.length > 1
     ? [{ width: 312, centre: 898, tilt: 0 }, { width: 312, centre: 956, tilt: 8 }, { width: 312, centre: 840, tilt: -8 }]
     : [{ width: 370, centre: 954, tilt: 3 }];
@@ -48,19 +46,12 @@ export default async function SocialImage({ cards, tagline, introduce = false })
 
   return new ImageResponse(
     <div style={{ display: "flex", width: "100%", height: "100%", background: "#0b1f19", color: "#eee5cf", fontFamily: "Sans" }}>
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: introduce ? "center" : "space-between", width: 712, padding: "64px 0 68px 72px" }}>
-        {introduce && <div style={{ display: "flex", width: 480, marginBottom: 40, fontSize: 136, lineHeight: 0.92, letterSpacing: -10 }}>Aayush Singh.</div>}
-        <div style={{ ...line, fontFamily: "Roman", fontSize: introduce ? 58 : 78, lineHeight: 1.04 }}>{tagline}</div>
-        {!introduce && <div style={{ display: "flex", fontSize: 44, lineHeight: 1, letterSpacing: -2 }}>Aayush Singh</div>}
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 712, padding: "64px 0 68px 72px" }}>
+        <div style={{ display: "flex", fontFamily: "Roman", fontSize: 78, lineHeight: 1.04, color: "#f3dbab", textWrap: "balance" }}>{tagline}</div>
+        <div style={{ display: "flex", fontSize: 44, lineHeight: 1, letterSpacing: -2 }}>Aayush Singh</div>
       </div>
       {fan.reverse()}
     </div>,
-    {
-      ...socialSize,
-      fonts: [
-        { name: "Sans", data: sans },
-        { name: "Roman", data: roman },
-      ],
-    }
+    { ...socialSize, fonts: [{ name: "Sans", data: sans }, { name: "Roman", data: card }] },
   );
 }

@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { siteUrl } from "../data/site.js";
 import { launchBrowser } from "./launch-browser.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,9 +44,11 @@ try {
   await page.goto(`http://127.0.0.1:${PORT}/resume`, {
     waitUntil: "networkidle",
   });
-  await page.evaluate(() => {
+  // People open the file away from the site, so its links need the full address.
+  await page.evaluate((address) => {
     document.documentElement.setAttribute("data-theme", "light");
-  });
+    for (const link of document.querySelectorAll('a[href^="/"]')) link.href = address + link.getAttribute("href");
+  }, siteUrl);
   await page.emulateMedia({ media: "print" });
 
   const pdfOut = path.join(ROOT, "public/Aayush-Singh-Resume.pdf");

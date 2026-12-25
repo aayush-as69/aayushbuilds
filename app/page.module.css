@@ -1,0 +1,19 @@
+.intro { position: relative; overflow: clip; }
+.inner { display: grid; gap: 26px; padding-block: clamp(30px, 5vw, 44px) 34px; }
+.words { position: relative; z-index: 1; }
+.words h1 { font-size: clamp(2.35rem, 4.5vw, 4.1rem); font-weight: 620; line-height: 1.02; letter-spacing: -.055em; }
+.words p { max-width: 38ch; margin-top: 18px; color: var(--muted); font-size: clamp(1.05rem, 1.5vw, 1.2rem); text-wrap: pretty; }
+.words :global(.actions) { margin-top: 22px; }
+
+/* Close to the band above, so the first pictures show without scrolling. */
+.work { padding-top: clamp(38px, 4.4vw, 62px); }
+.grid { margin-block: clamp(22px, 3vw, 38px) 26px; }
+.links { margin-top: 26px; }
+.email { margin-top: 14px; }
+.email > a { padding-block: 8px; font-size: clamp(1.2rem, 3vw, 1.9rem); font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
+
+@media (min-width: 1000px) {
+  .inner { grid-template-columns: minmax(0, .74fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-block: 34px 40px; }
+  .words h1 { max-width: 9.4em; }
+  .words p { max-width: 31ch; }
+}

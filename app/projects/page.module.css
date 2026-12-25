@@ -1,49 +1,8 @@
-.intro { display: grid; gap: clamp(24px, 5vw, 56px); align-items: center; padding-block: clamp(34px, 4.4vw, 62px) clamp(34px, 3.8vw, 52px); }
+.intro { display: grid; gap: clamp(24px, 5vw, 56px); align-items: center; }
+.intro h1 + p { max-width: 30ch; margin-top: clamp(12px, 1.6vw, 22px); color: var(--muted); font-size: clamp(1.08rem, 2vw, 1.42rem); line-height: 1.42; letter-spacing: -.016em; text-wrap: pretty; }
+.grid { position: relative; z-index: 1; padding-bottom: var(--section-space); background: var(--paper); }
 /* Gallery cards slide beneath whatever surrounds them. */
-:global(.site-header):has(~ main .intro), .work { position: relative; z-index: 1; background: var(--paper); }
-.title p { max-width: 30ch; margin-top: clamp(12px, 1.6vw, 22px); color: var(--muted); font-size: clamp(1.08rem, 2vw, 1.42rem); line-height: 1.42; letter-spacing: -.016em; text-wrap: pretty; }
+:global(.site-header):has(~ main .intro) { position: relative; z-index: 1; background: var(--paper); }
 
-.list { list-style: none; }
-.list > li { display: grid; border-top: 1px solid var(--line); }
-.list > li[hidden] { display: none; }
-.card { grid-area: card; display: block; width: 100%; aspect-ratio: 5 / 7; text-decoration: none; }
-.head { grid-area: head; }
-.head a { text-decoration: none; }
-.head a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
-.text { grid-area: text; }
-.text > p { max-width: 58ch; color: var(--muted); text-wrap: pretty; }
-.facts { grid-area: facts; display: grid; align-content: start; gap: 5px; font-size: .88rem; line-height: 1.45; text-wrap: pretty; }
-.facts p + p { color: var(--muted); }
-
-/* The five main projects */
-.main { grid-template: "card head" "text text" "facts facts" / 92px minmax(0, 1fr); gap: 14px 18px; margin-top: 26px; padding-top: 26px; }
-.main h2 { font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 600; letter-spacing: -.055em; }
-
-/* The rest, in a tighter list */
-.others { margin-top: 34px; padding-bottom: 0; border: 0; }
-.others:not(:has(li:not([hidden]))) { display: none; }
-.others > h2 { margin-bottom: clamp(16px, 2vw, 26px); }
-.other { grid-template: "card head" "text text" "facts facts" / 56px minmax(0, 1fr); gap: 8px 16px; padding-block: 18px; }
-.other .head { align-self: center; }
-.other h3 { font-size: 1.42rem; font-weight: 600; letter-spacing: -.038em; }
-
-@media (min-width: 720px) {
-  .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-  .main { grid-template: "card head" "card text" "card facts" 1fr / 150px minmax(0, 1fr); gap: 14px 40px; }
-  .other { grid-template: "card head" "card text" "card facts" 1fr / 60px minmax(0, 1fr); column-gap: 32px; }
-  .other .head { align-self: start; }
-}
-@media (min-width: 980px) {
-  .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); }
-  .main { grid-template: "card head facts" auto "card text facts" 1fr / 150px minmax(0, 1fr) 272px; }
-  .main .facts { padding-top: 9px; }
-}
-@media (min-width: 1160px) {
-  .other { grid-template: "card head text facts" / 60px 210px minmax(0, 1fr) 272px; }
-  .other .facts { padding-top: 2px; }
-}
-@media (hover: hover) and (pointer: fine) {
-  .card { transition: transform 240ms cubic-bezier(.23, 1, .32, 1); }
-  .card:hover, .card:has(+ .head a:hover) { transform: translateY(-4px) rotate(-2deg); }
-}
-@media (prefers-reduced-motion: reduce) { .card:hover, .card:has(+ .head a:hover) { transform: none; } }
+@media (min-width: 720px) { .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+@media (min-width: 980px) { .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); } }

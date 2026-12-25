@@ -1,88 +1,57 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
-import { technologies, technologiesIn } from "../../components/projects/technologies.js";
 import { featured, projects } from "../../data/projects.js";
-import { launchBrowser } from "../../scripts/launch-browser.mjs";
+import { pageWidth, setTheme, violations, visitSite } from "./site.mjs";
 
-const require = createRequire(import.meta.url);
-const axeSource = fs.readFileSync(require.resolve("axe-core"), "utf8");
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PORT = 3197;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
+const { open } = visitSite(3197);
 
-let server;
-let browser;
-
-async function open(t, route, options) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, ...options });
-  t.after(() => page.close());
-  page.errors = [];
-  page.on("pageerror", (error) => page.errors.push(error.message));
-  await page.goto(`${BASE_URL}${route}`);
-  // Wait until React has taken over the page, so the first click or key press isn't lost.
-  if (options?.javaScriptEnabled !== false) await page.waitForFunction(() => Object.keys(document.querySelector("main")).some((key) => key.startsWith("__react")));
-  return page;
-}
-
-async function violations(page) {
-  await page.addScriptTag({ content: axeSource });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
-    return results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target }) => target) }));
-  });
-}
-
-const rows = (page) => page.locator(".archive-row:visible");
-const names = (page) => rows(page).locator("h2, h3").allInnerTexts();
 const gallery = (page) => page.getByRole("region", { name: "Landing pages" });
+const tiles = (page) => page.getByRole("link").filter({ has: page.locator("[data-picture]") });
 const motion = (page) => gallery(page).locator("ul").evaluateAll((tracks) => tracks.map((track) => {
   const [drift] = track.getAnimations();
   return { state: drift?.playState, y: new DOMMatrix(getComputedStyle(track).transform).m42 };
 }));
 
-test.before(async () => {
-  server = spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "start", "-p", String(PORT), "-H", "127.0.0.1"], { cwd: ROOT, stdio: "pipe" });
-  const start = Date.now();
-  while (!(await fetch(BASE_URL).then(({ ok }) => ok, () => false))) {
-    if (Date.now() - start > 25000) throw new Error("Next server failed to start in time");
-    await new Promise((resolve) => setTimeout(resolve, 250));
+test("the work page lists every project with its picture, name and one line", async (t) => {
+  const page = await open(t, "/projects");
+  assert.equal(await tiles(page).count(), projects.length);
+  for (const [index, { slug, name, tagline }] of projects.entries()) {
+    const tile = tiles(page).nth(index);
+    assert.equal(await tile.getAttribute("href"), `/projects/${slug}`);
+    assert.ok(await tile.getByRole("heading", { name }).isVisible());
+    assert.ok(await tile.getByText(tagline).isVisible());
   }
-  browser = await launchBrowser();
-});
-
-test.after(async () => {
-  await browser?.close();
-  server?.kill("SIGTERM");
+  await tiles(page).last().click();
+  await page.waitForURL(`**/projects/${projects.at(-1).slug}`);
+  await page.getByRole("link", { name: "All work" }).click();
+  await page.waitForURL("**/projects");
+  assert.deepEqual(page.errors, []);
 });
 
 test("every project page says what it is, how it works and where to see it", async (t) => {
   const page = await open(t, "/projects");
   for (const [index, { slug, name, about, problem, steps, learned, now, context, github, liveDemo }] of projects.entries()) {
-    await page.goto(`${BASE_URL}/projects/${slug}`);
+    await page.visit(`/projects/${slug}`);
     const main = page.locator("main");
     assert.equal(await page.locator("h1").innerText(), name);
     for (const text of [about, problem, learned, now, context]) assert.ok(await main.getByText(text, { exact: true }).isVisible(), `${slug}: ${text}`);
     assert.deepEqual(await main.locator("ol h3").allInnerTexts(), steps.map(({ title }) => title), slug);
+    await main.getByRole("img", { name: `${name} open on a laptop` }).evaluate((image) => image.decode());
     assert.equal(await main.getByRole("link", { name: `${name} on GitHub` }).getAttribute("href"), github);
     const demo = main.getByRole("link", { name: `${name} live demo` });
     assert.equal(await demo.count(), liveDemo ? 1 : 0, slug);
     if (liveDemo) assert.equal(await demo.getAttribute("href"), liveDemo);
 
-    const around = await page.getByRole("navigation", { name: "More projects" }).getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const around = await page.getByRole("navigation", { name: "More work" }).getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     assert.deepEqual(around, [projects.at(index - 1), projects[(index + 1) % projects.length]].map((project) => `/projects/${project.slug}`));
   }
   assert.deepEqual(page.errors, []);
 });
 
-test("headings never skip a level on either page", async (t) => {
-  const page = await open(t, "/projects");
-  for (const route of ["/projects", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
-    await page.goto(`${BASE_URL}${route}`);
+test("headings never skip a level", async (t) => {
+  const page = await open(t);
+  for (const route of ["/", "/projects", "/resume", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
+    await page.visit(route);
     const levels = await page.locator("main :is(h1, h2, h3, h4)").evaluateAll((headings) => headings.map(({ tagName }) => Number(tagName[1])));
     assert.equal(levels.filter((level) => level === 1).length, 1, route);
     levels.reduce((previous, level) => { assert.ok(level <= previous + 1, `${route}: h${previous} then h${level}`); return level; }, 0);
@@ -143,71 +112,32 @@ test("reduced motion shows every landing page once and nothing moves", async (t)
   }
 });
 
-test("the technology filter follows the address, Back and the menu", async (t) => {
-  const page = await open(t, "/projects?with=FastAPI");
-  const count = page.getByRole("status");
-  const using = (name) => projects.filter((project) => technologiesIn(project).includes(name)).map((project) => project.name);
-
-  await count.filter({ hasText: "projects use FastAPI" }).waitFor();
-  assert.deepEqual(await names(page), using("FastAPI"));
-  assert.equal(await rows(page).locator("mark").count(), using("FastAPI").length);
-  assert.equal(await page.getByRole("button", { name: /^FastAPI/ }).getAttribute("aria-pressed"), "true");
-
-  await page.getByRole("button", { name: /^Flask/ }).click();
-  await count.filter({ hasText: `${using("Flask").length} of ${projects.length} projects use Flask` }).waitFor();
-  assert.equal(new URL(page.url()).search, "?with=Flask");
-  assert.deepEqual(await names(page), using("Flask"));
-
-  await rows(page).getByRole("link", { name: "BriefReady", exact: true }).click();
-  await page.waitForURL("**/projects/briefready");
-  await page.goBack();
-  await count.filter({ hasText: "use Flask" }).waitFor();
-
-  await page.getByRole("link", { name: "Work", exact: true }).click();
-  await count.filter({ hasText: `All ${projects.length} projects` }).waitFor();
-  assert.equal(await rows(page).count(), projects.length);
-
-  for (const [query, expected] of [["next.js", using("Next.js")], ["MongoDB", using("MongoDB")], ["nonsense", projects.map(({ name }) => name)]]) {
-    await page.goto(`${BASE_URL}/projects?with=${query}`);
-    await page.waitForFunction((length) => document.querySelectorAll(".archive-row:not([hidden])").length === length, expected.length);
-    assert.deepEqual(await names(page), expected, query);
-  }
-  assert.deepEqual(page.errors, []);
-});
-
-test("filter buttons cover each technology used twice or more", async (t) => {
-  const page = await open(t, "/projects");
-  const buttons = await page.getByRole("group", { name: "Show projects that use" }).getByRole("button").allInnerTexts();
-  assert.deepEqual(buttons, ["Anything", ...technologies.filter(({ count }) => count > 1).map(({ name, count }) => `${name} ${count}`)]);
-});
-
-test("without JavaScript the full list is there and no dead controls are", async (t) => {
-  const page = await open(t, "/projects?with=FastAPI", { javaScriptEnabled: false });
-  assert.equal(await rows(page).count(), projects.length);
+test("without JavaScript every project is there and no dead buttons are", async (t) => {
+  const page = await open(t, "/projects", { javaScriptEnabled: false });
+  assert.equal(await tiles(page).count(), projects.length);
   assert.equal(await gallery(page).locator("li:visible").count(), projects.length);
   assert.equal(await page.locator("main button:visible").count(), 0);
 });
 
-test("no sideways scrolling from 320 to 1440px", async (t) => {
+test("no project page is wider than the screen, from 320 to 1440px", async (t) => {
   const page = await open(t, "/projects");
-  for (const route of ["/projects?with=PostgreSQL", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
-    await page.goto(`${BASE_URL}${route}`);
+  for (const { slug } of projects) {
+    await page.visit(`/projects/${slug}`);
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 375, 768, 1100, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-      assert.ok(wide <= width, `${route} is ${wide}px wide at ${width}px`);
+      assert.ok(await pageWidth(page) <= width, `${slug} overflows at ${width}px`);
     }
   }
 });
 
-test("axe finds nothing on the project pages or a filtered list, in both themes", async (t) => {
+test("axe finds nothing wrong on the main project pages, in either theme", async (t) => {
   const page = await open(t, "/projects", { reducedMotion: "reduce" });
-  for (const theme of ["light", "dark"]) {
-    for (const route of ["/projects?with=Python", ...featured.map(({ slug }) => `/projects/${slug}`), "/projects/meetloop"]) {
-      await page.goto(`${BASE_URL}${route}`);
-      await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
-      assert.deepEqual(await violations(page), [], `${theme}: ${route}`);
+  for (const slug of [...featured.map((project) => project.slug), "meetloop"]) {
+    await page.visit(`/projects/${slug}`);
+    for (const theme of ["light", "dark"]) {
+      await setTheme(page, theme);
+      assert.deepEqual(await violations(page), [], `${theme}: ${slug}`);
     }
   }
 });

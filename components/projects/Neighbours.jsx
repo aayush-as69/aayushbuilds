@@ -13,7 +13,7 @@ function Neighbour({ label, project: { slug, name } }) {
 
 export default function Neighbours({ previous, next }) {
   return (
-    <nav className={styles.neighbours} aria-label="More projects">
+    <nav className={styles.neighbours} aria-label="More work">
       <Neighbour label="Previous project" project={previous} />
       <Neighbour label="Next project" project={next} />
     </nav>

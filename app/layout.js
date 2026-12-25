@@ -13,22 +13,13 @@ const instrument = localFont({
   variable: "--font-instrument",
 });
 
-// An italic from the 1670s for the last heading on the homepage. Card titles use its upright.
-const question = localFont({
-  src: "../public/fonts/double-pica-italic.woff2",
-  weight: "400",
-  style: "italic",
-  display: "swap",
-  adjustFontFallback: "Times New Roman",
-  preload: false,
-  variable: "--font-question",
-});
-const questionRoman = localFont({
+// A roman from the 1670s, for the names and numbers on the cards.
+const card = localFont({
   src: "../public/fonts/double-pica.woff2",
   weight: "400",
   display: "swap",
   adjustFontFallback: "Times New Roman",
-  variable: "--font-question-roman",
+  variable: "--font-card",
 });
 
 const title = "Aayush Singh · Software Developer";
@@ -52,7 +43,7 @@ const themeInit = `try {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${instrument.variable} ${question.variable} ${questionRoman.variable}`} data-theme="light" suppressHydrationWarning>
+    <html lang="en" className={`${instrument.variable} ${card.variable}`} data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
       <body>
         <a href="#main" className="skip-link">Skip to main content</a>

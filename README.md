@@ -2,13 +2,13 @@
 
 **[Aayush Singh](https://github.com/aayush-as69)’s personal portfolio: what I’ve built, explained in plain words, and a printable résumé.**
 
-[![Live site](https://img.shields.io/badge/live-aayushbuilds.vercel.app-111111)](https://aayushbuilds.vercel.app/)
+[![Live site](https://img.shields.io/badge/live-aayushbuilds--delta.vercel.app-0e2f26)](https://aayushbuilds-delta.vercel.app/)
 ![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![Node.js](https://img.shields.io/badge/node-%3E%3D20-339933?logo=nodedotjs&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Live site:** <https://aayushbuilds.vercel.app/>
+**Live site:** <https://aayushbuilds-delta.vercel.app/>
 
 ## Table of contents
 
@@ -28,19 +28,20 @@
 
 ## Overview
 
-AayushBuilds is a statically rendered Next.js site that presents Aayush’s projects as an interactive card collection, a short list of the main ones, and a page for each. The pages are written for people who don’t code: what the project is, the problem, how it works in four steps, what I learned and where it is now. The technical side lives in each project’s own repository. A résumé page mirrors the downloadable single-page PDF and has a print layout.
+AayushBuilds is a statically rendered Next.js site. The homepage opens with every project as a card on a 3D table that you can turn, followed by the six main ones, a short About and my email address. Each project has a page written for people who don’t code: what it is, the problem, how it works in four steps, what I learned and where it is now. The technical side lives in each project’s own repository. A résumé page mirrors the downloadable single-page PDF and has a print layout.
 
 All content is plain JavaScript data in `data/`, so updating the site means editing data files rather than components.
 
 ## Features
 
-- **Project collection** on the homepage: a card deck you can drag, swipe, click or move with the arrow buttons. Opening a project carries its card across to the new page where the browser supports it.
+- **A 3D card table** on the homepage, with my name engraved round it. Turn it by dragging, swiping, picking a card or using the arrow buttons. It is drawn with a small hand-written WebGL2 renderer that shades everything with engraved lines, like the card artwork, and it loads after the page is ready. Browsers without fast 3D graphics keep a flat card that flips, and without JavaScript the first card is still there.
+- **Brass laptops** that show each project’s screenshot, drawn ahead of time by the same renderer. Opening a project carries its card or its laptop across to the new page where the browser supports it.
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
-- **Project list** at `/projects`, with drifting landing-page previews (they pause on hover, on focus and with a button), a filter by technology that works by URL (`/projects?with=FastAPI`), and a “More on GitHub” list.
-- **Résumé** page with a PDF download and a print button; the PDF can be regenerated from the page.
+- **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
+- **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
-- **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all based on `NEXT_PUBLIC_SITE_URL`. Every page has its own preview picture, drawn at build time from the card artwork.
-- **Accessibility**: skip link, keyboard-reachable controls, a live region for the card deck, reduced-motion support, and axe-core checks in the browser test suite.
+- **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all using the address the site is served at. Every page has its own preview picture.
+- **Accessibility**: skip link, keyboard-reachable controls, a live region for the card table, reduced-motion support, and axe-core checks in the browser test suite.
 - **Performance**: Server Components by default, self-hosted fonts via `next/font/local`, `next/image` with AVIF/WebP output.
 - **Security headers** on every route: `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` (see `next.config.mjs`).
 
@@ -51,6 +52,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 | Framework | [Next.js](https://nextjs.org/) 15.5 (App Router) |
 | UI | React 19, JavaScript/JSX only (TypeScript files are rejected by a unit test) |
 | Styling | Global CSS design tokens in `app/globals.css`, CSS Modules for components |
+| 3D | WebGL2 without a library, in `lib/clockwork/` |
 | Fonts | Instrument Sans for text and a slimmed-down IM Fell Double Pica for card titles (both self-hosted, OFL) |
 | Linting | ESLint 9 with `eslint-config-next` |
 | Tests | Node’s built-in test runner (`node --test`), Playwright and axe-core for browser checks |
@@ -60,8 +62,8 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 
 | Route | Content |
 | --- | --- |
-| `/` | Introduction, project collection (card deck), main projects, about, skills, and contact |
-| `/projects` | Project list with previews and a technology filter, plus related repositories on GitHub |
+| `/` | Introduction with the card table, six main projects, about and contact |
+| `/projects` | Every project, with drifting previews |
 | `/projects/[slug]` | One project in plain words, with its links and previous/next navigation; unknown slugs return 404 |
 | `/resume` | Résumé with PDF download and print layout |
 | `/sitemap.xml`, `/robots.txt` | Generated from `app/sitemap.js` and `app/robots.js` |
@@ -86,7 +88,7 @@ Open <http://localhost:3000>.
 
 ## Configuration
 
-The site needs no environment variables to run. One optional variable is supported; copy the example to set it locally:
+The site needs no environment variables to run. To set one locally, copy the example:
 
 ```bash
 cp .env.example .env.local
@@ -94,20 +96,25 @@ cp .env.example .env.local
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | No | `https://aayushbuilds.vercel.app` | Public site URL used for canonical links, the sitemap, `robots.txt` and Open Graph URLs |
+| `NEXT_PUBLIC_SITE_URL` | No | The Vercel project’s own address | Public address used for canonical links, the sitemap, `robots.txt`, link previews and the résumé |
 | `CHROMIUM_EXECUTABLE_PATH` | No | — | Browser binary for the Playwright e2e tests and the PDF script (see `scripts/launch-browser.mjs`) |
 
 ## Editing content
 
 | What | Where |
 | --- | --- |
-| Projects (description, steps, what I learned, links, screenshots) | `data/projects.js` (`projects`; `featured: true` puts one on the homepage) |
-| Other repositories on `/projects` | `data/projects.js` (`moreRepos`) |
-| Profile, education, experience, hackathon entries, résumé data, and the skills list shown on the homepage and résumé | `data/site.js` |
+| Projects (description, steps, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places) |
+| Profile, tools, education, experience, hackathon entries and résumé data | `data/site.js` |
 | Homepage copy | `app/page.js` |
-| Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/` |
-| Project screenshots | `public/projects/` |
+| Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
+| Project screenshots | `public/projects/`, and on laptops in `public/laptops/` |
 | Résumé PDF | `public/Aayush-Singh-Resume.pdf` |
+
+After changing a screenshot, a card or a project’s name, draw the laptops and the homepage’s preview picture again:
+
+```bash
+node scripts/draw-pictures.mjs                 # everything, or name what changed: preview flowforge annsetu
+```
 
 After changing résumé content, rebuild and regenerate the single-page PDF:
 
@@ -126,7 +133,7 @@ The script fails if the PDF is not exactly one page.
 | `npm run build` | Production build |
 | `npm start` | Serve the production build |
 | `npm run lint` | Run ESLint |
-| `npm test` | Unit tests: project data, plain writing and card artwork (`tests/unit`) |
+| `npm test` | Unit tests: project data, plain writing, card artwork and the table’s geometry (`tests/unit`) |
 | `npm run test:e2e` | Browser tests against the production build (`tests/e2e`) |
 
 ## Testing
@@ -139,14 +146,14 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-- **Unit tests** check that the codebase is JavaScript-only, that every project has a unique page, card, screenshot and working links, that each one is explained in a few short sentences without technical terms, and that résumé projects lead to a project page.
-- **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check homepage keyboard navigation and theme persistence, the card deck, every project page and 404s, the gallery and the technology filter, résumé print and PDF download, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
+- **Unit tests** check that the codebase is JavaScript-only, that every project has a unique page, card, screenshot, laptop and working links, that each one is explained in a few short sentences without technical terms, that the résumé PDF links to the live site, and that a click on the 3D table finds the right card.
+- **Browser tests** start `next start` on ports 3196 to 3199 (so run `npm run build` first) and check keyboard navigation and theme persistence, the card table with and without 3D graphics, every project page and 404s, the gallery, résumé print and PDF download, preview pictures, layouts from 320 to 1440 px, reduced motion, pages without JavaScript, and axe-core WCAG 2.x A/AA scans in both themes.
 
 GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
 
 ## Deployment
 
-The site is hosted on Vercel at <https://aayushbuilds.vercel.app/>. There is no `vercel.json`; Vercel’s default Next.js settings apply (`npm run build`). Set `NEXT_PUBLIC_SITE_URL` in the Vercel project if the site moves to another domain. If the repository is connected to Vercel’s Git integration, pushes to `main` redeploy production.
+The site is hosted on Vercel at <https://aayushbuilds-delta.vercel.app/>. There is no `vercel.json`; Vercel’s default Next.js settings apply (`npm run build`), and pushes to `main` redeploy it. Canonical links and link previews follow the Vercel project’s address by themselves. After moving to another domain, change the fallback address in `data/site.js` and regenerate the résumé PDF, which has the address in it.
 
 ## Project structure
 
@@ -157,14 +164,16 @@ aayushbuilds/
 │   ├── page.js                 # homepage
 │   ├── globals.css             # design tokens and global styles
 │   ├── projects/
-│   │   ├── page.js             # project list
+│   │   ├── page.js             # every project
 │   │   └── [slug]/             # one project + Open Graph image
 │   ├── resume/page.js          # résumé
-│   ├── opengraph-image.jsx     # site Open Graph image
+│   ├── opengraph-image.jpg     # the homepage’s preview picture
 │   ├── sitemap.js, robots.js, not-found.js, icon.svg
 ├── components/
-│   ├── projects/               # gallery, technology filter, previous/next links
-│   └── ...                     # Navbar, Footer, Featured, ProductEditions, ...
+│   ├── Collection.jsx          # the cards on the homepage: flat, or on the 3D table
+│   ├── projects/               # gallery, previous/next links
+│   └── ...                     # Navbar, Footer, WorkGrid, SocialImage, ...
+├── lib/clockwork/              # the 3D table: maths, shapes, shaders, renderer and movement
 ├── data/
 │   ├── cards.js                # card numerals
 │   ├── projects.js             # every project, in plain words
@@ -172,10 +181,11 @@ aayushbuilds/
 ├── assets/                     # card artwork and fonts for the preview pictures
 ├── public/                     # fonts, project screenshots, card artwork, résumé PDF
 ├── scripts/
+│   ├── draw-pictures.mjs       # draw the laptops and the homepage’s preview picture
 │   ├── generate-resume-pdf.mjs # regenerate the résumé PDF
 │   └── launch-browser.mjs      # Playwright browser launcher used by tests/scripts
 ├── tests/
-│   ├── unit/                   # node --test data integrity
+│   ├── unit/                   # node --test
 │   └── e2e/                    # Playwright + axe-core
 ├── docs/screenshots/           # README screenshots
 ├── next.config.mjs, eslint.config.mjs, jsconfig.json
@@ -184,9 +194,9 @@ aayushbuilds/
 
 ## Screenshots
 
-| Homepage | Project list | Phone |
+| Homepage | Work | Phone |
 | --- | --- | --- |
-| ![Homepage with the card deck](docs/screenshots/01-home.jpg) | ![Project list with drifting previews and a filter](docs/screenshots/03-projects.jpg) | <img src="docs/screenshots/05-mobile.jpg" alt="Homepage on a phone" width="220"> |
+| ![Homepage with the card table](docs/screenshots/01-home.jpg) | ![All twelve projects beside drifting previews](docs/screenshots/03-projects.jpg) | <img src="docs/screenshots/05-mobile.jpg" alt="Homepage on a phone" width="220"> |
 
 ## License
 

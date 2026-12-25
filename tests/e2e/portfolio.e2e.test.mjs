@@ -1,216 +1,138 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
 import { featured, projects } from "../../data/projects.js";
-import { launchBrowser } from "../../scripts/launch-browser.mjs";
+import { profile } from "../../data/site.js";
+import { pageWidth, setTheme, violations, visitSite } from "./site.mjs";
 
-const require = createRequire(import.meta.url);
-const axeSource = fs.readFileSync(require.resolve("axe-core"), "utf8");
+const { url, open } = visitSite(3199);
+const phone = { viewport: { width: 390, height: 700 } };
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PORT = 3199;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
-
-let server;
-let browser;
-
-async function waitForServer(url, timeoutMs = 25000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error("Next server failed to start in time");
-}
-
-// Opens a page and waits until React has taken over, so the first click or drag isn't lost.
-async function open(page, url) {
-  await page.goto(url);
-  await page.waitForFunction(() => window.greeted);
-}
-
-// Sections whose content is wider than they are, including parts not on screen yet.
-// The card deck is left out because its side cards are meant to run past the edge.
-function tooWide(page) {
-  return page.locator("main section:not(#collection), main article").evaluateAll((elements) => elements
-    .filter((element) => element.scrollWidth > element.clientWidth + 1)
-    .map((element) => element.id || element.ariaLabel || element.className));
-}
-
-async function runAxe(page) {
-  await page.addScriptTag({ content: axeSource });
-  return page.evaluate(async () => {
-    const results = await window.axe.run(document, {
-      runOnly: {
-        type: "tag",
-        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
-      },
-    });
-    return results.violations.map((v) => ({
-      id: v.id,
-      impact: v.impact,
-      description: v.description,
-      nodes: v.nodes.map(({ target }) => target),
-    }));
-  });
-}
-
-test.before(async () => {
-  server = spawn(
-    process.execPath,
-    [
-      path.join(ROOT, "node_modules/next/dist/bin/next"),
-      "start",
-      "-p",
-      String(PORT),
-      "-H",
-      "127.0.0.1",
-    ],
-    { cwd: ROOT, stdio: "pipe" }
-  );
-  await waitForServer(BASE_URL);
-  browser = await launchBrowser();
-});
-
-test.after(async () => {
-  await browser?.close();
-  server?.kill("SIGTERM");
-});
-
-test("homepage keyboard navigation, contact links, and persisted themes", async (t) => {
-  const context = await browser.newContext();
-  t.after(() => context.close());
-  const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-
-  await open(page, BASE_URL);
-  assert.match(await page.locator("h1").innerText(), /Aayush Singh/);
+test("the homepage works from the keyboard, and remembers the theme", async (t) => {
+  const page = await open(t);
+  assert.match(await page.locator("h1").innerText(), /Aayush/);
 
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to main content");
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.id), "main");
 
-  const next = page.getByRole("button", { name: "Next project" });
-  for (const project of projects) {
-    const card = page.getByRole("button", { name: project.name, exact: true });
-    assert.equal(await card.getAttribute("aria-pressed"), "true");
-    const link = page.locator("#collection").getByRole("link", { name: `Read more about ${project.name}` });
-    assert.equal(await link.getAttribute("href"), `/projects/${project.slug}`);
-    await next.press("Enter");
-  }
-  assert.equal(await page.getByRole("button", { name: projects[0].name, exact: true }).getAttribute("aria-pressed"), "true");
-
-  await page.getByRole("link", { name: "See my projects" }).click();
-  await page.waitForURL("**/#projects");
-  await page.getByRole("link", { name: "Get in touch" }).click();
+  await page.getByRole("link", { name: "See my work" }).press("Enter");
+  await page.waitForURL("**/#work");
+  await page.getByRole("link", { name: "Contact me" }).press("Enter");
   await page.waitForURL("**/#contact");
-  assert.match(await page.locator("#contact a").getAttribute("href"), /^mailto:/);
 
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).press("Enter");
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   await page.reload();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).press("Enter");
   assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
-  assert.deepEqual(errors, []);
+  assert.deepEqual(page.errors, []);
 });
 
-test("the homepage describes each main project and links to it", async (t) => {
-  const page = await browser.newPage();
-  t.after(() => page.close());
-  await page.goto(BASE_URL);
-  const rows = page.locator("#projects li[id]");
-  assert.equal(await rows.count(), featured.length);
-  for (const [index, { slug, name, about, liveDemo }] of featured.entries()) {
-    const row = rows.nth(index);
-    assert.ok(await row.getByText(about).isVisible(), slug);
-    assert.equal(await row.getByRole("link", { name, exact: true }).getAttribute("href"), `/projects/${slug}`);
-    assert.equal(await row.getByRole("link", { name: `${name} live demo` }).getAttribute("href"), liveDemo);
+test("the homepage shows six projects, each one a single link, and leads to the rest", async (t) => {
+  const page = await open(t);
+  const tiles = page.locator("#work li").getByRole("link");
+  assert.equal(await tiles.count(), featured.length);
+  for (const [index, { slug, name, tagline }] of featured.entries()) {
+    const tile = tiles.nth(index);
+    assert.equal(await tile.getAttribute("href"), `/projects/${slug}`);
+    assert.ok(await tile.getByRole("heading", { name }).isVisible());
+    assert.ok(await tile.getByText(tagline).isVisible());
+    await tile.scrollIntoViewIfNeeded();
+    await tile.locator("img").evaluate((image) => image.decode());
   }
-  await page.getByRole("link", { name: `All ${projects.length} projects` }).click();
+  await page.getByRole("link", { name: `See all ${projects.length} projects` }).click();
   await page.waitForURL("**/projects");
 });
 
-test("the project list, moving between projects, page details and missing pages", async (t) => {
-  const page = await browser.newPage();
-  t.after(() => page.close());
-  await page.goto(BASE_URL);
-  await page.getByRole("link", { name: "View all projects" }).click();
-  await page.waitForURL("**/projects");
-  assert.equal(await page.locator(".archive-row").count(), projects.length);
+test("the email address can be copied, and is at the foot of every page with my name at the top", async (t) => {
+  const page = await open(t, "/#contact", { permissions: ["clipboard-read", "clipboard-write"] });
+  await page.getByRole("button", { name: "Copy address" }).click();
+  await page.getByRole("status").filter({ hasText: "Email address copied" }).waitFor({ state: "attached" });
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), profile.email);
 
-  const last = projects.at(-1);
-  await page.goto(`${BASE_URL}/projects/${last.slug}`);
-  await page.locator(".project-preview img").evaluate((image) => image.decode());
-  await page.getByRole("link", { name: /Next project/ }).click();
-  await page.waitForURL(`**/projects/${projects[0].slug}`);
-  await page.getByRole("link", { name: "All projects" }).click();
-  await page.waitForURL("**/projects");
-
-  const sitemap = await (await page.request.get(`${BASE_URL}/sitemap.xml`)).text();
-  for (const { slug } of projects) assert.ok(sitemap.includes(`/projects/${slug}</loc>`), slug);
-  const shareImage = await page.request.get(`${BASE_URL}/opengraph-image`);
-  assert.equal(shareImage.status(), 200);
-  assert.match(shareImage.headers()["content-type"], /image\/png/);
-
-  const missing = await page.goto(`${BASE_URL}/projects/unknown-project`);
-  assert.equal(missing.status(), 404);
-  assert.equal(await page.locator("h1").innerText(), "Page not found");
+  for (const route of ["/", "/projects", "/projects/annsetu", "/resume", "/no-such-page"]) {
+    await page.visit(route);
+    assert.equal(await page.getByRole("banner").getByRole("link", { name: profile.name }).getAttribute("href"), "/", route);
+    assert.equal(await page.getByRole("contentinfo").getByRole("link", { name: profile.email }).getAttribute("href"), `mailto:${profile.email}`, route);
+  }
 });
 
-test("résumé navigation, print action, and PDF download", async (t) => {
-  const page = await browser.newPage();
-  t.after(() => page.close());
-  await page.goto(BASE_URL);
+test("the résumé can be reached, printed and downloaded", async (t) => {
+  const page = await open(t);
   await page.getByRole("link", { name: "Résumé", exact: true }).first().click();
   await page.waitForURL("**/resume");
   assert.equal(await page.locator("h1").innerText(), "Résumé");
-  await page.evaluate(() => { window.print = () => { window.resumePrintRequested = true; }; });
+  await page.evaluate(() => { window.print = () => { window.printed = true; }; });
   await page.getByRole("button", { name: "Print résumé" }).click();
-  assert.equal(await page.evaluate(() => window.resumePrintRequested), true);
+  assert.equal(await page.evaluate(() => window.printed), true);
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PDF" }).click();
   assert.equal((await download).suggestedFilename(), "Aayush-Singh-Resume.pdf");
-  const response = await page.request.get(`${BASE_URL}/Aayush-Singh-Resume.pdf`);
-  assert.equal((await response.body()).subarray(0, 5).toString(), "%PDF-");
 });
 
-test("six responsive widths and reduced motion", async (t) => {
-  const page = await browser.newPage({ reducedMotion: "reduce" });
-  t.after(() => page.close());
+test("every page shares its own picture, small enough for WhatsApp", async (t) => {
+  const page = await open(t);
+  const content = (property) => page.locator(`meta[property="${property}"]`).getAttribute("content");
+  const seen = new Set();
+  for (const route of ["/", "/projects", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
+    await page.visit(route);
+    assert.match(await content("og:image:alt"), /Aayush Singh/, route);
+    const { pathname, search } = new URL(await content("og:image"));
+    const { size, bytes } = await page.evaluate(async (address) => {
+      const file = await fetch(address).then((response) => response.blob());
+      const { width, height } = await createImageBitmap(file);
+      return { size: [width, height], bytes: file.size };
+    }, `${pathname}${search}`);
+    assert.deepEqual(size, [1200, 630], route);
+    assert.ok(bytes < 600_000, `The picture for ${route} is ${bytes} bytes`);
+    seen.add(pathname);
+  }
+  assert.equal(seen.size, projects.length + 2, "Two pages share the same picture");
+
+  const sitemap = await (await page.request.get(`${url}/sitemap.xml`)).text();
+  for (const { slug } of projects) assert.ok(sitemap.includes(`/projects/${slug}</loc>`), slug);
+});
+
+test("a missing page shows the star card and a way back", async (t) => {
+  const page = await open(t, "/no-such-page", { viewport: { width: 320, height: 640 } });
+  assert.equal(page.response.status(), 404);
+  assert.equal(await page.locator("h1").innerText(), "Page not found");
+  assert.match(await page.title(), /^Page not found/);
+  await page.locator("img[src='/cards/star.webp']").evaluate((image) => image.decode());
+  assert.equal(await page.getByRole("link", { name: "Go to the homepage" }).getAttribute("href"), "/");
+  await page.getByRole("link", { name: "See all my work" }).click();
+  await page.waitForURL("**/projects");
+  assert.equal((await page.visit("/projects/unknown-project")).status(), 404);
+});
+
+test("nothing is wider than the screen, from 320 to 1440px", async (t) => {
+  const page = await open(t, "/", { reducedMotion: "reduce" });
   for (const width of [320, 375, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ["/", "/projects", "/projects/voiceops", "/resume"]) {
-      await page.goto(`${BASE_URL}${route}`);
+      await page.visit(route);
       await page.evaluate(() => document.fonts.ready);
-      const bodyWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-      assert.ok(bodyWidth <= width, `${route} overflows at ${width}px: ${bodyWidth}px`);
-      assert.deepEqual(await tooWide(page), [], `${route} has wide content at ${width}px`);
-      assert.ok(await page.getByRole("navigation", { name: "Main navigation" }).isVisible());
+      assert.ok(await pageWidth(page) <= width, `${route} overflows at ${width}px`);
+      const wide = await page.locator("main section, main article").evaluateAll((elements) => elements
+        .filter((element) => element.scrollWidth > element.clientWidth + 1)
+        .map((element) => element.id || element.ariaLabel || element.className));
+      // The table on the homepage runs past the edges of the screen on purpose.
+      assert.deepEqual(wide.filter((name) => name !== "Project cards" && !/band/.test(name)), [], `${route} has wide content at ${width}px`);
     }
   }
-  await page.goto(BASE_URL);
-  const duration = await page.locator("#collection button[aria-pressed=true]").evaluate((image) => getComputedStyle(image).transitionDuration);
-  assert.equal(duration, "0s");
 });
 
-test("axe finds nothing on the homepage, project list, a project, the résumé or the 404 page, in both themes", async (t) => {
-  const page = await browser.newPage();
-  t.after(() => page.close());
-  for (const theme of ["light", "dark"]) {
-    for (const route of ["/", "/projects", "/projects/handover", "/resume", "/unknown-page"]) {
-      await page.goto(`${BASE_URL}${route}`);
-      await page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
-      assert.deepEqual(await runAxe(page), [], `${theme}: ${route}`);
+test("axe finds nothing wrong on any kind of page, in either theme", async (t) => {
+  for (const options of [{}, phone]) {
+    const page = await open(t, "/", options);
+    for (const route of ["/", "/projects", "/projects/handover", "/resume", "/no-such-page"]) {
+      await page.visit(route);
+      for (const theme of ["light", "dark"]) {
+        await setTheme(page, theme);
+        assert.deepEqual(await violations(page), [], `${theme}: ${route}`);
+      }
     }
   }
 });

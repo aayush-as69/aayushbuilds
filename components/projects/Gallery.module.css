@@ -19,7 +19,7 @@
   container-type: inline-size;
 }
 .card img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: 0 0; }
-.name { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: .42em .7em .5em; border-top: 1px solid #ad8b50; font: 400 clamp(.78rem, 7.6cqw, 1.22rem)/1.15 var(--question-roman); }
+.name { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: .42em .7em .5em; border-top: 1px solid #ad8b50; font: 400 clamp(.78rem, 7.6cqw, 1.22rem)/1.15 var(--card-font); }
 .name :global(.arrow) { width: .8em; height: .8em; opacity: 0; transform: translateX(-5px); }
 .card:hover { color: #f3dbab; }
 .card:focus-visible, .foot button:focus-visible { outline: 3px solid #ffe5a4; outline-offset: 2px; }
