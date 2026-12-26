@@ -41,7 +41,7 @@ function Header({ project: { slug, name, about, github, liveDemo, context, tech,
           <a className={liveDemo ? "text-link" : "button"} href={github} aria-label={`${name} on GitHub`}>GitHub <Arrow /></a>
         </div>
         {liveDemo?.includes(".onrender.com") && (
-          <p className={styles.wait}>The demo can take a minute to wake up. <a href="#walkthrough">See how it works</a> while you wait.<WakeDemo url={liveDemo} /></p>
+          <p className={styles.wait}>The demo can take a minute to wake up. <Link href="#walkthrough">See how it works</Link> while you wait.<WakeDemo url={liveDemo} /></p>
         )}
       </div>
       {result && (
@@ -84,7 +84,7 @@ export default async function ProjectPage({ params }) {
       <article className={styles.article}>
         <div className="shell"><Header project={project} /></div>
 
-        <div className={styles.picture} id="walkthrough">
+        <div className={styles.picture} id="walkthrough" tabIndex={-1}>
           <Laptop slug={slug} name={name} titles={steps.map(({ title }) => title)} style={{ viewTransitionName: "project-picture" }}>
             {/* Phones get the small one unless their screen is very sharp. */}
             <img

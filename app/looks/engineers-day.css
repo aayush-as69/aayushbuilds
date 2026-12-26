@@ -5,7 +5,7 @@ html[data-edition="engineers-day"] body:has(.band) :is(.band, .site-header, .sit
   --paper: #062540; --ink: #f5f0e1; --muted: #c7d8e5; --line: #1e4b71; --accent: #eecd8e; --button-ink: #0a2238;
 }
 html[data-edition="engineers-day"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
-html[data-edition="engineers-day"] .band { --c: min(37.5vw, 164px, max(98px, 29svh - 91px)); --clear: 81%; --glow: 60% 44% at 50% 66%; background: #062540 linear-gradient(#062540, #0a3759 56%, #07294a); }
+html[data-edition="engineers-day"] .band { --high: 2.25; --c: min(37.5vw, 164px, var(--fit, max(98px, 29svh - 91px))); --clear: 81%; --glow: 60% 44% at 50% 66%; background: #062540 linear-gradient(#062540, #0a3759 56%, #07294a); }
 html[data-edition="engineers-day"] .band [data-view] { --card: var(--c); padding-top: calc(.08 * var(--c)); }
 /* The gear stands in full light, and only the drum below it fades. */
 html[data-edition="engineers-day"] .band [data-view] > canvas { height: calc(100% + .8 * var(--c)); }

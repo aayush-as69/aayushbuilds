@@ -152,23 +152,45 @@ for (const reducedMotion of ["reduce", "no-preference"]) test(`the buttons and t
   const ends = (locator) => locator.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
   const next = page.getByRole("button", { name: "Next project" }), words = page.locator("[data-view] [aria-live]");
   await page.evaluate(() => document.fonts.ready);
-  for (const key of withButton) {
+  // Phones, the first one with the browser's own bars in view: every look, down to the last word.
+  const phones = [[390, 664], [360, 740], [375, 812], [390, 844], [412, 915]], screens = [[1024, 640], [1280, 720], [1366, 650], [1440, 900], [1920, 1000]];
+  for (const key of everyLook) {
     await choose(page, key);
-    for (const [width, height] of [[390, 844], [412, 915], [1024, 640], [1280, 720], [1366, 650], [1440, 900], [1920, 1000]]) {
+    for (const [width, height] of withButton.includes(key) ? [...phones, ...screens] : phones) {
       await page.setViewportSize({ width, height });
       assert.ok(await ends(words) <= height, `The words end at ${await ends(words)} on ${width}×${height} in ${key}`);
     }
+    // Shorter ones show at least the arrows.
+    await page.setViewportSize({ width: 390, height: 640 });
+    assert.ok(await ends(next) <= 640, `The arrows end at ${await ends(next)} on 390×640 in ${key}`);
   }
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const key of everyLook) {
+});
+
+test("on a phone the first screen follows the height without a step", async (t) => {
+  const page = await open(t, "/", { viewport: { width: 375, height: 700 } });
+  await page.evaluate(() => document.fonts.ready);
+  for (const key of ["classic", "winter"]) {
+    await page.setViewportSize({ width: 375, height: 700 });
     await choose(page, key);
-    assert.ok(await ends(next) <= 844, `The arrows end at ${await ends(next)} in ${key}`);
+    let before;
+    for (let height = 700; height <= 860; height += 1) {
+      await page.setViewportSize({ width: 375, height });
+      const now = await page.evaluate(() => [document.querySelector("[data-card]").offsetWidth, parseFloat(getComputedStyle(document.querySelector("h1")).fontSize), document.querySelector("[data-view] [aria-live]").getBoundingClientRect().bottom]);
+      now.forEach((size, i) => assert.ok(Math.abs(size - (before?.[i] ?? size)) <= 2, `${["The card", "The heading", "The caption"][i]} goes from ${before?.[i]} to ${size} at ${height} in ${key}`));
+      before = now;
+    }
   }
-  // A short phone: every look, down to the last word.
-  await page.setViewportSize({ width: 360, height: 740 });
-  for (const key of everyLook) {
-    await choose(page, key);
-    assert.ok(await ends(words) <= 740, `The words end at ${await ends(words)} on 360×740 in ${key}`);
+});
+
+test("on the smallest phones the name and the buttons still share one line of the header", async (t) => {
+  const page = await open(t, "/", { viewport: { width: 320, height: 740 } });
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 345, 350, 355, 360]) {
+    await page.setViewportSize({ width, height: 740 });
+    // The menu is the second line. A third would make it 113px high.
+    const { height } = await page.getByRole("banner").boundingBox();
+    assert.ok(height < 90, `The header is ${height} high at ${width}px`);
+    assert.equal(await launcher(page).getByText("Editions").isVisible(), width === 360);
   }
 });
 
@@ -326,10 +348,10 @@ test("a shared link opens a look and a project without changing what the visitor
   await page.getByRole("button", { name: "Link copied" }).waitFor();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/\?edition=holi&project=handover$/);
 
-  // Choosing another one ends the visit to the shared one.
+  // Choosing another one ends the visit to the shared one, but not to its project.
   await page.locator('[data-option="monsoon"]').click();
   assert.equal(await edition(page), "monsoon");
-  assert.equal(new URL(page.url()).search, "");
+  assert.equal(new URL(page.url()).search, "?project=handover");
   await page.visit("/?edition=nonsense");
   assert.equal(await edition(page), "monsoon");
   assert.deepEqual(page.errors, []);

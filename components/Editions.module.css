@@ -17,7 +17,7 @@
 .trigger svg { width: 19px; height: 19px; }
 .trigger span { display: none; }
 /* The smallest phones only have room for the star, and so do small tablets, where the whole header is on one line. */
-@media (min-width: 345px) and (max-width: 559px), (min-width: 660px) {
+@media (min-width: 357px) and (max-width: 559px), (min-width: 660px) {
   .trigger { gap: 6px; width: auto; padding-inline: 10px 12px; }
   .trigger span { display: inline; font-weight: 550; font-size: .91rem; }
 }

@@ -1,7 +1,9 @@
 import localFont from "next/font/local";
+import Link from "next/link";
 import { calendar, IST, labels } from "@/data/editions";
 import { narrowOn } from "@/data/cards";
 import { looks } from "@/data/looks";
+import BarColour from "@/components/BarColour";
 import { EditionProvider } from "@/components/Editions";
 import Navbar from "@/components/Navbar";
 import ConsoleGreeting from "@/components/ConsoleGreeting";
@@ -28,8 +30,6 @@ const card = localFont({
 
 const title = "Aayush Singh · Software Developer";
 const description = "Aayush Singh is a Computer Science student in Greater Noida who builds web apps and AI tools. See his projects, what each one does and how it was built.";
-
-export const viewport = { themeColor: "#F7F6F2" };
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -68,9 +68,14 @@ const themeInit = `try {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${instrument.variable} ${card.variable}`} data-theme="light" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInit }} /></head>
+      <head>
+        {/* The colour of the phone's own bar, until BarColour knows better. */}
+        <meta name="theme-color" content="#f7f6f2" />
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body>
-        <a href="#main" className="skip-link">Skip to main content</a>
+        <Link href="#main" className="skip-link">Skip to main content</Link>
+        <BarColour />
         <ConsoleGreeting />
         <PageTransitions />
         <EditionProvider>

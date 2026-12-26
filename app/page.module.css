@@ -6,21 +6,26 @@
 .words p { max-width: 38ch; margin-top: 18px; color: var(--muted); font-size: clamp(1.05rem, 1.5vw, 1.2rem); text-wrap: pretty; }
 .words :global(.actions) { margin-top: 22px; }
 
-/* On a phone everything moves closer together, so that the buttons under the cards are there at first sight. */
+/* On a phone everything down to the words under the cards is there at first sight, and follows the height of the screen
+   without a step. The cards come first: they get as wide as the screen allows. What is then left of the height, `--spare`,
+   goes to the text above them. Where nothing is left, that text is at its smallest and the cards are as wide as fits,
+   `--fit`. For this each look has `--high`: how many cards high its table is, with what stands above it. The 314px are
+   everything else at its smallest, from the header to the caption, and 4px to spare. The heading is four lines. */
 @media (max-width: 559px) {
-  .inner { gap: 18px; padding-top: 10px; }
+  .intro {
+    --small: clamp(1.86rem, 8vw, 2.35rem);
+    --spare: clamp(0px, 100svh - 314px - 4.08 * var(--small) - 2.3 * min(41vw, 178px), 45px);
+    --title: clamp(var(--small), var(--small) + .139 * var(--spare), min(9.6vw, 2.35rem));
+    --rest: calc(100svh - 314px - 4.08 * var(--title) - .435 * var(--spare));
+    --fit: calc(max(200px, var(--rest)) / var(--high, 2.3));
+  }
+  /* The caption is 21px higher with a button in it. */
+  :global(html[data-act]) .intro { --fit: calc(max(200px, var(--rest) - 21px) / var(--high, 2.3)); }
+  .inner { gap: calc(15px + .07 * var(--spare)); padding-top: calc(5px + .11 * var(--spare)); }
   .inner > section { margin-top: -10px; }
-  .words h1 { font-size: clamp(2.1rem, 9.6vw, 2.35rem); }
-  .words p { margin-top: 10px; line-height: 1.5; }
-  .words :global(.actions) { margin-top: 13px; column-gap: 18px; }
-}
-
-/* The same on a short one, or with the browser's own bars in view. */
-@media (max-width: 559px) and (max-height: 800px) {
-  .inner { gap: 14px; padding-top: 6px; }
-  .words h1 { font-size: clamp(1.86rem, 8.7vw, 2.15rem); }
-  .words p { margin-top: 8px; font-size: 1rem; line-height: 1.42; }
-  .words :global(.actions) { margin-top: 11px; }
+  .words h1 { font-size: var(--title); }
+  .words p { margin-top: calc(8px + .045 * var(--spare)); font-size: clamp(1rem, 1rem + .018 * var(--spare), 5vw); line-height: calc(1.42rem + .055 * var(--spare)); }
+  .words :global(.actions) { margin-top: calc(11px + .045 * var(--spare)); column-gap: 18px; }
 }
 
 /* Under the cards on a phone, so they stay in the first view, and under the words where there is room beside them. */
@@ -34,7 +39,7 @@
 .work { padding-top: clamp(38px, 4.4vw, 62px); }
 .grid { margin-block: clamp(22px, 3vw, 38px) 26px; }
 .skills { margin-top: 28px; border-top: 1px solid var(--line); }
-.skills > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 18px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.skills > div { display: grid; grid-template-columns: 5.7em minmax(0, 1fr); gap: 0 18px; padding-block: 10px; border-bottom: 1px solid var(--line); }
 .skills dt { color: var(--muted); }
 .links { margin-top: 26px; }
 .email { margin-top: 14px; }

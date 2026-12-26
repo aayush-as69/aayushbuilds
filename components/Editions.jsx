@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { choiceOf, editionAt, labels, seasonsAfter, untilMidnight } from "@/data/editions";
 import { looks } from "@/data/looks";
 import { play } from "@/lib/sound";
@@ -10,6 +11,12 @@ const Editions = createContext(null);
 const KEY = "ab:edition";
 const SNOW = "ab:snowfall";
 export const useEdition = () => useContext(Editions);
+
+// The look that the address asks for, if there is one. It counts for this visit only.
+function askedFor() {
+  const asked = new URLSearchParams(location.search).get("edition");
+  return Object.hasOwn(labels, asked) ? asked : null;
+}
 
 // Only the green enamel changes. The alpha row is zero for brass (R >= G), preserving the metal and lettering.
 export function EnamelFilter({ id, tint: [r, g, b] }) {
@@ -31,6 +38,7 @@ export function EditionProvider({ children }) {
   const [settings, setSettings] = useState({ choice: "auto", edition: "classic", today: "classic" });
   const [snowing, setSnowing] = useState(true);
   const current = useRef("auto");
+  const pathname = usePathname();
 
   function apply(choice) {
     current.current = choice;
@@ -53,9 +61,7 @@ export function EditionProvider({ children }) {
       if (event.key === SNOW || event.key === null) setSnowing(event.newValue !== "paused");
     }
     try {
-      // A shared link can ask for a look. It counts for this visit only.
-      const asked = new URLSearchParams(location.search).get("edition");
-      current.current = choiceOf(asked in labels ? asked : localStorage.getItem(KEY));
+      current.current = askedFor() ?? choiceOf(localStorage.getItem(KEY));
       setSnowing(localStorage.getItem(SNOW) !== "paused");
     } catch { /* Private browsing */ }
     refresh();
@@ -70,11 +76,20 @@ export function EditionProvider({ children }) {
     };
   }, []);
 
+  // Links from one page of the site to another can ask as well. Before the page is painted, so that no other look is seen.
+  useLayoutEffect(() => {
+    const asked = askedFor();
+    if (asked && asked !== current.current) apply(asked);
+  }, [pathname]);
+
   function choose(choice) {
     apply(choice);
     try { localStorage.setItem(KEY, choice); } catch { /* The selection still lasts for this visit. */ }
     // From here on, loading the page again shows this choice and not the shared one.
-    if (new URLSearchParams(location.search).has("edition")) history.replaceState(history.state, "", location.pathname + location.hash);
+    const address = new URL(location.href);
+    if (!address.searchParams.has("edition")) return;
+    address.searchParams.delete("edition");
+    history.replaceState(null, "", address);
   }
 
   function toggleSnow() {
@@ -124,6 +139,10 @@ export function EditionPicker() {
   const { choice, edition, today, choose, snowing, toggleSnow } = useEdition();
   const dialog = useRef(null);
   const [opened, setOpened] = useState(null); // when each look comes next, worked out when the menu is opened
+  const pathname = usePathname();
+
+  // An open menu would lock the next page, where it can't even be seen.
+  useEffect(() => { dialog.current.close(); }, [pathname]);
 
   function pick(key) {
     choose(key);

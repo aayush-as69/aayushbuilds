@@ -292,7 +292,7 @@ export const projects = [
     ],
     build: {
       hardest: "The AI sounds sure even when it’s making things up. On its own it got 11 of 52 practice questions right. Now it has to find the answer in the store’s documents first.",
-      choice: "It says nothing about an order until the caller gives the last four digits of their phone number or their pincode.",
+      choice: "It says nothing about an order until the caller gives the last four digits of their phone number or their PIN code.",
       outcome: "With the documents it got all 52 right, though I had tuned it on those same questions. More than 110 automated tests pass.",
     },
     learned: "A perfect score on practice questions doesn’t prove much, because I had tuned it on those same questions. Next time I’d keep some aside for a fair test.",

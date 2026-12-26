@@ -50,26 +50,26 @@ export default function Home() {
             <h1 id="intro-heading"><span>Hi, I’m Aayush.</span> <span>I build software for things that get lost between people.</span></h1>
             <p>I’m a Computer Science student in Greater Noida, India, and I’m looking for a software engineering internship.</p>
             <div className="actions">
-              <a className="button" href="#work">See my work <Arrow direction="down" /></a>
-              <a className="text-link" href="#contact">Contact me</a>
+              <Link className="button" href="#work">See my work <Arrow direction="down" /></Link>
+              <Link className="text-link" href="#contact">Contact me</Link>
             </div>
           </div>
           <Collection cards={cards} signature={profile.name} />
           <div className={styles.result} data-medal>
             <Seal number={ranked.result.rank} />
-            <p><strong>{ranked.result.title}</strong> at a national hackathon with 6,100+ participants, for <Link href={`/projects/${ranked.slug}`}>{ranked.name}</Link>, which I built on my own.</p>
+            <p><strong><a href={ranked.result.proof}>{ranked.result.title}</a></strong> at a national hackathon with 6,100+ participants, for <Link href={`/projects/${ranked.slug}`}>{ranked.name}</Link>, which I built on my own.</p>
           </div>
         </div>
       </section>
 
       <div className="shell">
-        <section id="work" className={`section ${styles.work}`} aria-labelledby="work-heading">
+        <section id="work" tabIndex={-1} className={`section ${styles.work}`} aria-labelledby="work-heading">
           <h2 id="work-heading">Work</h2>
           <div className={styles.grid}><WorkGrid projects={featured} seasonal /></div>
           <Link className="text-link" href="/projects">See all {projects.length} projects <Arrow direction="right" /></Link>
         </section>
 
-        <section id="about" className="section split" aria-labelledby="about-heading">
+        <section id="about" tabIndex={-1} className="section split" aria-labelledby="about-heading">
           <h2 id="about-heading">About</h2>
           <div className="copy">
             <p>I’m a B.Tech Computer Science student at {education.school} in Greater Noida, India. I build full-stack web apps and AI tools, and I’m looking for a software engineering internship.</p>
@@ -89,7 +89,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="contact" className="section split" aria-labelledby="contact-heading">
+        <section id="contact" tabIndex={-1} className="section split" aria-labelledby="contact-heading">
           <h2 id="contact-heading">Contact</h2>
           <div className="copy">
             <p>Email me about an internship, a project or a hackathon.</p>

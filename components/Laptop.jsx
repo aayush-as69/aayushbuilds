@@ -26,16 +26,17 @@ export default function Laptop({ slug, name, titles, shuts = false, seasonal = f
   const tile = !seasonal ? null : winter ? "#0f2444" : looks[edition]?.tile;
   const [melted, setMelted] = useState(() => thawed.has(slug));
   const muted = useSyncExternalStore(listen, isMuted, () => false);
+  const names = titles.join("\n");
 
   useEffect(() => {
     let left = false;
     // Without it there is still the picture.
     seat.current = import("@/lib/screens/theatre")
-      .then(({ enter }) => (left ? null : enter({ root: root.current, lid: lid.current, canvas: canvas.current, slug, titles, tell: setPlaying })))
+      .then(({ enter }) => (left ? null : enter({ root: root.current, lid: lid.current, canvas: canvas.current, slug, titles: names.split("\n"), tell: setPlaying })))
       .catch(() => null);
     const mine = seat.current;
     return () => { left = true; mine.then((laptop) => laptop?.leave()); };
-  }, [slug, titles]);
+  }, [slug, names]);
 
   useEffect(() => {
     if (!winter || melted) return undefined;

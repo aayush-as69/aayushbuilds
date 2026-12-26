@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { numeral } from "@/data/cards";
 import { play } from "@/lib/sound";
 import { useStill } from "@/lib/still";
@@ -26,7 +27,9 @@ export default function Machinery({ cards, name, pieces, places, triangles, chil
         roman: getComputedStyle(document.documentElement).getPropertyValue("--font-card"),
         onMove(apart, pins) {
           if (slider.current && document.activeElement !== slider.current) slider.current.value = Math.round(apart * 100);
-          surface.current.style.setProperty("--shown", Math.max(0, apart * 3 - 2));
+          const shown = Math.max(0, apart * 3 - 2);
+          surface.current.style.setProperty("--shown", shown);
+          surface.current.toggleAttribute("data-whole", shown < 0.2);
           for (const mark of marks) Object.assign(mark.style, { left: `${pins[mark.dataset.piece].x}%`, top: `${pins[mark.dataset.piece].y}%` });
         },
         onDraw(times) { if (count.current) count.current.textContent = times.toLocaleString("en-IN"); },
@@ -63,9 +66,9 @@ export default function Machinery({ cards, name, pieces, places, triangles, chil
         {/* A canvas that was drawn on once can't be started again. */}
         <canvas key={String(still)} ref={canvas} aria-hidden="true" />
         {pieces.map(({ key, name: piece }, index) => (
-          <a key={key} href={`#${key}`} className={styles.pin} data-piece={key} draggable={false} style={{ left: `${places[key].x}%`, top: `${places[key].y}%` }}>
+          <Link key={key} href={`#${key}`} prefetch={false} className={styles.pin} data-piece={key} draggable={false} style={{ left: `${places[key].x}%`, top: `${places[key].y}%` }}>
             <span className={styles.number}>{numeral(index + 1)}</span> <span className={styles.name}>{piece}</span>
-          </a>
+          </Link>
         ))}
       </div>
       {live && (

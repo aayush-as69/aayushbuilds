@@ -33,7 +33,7 @@ export default function MachineryPage() {
           <h2 id="pieces-heading">What it’s made of</h2>
           <ol className={styles.pieces}>
             {pieces.map(({ key, name, text }, index) => (
-              <li key={key} id={key}>
+              <li key={key} id={key} tabIndex={-1}>
                 <span className={styles.number} aria-hidden="true">{numeral(index + 1)}</span>
                 <h3>{name}</h3>
                 <p>{text}</p>

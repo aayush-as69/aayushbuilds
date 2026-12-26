@@ -11,6 +11,8 @@
   font-size: .98rem; font-weight: 550; cursor: pointer;
 }
 .shake svg { width: 22px; height: 22px; }
+/* So that it stays clear of the arrows on the smallest phones. */
+@media (max-width: 343px) { .shake { gap: 6px; padding: 0 12px 0 9px; } }
 .shake:hover { border-color: currentColor; }
 .shake:active svg { rotate: -14deg; }
 @media (scripting: none), (prefers-reduced-motion: reduce) { .shake { display: none; } }

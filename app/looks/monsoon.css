@@ -5,9 +5,9 @@ html[data-edition="monsoon"] body:has(.band) :is(.band, .site-header, .site-foot
   --paper: #0f1d29; --ink: #f1f6f9; --muted: #c6d4dd; --line: #2f4c5f; --accent: #ecd09a; --button-ink: #0f202d;
 }
 /* On a phone the words are in front of the brightest part of the sky, which is darker there. */
-html[data-edition="monsoon"] .band { background: linear-gradient(#0f1d29, #0f1d2973 9%, #0f1d29a6 21% 31%, #0f1d2900 40%), #0f1d29 url("/editions/monsoon/sky.webp") 60% 0 / cover; }
+html[data-edition="monsoon"] .band { --high: 2.27; background: linear-gradient(#0f1d29, #0f1d2973 9%, #0f1d29a6 21% 31%, #0f1d2900 40%), #0f1d29 url("/editions/monsoon/sky.webp") 60% 0 / cover; }
 html[data-edition="monsoon"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
-html[data-edition="monsoon"] .band [data-view] { --card: min(37.4vw, 170px, max(100px, 26.5svh - 72px)); padding-top: calc(.1 * var(--card)); }
+html[data-edition="monsoon"] .band [data-view] { --card: min(37.4vw, 170px, var(--fit, max(100px, 26.5svh - 72px))); padding-top: calc(.1 * var(--card)); }
 @media (min-width: 1000px) {
   html[data-edition="monsoon"] .band { background: linear-gradient(#0f1d29, #0f1d2900 96px), #0f1d29 url("/editions/monsoon/sky.webp") 76% 26% / cover; }
   html[data-edition="monsoon"] .band [data-view] { --card: clamp(128px, min(15vw, 38.5svh - 88px), 218px); padding-top: calc(.16 * var(--card)); }

@@ -8,6 +8,7 @@ import SeasonalArt, { Crystal, NewYear } from "@/components/SeasonalArt";
 import ShakeGlobe from "@/components/Winter";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
+import Gear from "@/components/Gear";
 import { narrowOn, numeral } from "@/data/cards";
 import { looks } from "@/data/looks";
 import { learn, play } from "@/lib/sound";
@@ -29,6 +30,7 @@ export default function Collection({ cards, signature }) {
   const folder = edition === "classic" ? "/table/" : `/table/${edition}/`;
   const kind = winter || look ? edition : "table"; // each of these is drawn in its own way
   const [active, setActive] = useState(lastActive);
+  const [alone, setAlone] = useState(false); // is a look turning the table by itself?
   const [view, setView] = useState("picture");
   const [pictures, setPictures] = useState([lastActive]); // the one on show, after the one it fades in over
   const drawings = useRef(null);
@@ -72,8 +74,11 @@ export default function Collection({ cards, signature }) {
     const { currentSrc } = drawings.current.querySelector("picture:last-child img") ?? {};
     if (!currentSrc) return undefined;
     const next = Object.assign(new Image(), { src: currentSrc.replace(/[\w-]+(?=\.\w+$)/, cards[active].slug) });
-    next.decode().catch(() => {}).then(() => { if (!left) setPictures([pictures.at(-1), active]); });
-    return () => { left = true; };
+    const swap = () => next.decode().catch((trouble) => { if (!next.naturalWidth) throw trouble; }).then(() => { if (!left) setPictures([pictures.at(-1), active]); });
+    // Without a connection the last picture stays, and the new one comes once there is one again.
+    const again = () => { next.src += ""; swap().catch(() => {}); };
+    swap().catch(() => { if (!left) window.addEventListener("online", again, { once: true }); });
+    return () => { left = true; window.removeEventListener("online", again); };
   }, [active, cards, pictures, view, folder]);
 
   useEffect(() => {
@@ -84,16 +89,17 @@ export default function Collection({ cards, signature }) {
     const band = surface.current.closest(".band"), seat = canvas.current, middlemost = front.current;
     const night = winter ? band.querySelector("[data-air]") : null;
     const words = band.querySelector("h1");
-    let beside = null; // how far the words reach, measured once for each width of the window
+    let beside = null; // how far the words reach, measured once for each size of the window
 
     function place() {
       const card = middlemost.getBoundingClientRect(), box = seat.getBoundingClientRect(), middle = card.left + card.width / 2;
       const size = { x: middle - box.left, y: card.top + card.height / 2 - box.top, width: card.width };
-      if (kind !== "table" && beside?.at !== innerWidth) {
+      const at = innerWidth * 10_000 + innerHeight;
+      if (kind !== "table" && beside?.at !== at) {
         const range = document.createRange(), sky = band.getBoundingClientRect();
         range.selectNodeContents(words);
         beside = {
-          at: innerWidth,
+          at,
           right: wide.matches ? Math.max(...Array.from(range.getClientRects(), (line) => line.right)) + 40 : 10,
           // Whatever moves is fainter behind anything that is there to be read.
           quiet: Array.from(band.querySelectorAll("h1, p"), (text) => {
@@ -106,13 +112,14 @@ export default function Collection({ cards, signature }) {
       if (!winter) return { card: size, fade: wide.matches ? [Math.min(0.24, 190 / box.width), 0, 0.1, 0.34] : [0, 0, 0.05, 0.36], quiet: beside?.quiet };
       // The glass takes up the room there is, which the 3D scene wants in its own units.
       const free = Math.min(middle - beside.right, document.documentElement.clientWidth - middle - 10);
-      // On a short phone it stops growing before it gets to the buttons above it.
-      const across = Math.min(free / card.width, wide.matches ? 9 : 1.72);
+      // On a phone it is no larger than on the picture, so that it stays clear of the buttons above it.
+      const across = Math.min(free / card.width, wide.matches ? 9 : innerWidth < 560 ? 1.67 : 1.72);
       return { card: size, fade: [wide.matches ? Math.min(0.16, 140 / box.width) : 0, 0, 0, 0.3], room: (across - 0.045) / 0.2254, quiet: beside.quiet };
     }
 
     // Lets a look turn the table by itself.
-    const onward = (steps) => setActive((was) => (was + steps) % cards.length);
+    const onward = (steps) => { setAlone(true); setActive((was) => (was + steps) % cards.length); };
+    const pick = (index) => { setAlone(false); setActive(index); };
 
     // The look's own file, with what moves in it. `picture` says that the table itself is only a picture.
     async function dress(picture) {
@@ -131,7 +138,7 @@ export default function Collection({ cards, signature }) {
         cards: cards.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) })),
         name: signature,
         roman: getComputedStyle(document.documentElement).getPropertyValue("--font-card"),
-        onTurn: setActive,
+        onTurn: pick,
         onTick: () => play("tick"),
         onCrack: () => play("crack"),
         onLost() { stage.current = globe.current = null; setView("picture"); },
@@ -175,6 +182,7 @@ export default function Collection({ cards, signature }) {
   // By hand, which a look that turns the table by itself gives way to.
   function turn(steps) {
     (stage.current ?? flat.current)?.steered();
+    setAlone(false);
     setActive((active + steps + cards.length) % cards.length);
   }
 
@@ -203,7 +211,7 @@ export default function Collection({ cards, signature }) {
     },
   };
 
-  const words = <p aria-live="polite"><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>;
+  const words = <p aria-live={alone ? "off" : "polite"}><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>;
   return (
     <section className={styles.collection} data-view={view} aria-label="Project cards">
       {look && <Near key={edition} />}
@@ -243,6 +251,7 @@ export default function Collection({ cards, signature }) {
           {(winter || look) && words}
         </div>
         {edition === "new-year" && <NewYear />}
+        <Link className={styles.inside} href="/machinery"><Gear /> See how this table works</Link>
       </div>
     </section>
   );

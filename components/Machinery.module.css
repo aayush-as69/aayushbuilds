@@ -3,7 +3,7 @@
 .words p { max-width: 36ch; margin-top: 14px; color: var(--muted); font-size: clamp(1.05rem, 1.7vw, 1.26rem); line-height: 1.45; text-wrap: pretty; }
 
 /* Exactly the shape that ROOM in lib/clockwork/apart.js has, so the picture and the live table cover each other. */
-.surface { position: relative; width: min(100%, (100svh - 200px) * .7321); aspect-ratio: 24.6 / 33.6; margin-inline: auto; touch-action: pan-y; }
+.surface { position: relative; width: min(100%, max(290px, (100svh - 200px) * .7321)); aspect-ratio: 24.6 / 33.6; margin-inline: auto; touch-action: pan-y; }
 .surface :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .surface canvas { visibility: hidden; }
 .bench[data-live] .surface { cursor: grab; }
@@ -12,9 +12,12 @@
 .bench[data-live] picture { visibility: hidden; }
 
 .pin { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; color: var(--ink); text-decoration: none; opacity: var(--shown, 1); user-select: none; }
+/* What can't be seen can't be clicked or reached with the keyboard either. */
+.surface[data-whole] .pin { visibility: hidden; }
 .number { display: grid; place-items: center; min-width: 27px; height: 27px; padding: 2px 5px 0; border: 1px solid #b49154; border-radius: 14px; background: #0e2f26; color: #f3dbab; font: 400 .95rem/1 var(--card-font); }
 .name { position: absolute; right: calc(50% + 21px); display: none; font-size: .95rem; font-weight: 550; white-space: nowrap; }
-.pin[data-piece="crank"] .name { right: auto; left: calc(50% + 21px); }
+/* There is no room beside this one on a tablet. */
+.pin[data-piece="crank"] .name { right: auto; bottom: 35px; left: 50%; translate: -50%; }
 .pin:hover .number, .pin:focus-visible .number { background: #c8a667; color: #0b1f19; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
@@ -27,7 +30,7 @@
 @media (min-width: 900px) {
   .bench { grid-template: "words table" auto "controls table" 1fr / minmax(0, .8fr) minmax(0, 1.2fr); gap: 34px 40px; }
   .words { grid-area: words; padding-top: clamp(10px, 6vh, 70px); }
-  .surface { grid-area: table; width: min(100%, (100svh - 150px) * .7321, 620px); margin-inline: auto 40px; }
+  .surface { grid-area: table; width: min(100%, max(290px, (100svh - 150px) * .7321), 620px); margin-inline: auto 40px; }
   .name { display: block; }
   .controls { grid-area: controls; align-self: start; max-width: 440px; }
 }

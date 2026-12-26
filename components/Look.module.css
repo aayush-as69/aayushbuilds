@@ -13,6 +13,8 @@
   font-size: .98rem; font-weight: 550; cursor: pointer;
 }
 .act svg { width: 22px; height: 22px; }
+/* So that the longest one stays clear of the arrows on the smallest phones. */
+@media (max-width: 343px) { .act { gap: 6px; padding: 0 12px 0 9px; } }
 .act:hover { border-color: currentColor; }
 @media (scripting: none), (prefers-reduced-motion: reduce) { .act { display: none; } }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

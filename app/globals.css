@@ -65,6 +65,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 [id] { scroll-margin-top: 24px; }
 main { overflow-x: clip; }
 main[id] { scroll-margin-top: 120px; outline: 0; }
+/* These only take the focus when a link leads to them. */
+[id][tabindex="-1"] { outline: 0; }
 
 .shell { width: min(1120px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
 .skip-link {
@@ -169,7 +171,7 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 .works svg { width: 23px; transition: rotate 700ms cubic-bezier(.3, .7, .2, 1); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .works:hover svg { rotate: 108deg; } }
 .footer-inner ul { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; }
-.footer-inner a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-inner a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 
 
 .article-list { margin-top: 12px; padding-left: 1.18em; color: var(--muted); }
@@ -229,7 +231,7 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 /* On a phone the menu gets its own line, so every word stays readable. */
 @media (max-width: 559px) {
   .header-inner { flex-wrap: wrap; gap: 0 12px; padding-top: 5px; }
-  .site-header nav { order: 1; width: 100%; justify-content: space-between; }
+  .site-header nav { order: 1; flex-wrap: wrap; width: 100%; justify-content: space-between; }
   .site-header nav a { font-size: 1rem; }
 }
 

@@ -1,8 +1,14 @@
-.intro { display: grid; gap: clamp(24px, 5vw, 56px); align-items: center; }
-.intro h1 + p { max-width: 30ch; margin-top: clamp(12px, 1.6vw, 22px); color: var(--muted); font-size: clamp(1.08rem, 2vw, 1.42rem); line-height: 1.42; letter-spacing: -.016em; text-wrap: pretty; }
-.grid { position: relative; z-index: 1; padding-bottom: var(--section-space); background: var(--paper); }
-/* Gallery cards slide beneath whatever surrounds them. */
-:global(.site-header):has(~ main .intro) { position: relative; z-index: 1; background: var(--paper); }
-
-@media (min-width: 720px) { .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
-@media (min-width: 980px) { .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); } }
+/* In the colours of the table itself, so the picture has no edges. */
+.table {
+  --paper: #0b1f19; --ink: #f4eedd; --muted: #b6b8a6; --accent: #e3c27e; --button-ink: #12231b;
+  display: grid; overflow: hidden; margin-bottom: var(--section-space); border-radius: 10px; background: var(--paper); color: var(--ink);
+}
+.table > div { padding: clamp(24px, 4vw, 52px) clamp(20px, 4vw, 52px) 0; }
+.table h2 { max-width: 16ch; font-size: clamp(1.6rem, 2.9vw, 2.3rem); font-weight: 600; letter-spacing: -.045em; }
+.table p { max-width: 40ch; margin-block: 12px 20px; color: var(--muted); text-wrap: pretty; }
+.table img { display: block; width: 100%; height: 92vw; margin-top: 18px; object-fit: cover; object-position: 50% 0; }
+@media (min-width: 720px) {
+  .table { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
+  .table > div { padding-bottom: clamp(24px, 4vw, 52px); }
+  .table img { height: clamp(250px, 32vw, 380px); margin-top: 0; object-position: 50% 42%; }
+}

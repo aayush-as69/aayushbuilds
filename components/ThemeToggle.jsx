@@ -5,14 +5,22 @@ import { useEffect, useState } from "react";
 export default function ThemeToggle() {
   const [theme, setTheme] = useState("light");
 
+  function show(next) {
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+  }
+
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme || "light");
+    // Other open tabs follow.
+    const follow = ({ key, newValue }) => { if (key === "ab:theme" || key === null) show(newValue === "dark" ? "dark" : "light"); };
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
   }, []);
 
   function toggle() {
     const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    setTheme(next);
+    show(next);
     try {
       localStorage.setItem("ab:theme", next);
     } catch {

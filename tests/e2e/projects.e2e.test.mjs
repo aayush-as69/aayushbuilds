@@ -31,11 +31,19 @@ test("the work page lists every project with its picture, name and one line", as
 test("the work page can show one kind of project, and a short list, and both stay in the address", async (t) => {
   const page = await open(t, "/projects"), names = () => page.locator("main li h2").allInnerTexts();
   const of = (kind) => projects.filter(({ kinds, liveDemo }) => (kind === "Live demo" ? liveDemo : kinds.includes(kind))).map(({ name }) => name);
+  // The landing pages beside the heading are of the same projects, and nothing below them moves.
+  const pictured = async () => (await gallery(page).locator("li:not([aria-hidden])").allInnerTexts()).map((name) => name.trim()).sort();
+  const { height } = await gallery(page).boundingBox();
   for (const kind of ["Solo", "Team", "AI", "Hackathon", "Live demo"]) {
     const filter = page.getByRole("button", { name: `${kind} ${of(kind).length}` });
     await filter.click();
     assert.equal(await filter.getAttribute("aria-pressed"), "true");
     assert.deepEqual(await names(), of(kind), kind);
+    assert.deepEqual(await pictured(), of(kind).sort(), kind);
+    assert.equal((await gallery(page).boundingBox()).height, height, kind);
+    // Enough cards in both columns to go round without a gap.
+    const [window, ...tracks] = await gallery(page).locator("div:has(> ul), ul").evaluateAll((all) => all.map((each) => each.offsetHeight));
+    for (const track of tracks) assert.ok(track / 2 >= window, `${kind} leaves a gap`);
   }
   await page.getByRole("button", { name: "List" }).click();
   assert.equal(await page.locator("main [data-picture]").count(), 0);
@@ -140,6 +148,20 @@ test("Tab visits each landing page once and brings it into view", async (t) => {
   for (const { href, inView, copy } of visited) assert.ok(inView && !copy, href);
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Pause");
+});
+
+test("with reduced motion a filter fades the other landing pages and leaves everything in its place", async (t) => {
+  const page = await open(t, "/projects?show=team", { reducedMotion: "reduce" });
+  await page.getByRole("button", { name: /^Team/, pressed: true }).waitFor();
+  const cards = gallery(page).locator("li:visible"), team = projects.filter(({ kinds }) => kinds.includes("Team")).map(({ name }) => name);
+  assert.equal(await cards.count(), projects.length);
+  const inUse = gallery(page).locator("li:visible:not([inert])");
+  assert.deepEqual((await inUse.allInnerTexts()).map((name) => name.trim()).sort(), team.sort());
+  const { height } = await gallery(page).boundingBox();
+  await page.getByRole("button", { name: /^All/ }).click();
+  assert.equal((await gallery(page).boundingBox()).height, height);
+  assert.equal(await inUse.count(), projects.length);
+  assert.deepEqual(page.errors, []);
 });
 
 test("reduced motion shows every landing page once and nothing moves", async (t) => {

@@ -1,6 +1,6 @@
 /* On a phone the live table belongs to this section. On wider screens it fills the whole green band. A short phone gets
    smaller cards, so that everything down to the words under them is there at first sight. */
-.collection { --card: min(41vw, 178px, max(116px, 35svh - 125px)); position: relative; min-width: 0; }
+.collection { --card: min(41vw, 178px, var(--fit, max(116px, 35svh - 125px))); position: relative; min-width: 0; }
 
 /* The table drawn ahead of time by scripts/draw-pictures.mjs, which has these measures too: from the middle of the front
    card it reaches 3.1 cards to the left, 3.4 to the right, 1 up and 1.8 down, or 1.22 to each side on a phone. */
@@ -11,10 +11,13 @@
 }
 .pictures picture + picture img { animation: appear 360ms ease backwards; }
 @keyframes appear { from { opacity: 0; } }
-/* The backup for older browsers is the wide picture, so on a tall phone this keeps only the part around the front card. */
+/* The backup for older browsers is the wide picture, so on a tall phone this keeps only the part around the front card. Where
+   the cards are too small for that part to reach the sides of the screen, it fades out before it ends. */
 @media (max-width: 430px) and (max-aspect-ratio: 465/1000) {
-  .pictures img, :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
+  .pictures:not([data-look]) img, :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
+    --side: max(0px, 125vw - 3.05 * var(--card));
     left: calc(50% - var(--card) * 1.22); width: calc(var(--card) * 2.44); object-fit: cover; object-position: 46.3% 0;
+    mask-image: linear-gradient(transparent, #000 9%, #000 68%, transparent), linear-gradient(90deg, transparent, #000 var(--side) calc(100% - var(--side)), transparent); mask-composite: intersect;
   }
 }
 
@@ -24,6 +27,11 @@
   opacity: 0;
 }
 .surface { position: relative; z-index: 1; height: calc(var(--card) * 2.26); cursor: pointer; touch-action: pan-y pinch-zoom; user-select: none; }
+/* On a phone the table is right under the buttons, and this keeps the cards at its back clear of them. */
+@media (max-width: 559px) {
+  .collection { padding-top: calc(var(--card) * .07); }
+  .surface { height: calc(var(--card) * 2.23); }
+}
 .front, .open { position: absolute; top: calc(var(--card) * .18); left: 50%; width: var(--card); aspect-ratio: 5 / 7; border-radius: 5% / 3.6%; translate: -50%; }
 .front:not([data-leaving]) { opacity: 0; }
 
@@ -63,6 +71,11 @@
 @media (prefers-reduced-motion: reduce) { .pictures picture + picture img { animation: none; } .collection[data-view="table"] .canvas { transition: none; } }
 
 .tray { position: relative; }
+
+/* The way behind the table. */
+.inside { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px; margin: 6px auto 0; font-size: .96rem; }
+.inside svg { width: 20px; transition: rotate 700ms cubic-bezier(.3, .7, .2, 1); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .inside:hover svg { rotate: 108deg; } }
 
 /* Show the preloaded ruby deck before React takes over, without fetching the green deck. */
 :global(html[data-edition="christmas"]) .pictures:not([data-christmas]) picture { display: none; }
@@ -110,7 +123,7 @@
 :global(html[data-edition="winter"]) .caption { --plate: #0b1a33e0; }
 /* In winter the globe stands higher than the cards, and its pictures reach further up: 2 cards from the middle of the
    front one, or 1.9 on a phone, where they also reach 1.79 to each side, which is the whole width of the screen. */
-:global(html[data-edition="winter"]) .collection { --card: min(28vw, 172px, max(84px, 29svh - 124px)); padding-top: calc(1.03 * var(--card)); }
+:global(html[data-edition="winter"]) .collection { --card: min(28vw, 172px, var(--fit, max(84px, 29svh - 133px))); padding-top: calc(1.03 * var(--card)); }
 :global(html[data-edition="winter"]) .pictures img { translate: var(--tremble, 0) 0; }
 :global(html[data-edition="winter"]) .pictures img { top: calc(var(--card) * -1.12); height: calc(var(--card) * 3.8); mask-image: linear-gradient(#000 74%, transparent); }
 /* Until the page knows the season, the first picture comes from here, so that the other one is never seen. */

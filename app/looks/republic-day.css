@@ -4,7 +4,7 @@ html[data-edition="republic-day"] body:has(.band) :is(.band, .site-header, .site
   --paper: #f6eedd; --ink: #111d45; --muted: #454f6e; --line: #d8cbb0; --accent: #1d2f6f; --button-ink: #fbf6ea; --medal: #14225a;
 }
 html[data-edition="republic-day"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
-html[data-edition="republic-day"] .band { --c: min(37.5vw, 164px, max(98px, 29svh - 91px)); --clear: 81%; background: #f6eedd linear-gradient(#f6eedd, #fcf7eb 46%, #eee1c7); }
+html[data-edition="republic-day"] .band { --high: 2.25; --c: min(37.5vw, 164px, var(--fit, max(98px, 29svh - 91px))); --clear: 81%; background: #f6eedd linear-gradient(#f6eedd, #fcf7eb 46%, #eee1c7); }
 html[data-edition="republic-day"] .band [data-view] { --card: var(--c); padding-top: calc(.08 * var(--c)); }
 /* The gear stands in full light, and only the drum below it fades. */
 html[data-edition="republic-day"] .band [data-view] > canvas { height: calc(100% + .8 * var(--c)); }

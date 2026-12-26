@@ -35,6 +35,7 @@ test("the table can be pulled apart, turned and seen as wires, and it's only dra
   await slider(page).fill("0");
   assert.ok(await rests(page) > before);
   assert.equal(await shown(page), 0, "The numbers go away once it is together");
+  assert.equal(await page.locator("[data-piece]:visible").count(), 0, "…and can't be clicked or reached with the keyboard");
   before = await drawn(page);
   await page.getByRole("button", { name: "Turn it" }).click();
   assert.ok(await rests(page) > before);
@@ -75,7 +76,8 @@ test("without 3D or JavaScript there is a picture with the same numbers, and not
     for (const [index, { key, name, text }] of pieces.entries()) {
       await page.locator(`[data-piece=${key}]`).click();
       const entry = page.locator("main li").nth(index);
-      assert.equal(new URL(page.url()).hash, `#${await entry.getAttribute("id")}`);
+      assert.equal(await entry.getAttribute("id"), key);
+      await page.waitForURL(({ hash }) => hash === `#${key}`);
       assert.ok(await entry.getByRole("heading", { name }).isVisible() && await entry.getByText(text).isVisible());
     }
     assert.deepEqual(page.errors, []);
@@ -89,13 +91,31 @@ test("every page has the way there, and it fits every screen", async (t) => {
     await page.locator(".site-footer").getByRole("link", { name: "Behind the machinery" }).click();
     await page.waitForURL("**/machinery");
   }
-  await page.visit("/");
-  await page.getByRole("link", { name: "take it apart" }).click();
-  await page.waitForURL("**/machinery");
+  for (const [route, name] of [["/", "See how this table works"], ["/", "take it apart"], ["/projects", "See how it works"]]) {
+    await page.visit(route);
+    await page.getByRole("link", { name }).click();
+    await page.waitForURL("**/machinery");
+  }
   for (const width of [320, 375, 768, 899, 900, 1100, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     assert.ok(await pageWidth(page) <= width, `Too wide at ${width}px`);
   }
+  assert.deepEqual(page.errors, []);
+});
+
+test("the link to the snow globe shows it at once, for this visit only", async (t) => {
+  const page = await open(t, "/machinery", { look: "classic", before: noGraphics }), look = () => page.evaluate(() => document.documentElement.dataset.edition);
+  await page.getByRole("link", { name: "See it in a snow globe" }).click();
+  await page.waitForURL("**/?edition=winter");
+  await page.getByRole("button", { name: "Shake the globe" }).waitFor();
+  assert.equal(await look(), "winter");
+  // Back and forth it stays, and a new visit has the visitor's own look again.
+  await page.goBack();
+  await page.getByRole("link", { name: "Back to the table" }).click();
+  await page.waitForURL((address) => address.pathname === "/" && !address.search);
+  assert.equal(await look(), "winter");
+  await page.visit("/");
+  assert.equal(await look(), "classic");
   assert.deepEqual(page.errors, []);
 });
 
