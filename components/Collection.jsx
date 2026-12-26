@@ -21,6 +21,8 @@ let greeted = false;
 export default function Collection({ cards, signature }) {
   const { edition, snowing } = useEdition();
   const winter = edition === "winter", still = useStill();
+  const christmas = edition === "christmas";
+  const folder = winter || christmas ? `/table/${edition}/` : "/table/";
   const [active, setActive] = useState(lastActive);
   const [view, setView] = useState("picture");
   const [pictures, setPictures] = useState([lastActive]); // the one on show, after the one it fades in over
@@ -56,7 +58,7 @@ export default function Collection({ cards, signature }) {
     const next = Object.assign(new Image(), { src: currentSrc.replace(/[\w-]+(?=\.\w+$)/, cards[active].slug) });
     next.decode().catch(() => {}).then(() => { if (!left) setPictures([pictures.at(-1), active]); });
     return () => { left = true; };
-  }, [active, cards, pictures, view]);
+  }, [active, cards, pictures, view, folder]);
 
   useEffect(() => {
     let left = false;
@@ -164,11 +166,11 @@ export default function Collection({ cards, signature }) {
   const words = <p aria-live="polite"><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>;
   return (
     <section className={styles.collection} data-view={view} aria-label="Project cards">
-      <div ref={drawings} className={styles.pictures} data-winter={winter || undefined} aria-hidden="true">
-        {pictures.map((index) => `${winter ? "winter/" : ""}${cards[index].slug}`).map((name) => {
-          const [slug, season = ""] = name.split("/").reverse(), folder = `/table/${season && `${season}/`}`;
+      <div ref={drawings} className={styles.pictures} data-winter={winter || undefined} data-christmas={christmas || undefined} aria-hidden="true">
+        {pictures.map((index) => {
+          const { slug } = cards[index];
           return (
-            <picture key={name}>
+            <picture key={folder + slug}>
               <source type="image/avif" media={`(max-width: ${winter ? 600 : 430}px)`} srcSet={`${folder}narrow/${slug}.avif`} />
               <source type="image/avif" srcSet={`${folder}wide/${slug}.avif`} />
               {/* Lazy, so that a picture hidden by the season is never fetched. The layout asks for the right one early. */}
@@ -181,7 +183,7 @@ export default function Collection({ cards, signature }) {
       <canvas key={`${winter ? "seat" : "table"}-${still}`} ref={canvas} className={styles.canvas} aria-hidden="true" />
       <div className={styles.tray}>
         <div ref={surface} className={styles.surface} {...picture}>
-          {edition === "christmas" && <Crystal stage={stage} view={view} />}
+          {christmas && <Crystal stage={stage} view={view} />}
           <SeasonalArt edition={edition} active={active} />
           {/* Unseen, but it marks the front card's place, and it's what travels to the next page. */}
           <div ref={front} className={styles.front} data-card={current.slug} aria-hidden="true">

@@ -18,6 +18,14 @@ test("the table on the homepage has a place for every project", () => {
   assert.equal(projects.length, COUNT, "lib/clockwork/objects/cards.js and the slots in shaders.js are made for this many cards");
 });
 
+test("the Ruby Deck can colour every face and patterned back separately from the table", () => {
+  const faces = projects.map(({ slug }) => slug);
+  const { solid } = compose(groups, { ...rest(0), faces, reverse: "back", signature: "signature" });
+  assert.deepEqual(solid.filter((part) => part.cardSide === 1).map((part) => part.picture), faces);
+  assert.deepEqual(solid.filter((part) => part.cardSide === -1).map((part) => part.picture), Array(COUNT).fill("back"));
+  assert.ok(!solid.find((part) => part.picture === "signature").cardSide);
+});
+
 test("the front card stands exactly where the page wants it", () => {
   const { view } = compose(groups, rest(0));
   const seen = (corner) => {
@@ -44,17 +52,18 @@ test("a click finds the card under it, wherever the table has turned to", () => 
   assert.equal(pick({ ...place, turn: 0, front: 0 }, [5, 595]), null);
 });
 
-test("there is a picture of the table for every card, in the shape the page gives it", () => {
+for (const look of ["table", "christmas"]) test(`every card has correctly sized pictures for ${look}`, () => {
+  const folderRoot = look === "christmas" ? "table/christmas" : "table";
   const styles = fs.readFileSync(new URL("../../components/Collection.module.css", import.meta.url), "utf8");
   const [wide, narrow] = [...styles.matchAll(/ width: calc\(var\(--card\) \* ([\d.]+)\)/g)].map(([, cards]) => Number(cards));
   const [, tall] = styles.match(/ height: calc\(var\(--card\) \* ([\d.]+)\); max-width/);
   for (const [folder, kind, across, most] of [["wide", "avif", wide, 80_000], ["wide", "webp", wide, 130_000], ["narrow", "avif", narrow, 50_000]]) {
     for (const { slug } of projects) {
-      const image = fs.readFileSync(new URL(`../../public/table/${folder}/${slug}.${kind}`, import.meta.url));
+      const image = fs.readFileSync(new URL(`../../public/${folderRoot}/${folder}/${slug}.${kind}`, import.meta.url));
       // Where each kind of file keeps its size.
       const at = image.indexOf("ispe") + 8;
       const [width, height] = kind === "avif" ? [image.readUInt32BE(at), image.readUInt32BE(at + 4)] : [26, 28].map((place) => image.readUInt16LE(place) & 0x3fff);
-      assert.ok(Math.abs(width / height - across / tall) < 0.004, `Run node scripts/draw-pictures.mjs table: ${folder}/${slug}.${kind} is ${width} by ${height}`);
+      assert.ok(Math.abs(width / height - across / tall) < 0.004, `Run node scripts/draw-pictures.mjs ${look}: ${folder}/${slug}.${kind} is ${width} by ${height}`);
       assert.ok(image.length < most, `${folder}/${slug}.${kind} is ${image.length} bytes`);
     }
   }

@@ -2,7 +2,7 @@
 // laptop, in public/laptops, with a strip of frames of the laptop opening, a small copy of the screenshot for the
 // gallery, in public/projects/small, the card table with each card in front, in public/table, and the homepage's
 // preview picture for links, in app/opengraph-image.jpg. Run it after changing a screenshot, a card, the mark or the name:
-// node scripts/draw-pictures.mjs [opening] [table] [winter] [resume] [preview] [slug ...]
+// node scripts/draw-pictures.mjs [opening] [table] [christmas] [winter] [resume] [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,7 +91,8 @@ async function layTable({ cards, name }) {
   renderer.check();
   const faces = await Promise.all(cards.map(async (each) => renderer.picture(await cardFace({ ...each, roman: "Roman" }))));
   const reverse = renderer.picture(await cardBack()), engraved = renderer.picture(signature({ name, roman: "Roman" }), renderer.gl.REPEAT);
-  window.drawTable = ({ width, height, card, front = 0, fade = [0, 0, 0, 0] }) => {
+  window.drawTable = ({ width, height, card, front = 0, ruby = false, fade = [0, 0, 0, 0] }) => {
+    renderer.ruby = ruby;
     renderer.resize(width * 2, height * 2);
     renderer.render(compose(groups, {
       width, height, pixels: 2, card, fade, ground: [0x0b / 255, 0x1f / 255, 0x19 / 255], faces, reverse, signature: engraved,
@@ -103,9 +104,9 @@ async function layTable({ cards, name }) {
 
 // The table as the homepage shows it until the live one is ready. `sides` says how far the picture reaches from the
 // middle of the front card, in card widths: left, right, up and down.
-const stillTable = ({ front, card, sides: [left, right, up, down], detail }) => {
+const stillTable = ({ front, ruby, card, sides: [left, right, up, down], detail }) => {
   const width = Math.round((left + right) * card), height = Math.round((up + down) * card);
-  const drawn = window.drawTable({ width, height, front, card: { x: left * card, y: up * card, width: card } });
+  const drawn = window.drawTable({ width, height, front, ruby, card: { x: left * card, y: up * card, width: card } });
   return window.shrink(drawn, Math.round(width * detail), "image/png");
 };
 
@@ -202,7 +203,7 @@ if (asked("opening")) {
   await save("public/laptops/shut.webp", first);
 }
 const all = projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) }));
-if (["table", "preview", "resume", "winter"].some(asked)) await page.evaluate(layTable, { name: profile.name, cards: all });
+if (["table", "christmas", "preview", "resume", "winter"].some(asked)) await page.evaluate(layTable, { name: profile.name, cards: all });
 if (asked("winter")) {
   await page.evaluate(layWinter, { name: profile.name, cards: all });
   for (const [front, { slug }] of projects.entries()) {
@@ -213,13 +214,15 @@ if (asked("winter")) {
     }
   }
 }
-if (asked("table")) {
+for (const look of ["table", "christmas"].filter(asked)) {
+  // The crystal layer and lights go on separately, just as they do on the live table.
+  const ruby = look === "christmas", root = ruby ? "public/table/christmas" : "public/table";
   for (const [front, { slug }] of projects.entries()) {
     for (const [folder, measures] of Object.entries(TABLE)) {
-      const drawn = sharp(Buffer.from(await page.evaluate(stillTable, { front, ...measures }), "base64"));
-      await save(`public/table/${folder}/${slug}.avif`, (await drawn.avif({ quality: 43, effort: 6 }).toBuffer()).toString("base64"));
+      const drawn = sharp(Buffer.from(await page.evaluate(stillTable, { front, ruby, ...measures }), "base64"));
+      await save(`${root}/${folder}/${slug}.avif`, (await drawn.avif({ quality: 43, effort: 6 }).toBuffer()).toString("base64"));
       // For browsers that can't read those. On a phone the page cuts out the middle of it.
-      if (folder === "wide") await save(`public/table/wide/${slug}.webp`, (await drawn.webp({ quality: 58 }).toBuffer()).toString("base64"));
+      if (folder === "wide") await save(`${root}/wide/${slug}.webp`, (await drawn.webp({ quality: 58 }).toBuffer()).toString("base64"));
     }
   }
 }

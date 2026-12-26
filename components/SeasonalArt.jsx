@@ -4,25 +4,16 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clockAt } from "@/data/editions";
 import { play } from "@/lib/sound";
-import { CloseButton, useEdition } from "./Editions";
+import { CloseButton, EnamelFilter, useEdition } from "./Editions";
 import menu from "./Editions.module.css";
 import styles from "./SeasonalArt.module.css";
 
 const series = (n, draw) => Array.from({ length: n }, (_, i) => draw(i));
 
 // Remap the green enamel in both the static picture and the moving table.
-// The alpha row is zero for brass (R >= G), so the lettering and metal are unchanged.
 const enamel = { "new-year": [0.1, -0.3, 1.1], winter: [0.03, -0.32, 0.98], diwali: [1.6, -0.8, 0.6], holi: [-0.2, 0.65, 1.25] };
 export function Enamel({ edition }) {
-  const [r, g, b] = enamel[edition];
-  return (
-    <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
-      <filter id="enamel" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
-        <feColorMatrix values={`${1-r} ${r} 0 0 0  ${-g} ${1+g} 0 0 0  ${-b} ${b} 1 0 0  -13 13 0 0 0`} />
-        <feComposite in2="SourceGraphic" operator="atop" />
-      </filter>
-    </svg>
-  );
+  return <EnamelFilter id="enamel" tint={enamel[edition]} />;
 }
 
 // The weather runs independently of the table, even when a new card comes forward.
@@ -55,10 +46,15 @@ export function Crystal({ stage, view }) {
     if (view !== "table" || !table) return;
     let left = false;
     const image = front.current;
-    image.decode().then(() => {
-      if (!left) table.setCrystal(image);
-    }).catch(() => {}); // An unavailable coating leaves the original engraved faces.
-    return () => { left = true; table.setCrystal(null); };
+    // The ruby finish also works when the crystal texture is slow or unavailable.
+    if (image.complete && image.naturalWidth) table.setChristmas(true, image);
+    else {
+      table.setChristmas(true);
+      image.decode().then(() => {
+        if (!left) table.setChristmas(true, image);
+      }).catch(() => {});
+    }
+    return () => { left = true; table.setChristmas(false); };
   }, [stage, view]);
 
   return (
@@ -76,7 +72,6 @@ function Christmas() {
   return (
     <>
       <div className={styles.glint} />
-      <img alt="" src="/editions/bow.webp" className={styles.bow} />
       <img alt="" src="/editions/fir.webp" className={styles.fir} />
       <svg className={styles.scene} viewBox="0 0 1948 839">
         <defs>

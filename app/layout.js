@@ -51,7 +51,9 @@ const themeInit = `try {
     ? saved : calendar[day] || calendar[day.slice(5)] || "classic";
   // Ask for the first picture of the table at once, and only for this season's.
   if (location.pathname === "/") {
-    const winter = document.documentElement.dataset.edition === "winter", season = winter ? "winter/" : "", size = matchMedia("(max-width: " + (winter ? 600 : 430) + "px)").matches ? "narrow" : "wide";
+    const edition = document.documentElement.dataset.edition;
+    const season = edition === "winter" || edition === "christmas" ? edition + "/" : "";
+    const size = matchMedia("(max-width: " + (edition === "winter" ? 600 : 430) + "px)").matches ? "narrow" : "wide";
     document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: "/table/" + season + size + "/flowforge.avif", fetchPriority: "high" }));
   }
 }`;

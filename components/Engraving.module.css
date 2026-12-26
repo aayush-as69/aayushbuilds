@@ -5,6 +5,7 @@
   border: 2px solid var(--gold); border-radius: 5% / 3.6%; background: #0e2f26; color: #f3dbab;
 }
 .face::before { content: ""; position: absolute; inset: 3% 3% 2.2%; border: 1px solid #b49154; border-radius: 4% / 3%; pointer-events: none; }
+:global(html[data-edition="christmas"] [data-card]) .face { filter: url("#ruby"); }
 .art { display: block; width: 100%; height: auto; min-height: 0; margin-block: auto; object-fit: contain; pointer-events: none; }
 .title { width: 100%; padding-top: 4%; border-top: 1px solid #ad8b50; font-family: var(--card-font); font-size: 11.6cqw; line-height: 1.06; text-align: center; }
 .number { margin-top: 2.5cqw; font-family: var(--card-font); font-size: 9.6cqw; letter-spacing: .08em; text-indent: .08em; line-height: 1; color: #e4c381; }

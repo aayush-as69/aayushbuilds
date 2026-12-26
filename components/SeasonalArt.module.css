@@ -84,15 +84,6 @@
   75% { transform: translate3d(calc(-.72 * var(--wind)), calc(.75 * var(--drop)), 0); }
   to { transform: translate3d(0, var(--drop), 0); }
 }
-.bow {
-  position: absolute;
-  left: 51.3%; top: 4.2%;
-  width: 7.3%;
-  transform: rotate(19deg);
-  filter: drop-shadow(0 4px 3px #100000a0);
-  transition: opacity 110ms;
-}
-:global([data-turning]) .bow { opacity: 0; }
 .fir {
   position: absolute;
   top: 28%; left: 69.8%;

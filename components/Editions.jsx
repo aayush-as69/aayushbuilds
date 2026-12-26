@@ -10,6 +10,18 @@ const KEY = "ab:edition";
 const SNOW = "ab:snowfall";
 export const useEdition = () => useContext(Editions);
 
+// Only the green enamel changes. The alpha row is zero for brass (R >= G), preserving the metal and lettering.
+export function EnamelFilter({ id, tint: [r, g, b] }) {
+  return (
+    <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
+      <filter id={id} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix values={`${1-r} ${r} 0 0 0  ${-g} ${1+g} 0 0 0  ${-b} ${b} 1 0 0  -13 13 0 0 0`} />
+        <feComposite in2="SourceGraphic" operator="atop" />
+      </filter>
+    </svg>
+  );
+}
+
 export function EditionProvider({ children }) {
   const [settings, setSettings] = useState({ choice: "auto", edition: "classic", today: "classic" });
   const [snowing, setSnowing] = useState(true);
@@ -58,7 +70,13 @@ export function EditionProvider({ children }) {
     setSnowing(!snowing);
     try { localStorage.setItem(SNOW, snowing ? "paused" : "falling"); } catch { /* Session only */ }
   }
-  return <Editions.Provider value={{ ...settings, choose, snowing, toggleSnow }}>{children}</Editions.Provider>;
+  return (
+    <Editions.Provider value={{ ...settings, choose, snowing, toggleSnow }}>
+      {/* The project card travels from the table to its own page and appears again in the previous/next links. */}
+      {settings.edition === "christmas" && <EnamelFilter id="ruby" tint={[3.95, -1.08, -.08]} />}
+      {children}
+    </Editions.Provider>
+  );
 }
 
 export function CloseButton({ dialog }) {

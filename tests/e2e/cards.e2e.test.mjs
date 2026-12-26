@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { projects } from "../../data/projects.js";
 import { visitSite } from "./site.mjs";
 
@@ -79,6 +80,44 @@ async function swipe(page, across, down) {
   await send("touchEnd");
   await touch.detach();
 }
+
+// Read the actual card, including pixels drawn by WebGL. A CSS class alone can't tell us which enamel was painted.
+async function rubyShare(page) {
+  const pixels = await sharp(await place(page).screenshot()).resize(32, 44).removeAlpha().raw().toBuffer();
+  let red = 0;
+  for (let i = 0; i < pixels.length; i += 3) {
+    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+    if (r > 65 && r > g * 1.8 && r > b * 1.4) red += 1;
+  }
+  return red / (pixels.length / 3);
+}
+
+for (const live of [false, true]) test(`Christmas puts ruby on the ${live ? "live" : "fallback"} deck and Classic takes it off`, async (t) => {
+  const options = { ...phone, look: "christmas", reducedMotion: "reduce" };
+  const page = live ? await openTable(t, options) : await open(t, "/", { ...options, before: noGraphics });
+  if (!page) return;
+  const region = collection(page);
+  const image = region.locator("picture:last-child img");
+  await image.evaluate((img) => img.decode());
+  assert.match(await image.evaluate((img) => img.currentSrc), /\/table\/christmas\/narrow\/flowforge\.avif$/);
+  assert.equal(await region.locator('img[src*="bow"], img[src*="ribbon"]').count(), 0);
+  assert.equal(await region.locator("[data-crystal]").getAttribute("data-crystal"), live ? "table" : "picture");
+  if (live) await rest(page);
+  assert.ok(await rubyShare(page) > .35, "the card is ruby red");
+  await next(page).click();
+  await shows(page, names[1]);
+  if (live) await rest(page);
+  else await picture(page, projects[1].slug).waitFor();
+  assert.ok(await rubyShare(page) > .35, "the next card is ruby too");
+  await page.getByRole("button", { name: /^Seasonal editions,/ }).click();
+  await page.locator('[data-option="classic"]').click();
+  await shows(page, names[1]);
+  if (live) await rest(page);
+  else await image.evaluate((img) => img.decode());
+  assert.ok(await rubyShare(page) < .02, "Classic has its own green enamel");
+  assert.equal(await region.getAttribute("data-view"), live ? "table" : "picture");
+  assert.deepEqual(page.errors, []);
+});
 
 test("the table turns by button, by dragging and by picking a card, and the front card opens its project", async (t) => {
   const page = await openTable(t, { viewport: { width: 700, height: 760 } });

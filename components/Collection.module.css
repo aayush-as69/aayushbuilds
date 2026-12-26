@@ -4,14 +4,18 @@
 /* The table drawn ahead of time by scripts/draw-pictures.mjs, which has these measures too: from the middle of the front
    card it reaches 3.1 cards to the left, 3.4 to the right, 1 up and 1.8 down, or 1.22 to each side on a phone. */
 .pictures { position: relative; z-index: 0; height: 0; }
-.pictures img {
+.pictures img, :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
   position: absolute; top: calc(var(--card) * -.12); left: calc(50% - var(--card) * 3.1); width: calc(var(--card) * 6.5); height: calc(var(--card) * 2.8); max-width: none;
   mask-image: linear-gradient(transparent, #000 9%, #000 68%, transparent);
 }
 .pictures picture + picture img { animation: appear 360ms ease backwards; }
 @keyframes appear { from { opacity: 0; } }
 /* The backup for older browsers is the wide picture, so on a phone this keeps only the part around the front card. */
-@media (max-width: 430px) { .pictures img { left: calc(50% - var(--card) * 1.22); width: calc(var(--card) * 2.44); object-fit: cover; object-position: 46.3% 0; } }
+@media (max-width: 430px) {
+  .pictures img, :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
+    left: calc(50% - var(--card) * 1.22); width: calc(var(--card) * 2.44); object-fit: cover; object-position: 46.3% 0;
+  }
+}
 
 .canvas {
   position: absolute; z-index: 0; top: -14px; left: calc(-1 * var(--gutter));
@@ -44,7 +48,9 @@
 @media (min-width: 1000px) {
   .collection { --card: clamp(176px, 15.4vw, 222px); position: static; }
   /* Fades out under the words beside it. */
-  .pictures img { mask-image: linear-gradient(transparent, #000 9%, #000 68%, transparent), linear-gradient(90deg, transparent 15%, #000 29%); mask-composite: intersect; }
+  .pictures img, :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
+    mask-image: linear-gradient(transparent, #000 9%, #000 68%, transparent), linear-gradient(90deg, transparent 15%, #000 29%); mask-composite: intersect;
+  }
   .canvas { top: 0; right: 0; left: auto; width: min(67%, 50% + 218px); height: 100%; }
   .surface { height: calc(var(--card) * 2.34); }
 }
@@ -56,6 +62,15 @@
 @media (prefers-reduced-motion: reduce) { .pictures picture + picture img { animation: none; } .collection[data-view="table"] .canvas { transition: none; } }
 
 .tray { position: relative; }
+
+/* Show the preloaded ruby deck before React takes over, without fetching the green deck. */
+:global(html[data-edition="christmas"]) .pictures:not([data-christmas]) picture { display: none; }
+:global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
+  content: ""; background: url("/table/christmas/wide/flowforge.avif") 0 0 / 100% 100% no-repeat;
+}
+@media (max-width: 430px) {
+  :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before { background-image: url("/table/christmas/narrow/flowforge.avif"); }
+}
 
 /* In winter the globe stands higher than the cards, and its pictures reach further up: 2 cards from the middle of the
    front one, or 1.9 on a phone, where they also reach 1.79 to each side, which is the whole width of the screen. */

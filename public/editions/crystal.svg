@@ -50,8 +50,8 @@
       <use xlink:href="#twig" transform="translate(22 40) rotate(150) scale(.5)"/>
     </g>
   </defs>
-  <g clip-path="url(#cut)">
-    <rect width="500" height="700" fill="url(#glass)"/>
+  <g clip-path="url(#cut)" opacity=".55">
+    <rect width="500" height="700" fill="url(#glass)" opacity=".5"/>
     <path d="M-30 190 312 0H487L-26 284Z M-28 301 495 9V39L-28 330Z M0 640 500 362V454L82 684Z" fill="url(#ray)"/>
     <path d="M0 121 199 8 64 132 0 287Z M500 532 340 669 408 567 498 419Z M500 162 448 78 351 12 484 39Z M2 486 64 638 142 693 17 662Z" fill="#cbf9ff" opacity=".12"/>
     <use xlink:href="#prism"/>
