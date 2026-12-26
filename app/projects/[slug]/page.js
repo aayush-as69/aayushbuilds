@@ -6,7 +6,6 @@ import Laptop from "@/components/Laptop";
 import Seal from "@/components/Seal";
 import Neighbours from "@/components/projects/Neighbours";
 import WakeDemo from "@/components/projects/WakeDemo";
-import Try from "@/components/try";
 import { numeral } from "@/data/cards";
 import { projects } from "@/data/projects";
 import { profile, siteUrl } from "@/data/site";
@@ -39,7 +38,6 @@ function Header({ project: { slug, name, about, github, liveDemo, context, tech,
         <p>{about}</p>
         <div className={`actions ${styles.actions}`}>
           {liveDemo && <a className="button" href={liveDemo} aria-label={`${name} live demo`}>Live demo <Arrow /></a>}
-          <a className="text-link needs-script" href="#try">Try an example <Arrow direction="down" /></a>
           <a className={liveDemo ? "text-link" : "button"} href={github} aria-label={`${name} on GitHub`}>GitHub <Arrow /></a>
         </div>
         {liveDemo?.includes(".onrender.com") && (
@@ -113,14 +111,6 @@ export default async function ProjectPage({ params }) {
                 </li>
               ))}
             </ol>
-          </section>
-
-          <section className="split needs-script" id="try" aria-labelledby="try-heading">
-            <div>
-              <h2 id="try-heading">Try it yourself</h2>
-              <p className={styles.hint}>A small example with made-up details.</p>
-            </div>
-            <Try slug={slug} />
           </section>
 
           <section aria-labelledby="build-heading">
