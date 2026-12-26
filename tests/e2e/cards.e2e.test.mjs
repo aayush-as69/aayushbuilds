@@ -9,6 +9,7 @@ const names = projects.map(({ name }) => name);
 
 // The table only appears where the graphics are fast. Tests may run without a graphics chip, so let it in anyway…
 function allowSlowGraphics() {
+  try { localStorage.setItem("ab:snowfall", "paused"); } catch { /* No storage on this page */ } // or it would never come to rest
   const { getContext } = HTMLCanvasElement.prototype;
   HTMLCanvasElement.prototype.getContext = function get(type, options) {
     return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
@@ -50,8 +51,9 @@ async function openTable(t, options = {}) {
 
 // Waits until the table has come to rest, however slowly it is being drawn.
 async function rest(page) {
-  let before;
-  for (let now = ""; now !== before;) {
+  let before, tries = 0;
+  for (let now = ""; now !== before; tries += 1) {
+    assert.ok(tries < 40, "The table never comes to rest");
     before = now;
     await page.waitForTimeout(1200);
     // Freeze decorative CSS snowfall only while comparing the WebGL frames.
@@ -63,6 +65,19 @@ async function rest(page) {
 async function front(page) {
   const { x, y, width, height } = await place(page).boundingBox();
   return { x: x + width / 2, y: y + height / 2, width };
+}
+
+// A finger on the front card, moved this far across and down.
+async function swipe(page, across, down) {
+  const { x, y } = await front(page), touch = await page.context().newCDPSession(page);
+  const send = (type, ...touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await send("touchStart", { x, y });
+  for (let step = 1; step <= 10; step += 1) {
+    await send("touchMove", { x: x + (across * step) / 10, y: y + (down * step) / 10 });
+    await page.waitForTimeout(16);
+  }
+  await send("touchEnd");
+  await touch.detach();
 }
 
 test("the table turns by button, by dragging and by picking a card, and the front card opens its project", async (t) => {
@@ -104,26 +119,16 @@ test("on a phone, a swipe across turns the table and a swipe up scrolls the page
   const page = await openTable(t, phone);
   if (!page) return;
   await place(page).scrollIntoViewIfNeeded();
-  const { x, y, width } = await front(page);
-  const touch = await page.context().newCDPSession(page);
-  const swipe = async (across, down) => {
-    const send = (type, ...touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
-    await send("touchStart", { x, y });
-    for (let step = 1; step <= 10; step += 1) {
-      await send("touchMove", { x: x + (across * step) / 10, y: y + (down * step) / 10 });
-      await page.waitForTimeout(16);
-    }
-    await send("touchEnd");
-  };
+  const { width } = await front(page);
 
   await rest(page);
-  await swipe(width * -0.9, 6);
+  await swipe(page, width * -0.9, 6);
   await caption(page).filter({ hasNotText: names[0] }).waitFor();
   const turned = await caption(page).innerText();
   await rest(page);
 
   const before = await page.evaluate(() => window.scrollY);
-  await swipe(6, -180);
+  await swipe(page, 6, -180);
   await page.waitForFunction((from) => window.scrollY > from + 60, before);
   assert.equal(await caption(page).innerText(), turned, "Scrolling must not turn the table");
   assert.equal(page.url(), `${url}/`);
@@ -148,6 +153,31 @@ test("the table comes back after the phone takes the graphics away, and can stil
   await page.mouse.move(x - width * 0.9, y + 4, { steps: 6 });
   await page.mouse.up();
   await shows(page, names[1]);
+  assert.deepEqual(page.errors, []);
+});
+
+test("without 3D graphics the picture can be swiped too, by finger and by mouse", async (t) => {
+  const page = await open(t, "/", { ...phone, before: noGraphics });
+  await place(page).scrollIntoViewIfNeeded();
+  await swipe(page, -120, 8);
+  await shows(page, names[1]);
+  await swipe(page, 120, -8);
+  await shows(page, names[0]);
+  const before = await page.evaluate(() => window.scrollY);
+  await swipe(page, 10, -160);
+  await page.waitForFunction((from) => window.scrollY > from + 60, before);
+  await shows(page, names[0]);
+
+  await place(page).scrollIntoViewIfNeeded();
+  const { x, y } = await front(page);
+  await page.mouse.move(x + 40, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 40, y + 3, { steps: 5 });
+  await page.mouse.up();
+  await shows(page, names[1]);
+  assert.equal(page.url(), `${url}/`, "A swipe must not open a project");
+  await page.mouse.click(x, y);
+  await page.waitForURL(`**/projects/${projects[1].slug}`);
   assert.deepEqual(page.errors, []);
 });
 

@@ -9,6 +9,7 @@ import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
 import { numeral } from "@/data/cards";
 import { play } from "@/lib/sound";
+import { useStill } from "@/lib/still";
 import styles from "./Collection.module.css";
 
 // These outlive the component, so coming back from a project finds the table where it was left.
@@ -19,7 +20,7 @@ let greeted = false;
 // better. Where it can, the same table is then drawn live in exactly the same place, and can be turned by hand.
 export default function Collection({ cards, signature }) {
   const { edition, snowing } = useEdition();
-  const winter = edition === "winter";
+  const winter = edition === "winter", still = useStill();
   const [active, setActive] = useState(lastActive);
   const [view, setView] = useState("picture");
   const [pictures, setPictures] = useState([lastActive]); // the one on show, after the one it fades in over
@@ -29,6 +30,7 @@ export default function Collection({ cards, signature }) {
   const front = useRef(null);
   const stage = useRef(null);
   const globe = useRef(null); // what makes it snow in winter, on the live table or on its picture
+  const swipe = useRef(null);
   const falling = useRef(snowing), mounted = useRef(false);
   const current = cards[active];
 
@@ -58,7 +60,6 @@ export default function Collection({ cards, signature }) {
 
   useEffect(() => {
     let left = false;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const wide = matchMedia("(min-width: 1000px)");
 
     // In winter the table is drawn on the whole night sky, and the canvas only marks where it goes.
@@ -77,7 +78,7 @@ export default function Collection({ cards, signature }) {
         range.selectNodeContents(words);
         beside = {
           at: innerWidth,
-          right: wide.matches ? Math.max(...Array.from(range.getClientRects(), (line) => line.right)) + 14 : 4,
+          right: wide.matches ? Math.max(...Array.from(range.getClientRects(), (line) => line.right)) + 40 : 10,
           // The snow is fainter behind anything that is there to be read.
           quiet: Array.from(band.querySelectorAll("h1, p"), (text) => {
             const { left, top, right, bottom } = text.getBoundingClientRect();
@@ -86,7 +87,7 @@ export default function Collection({ cards, signature }) {
         };
       }
       // The glass takes up the room there is, which the 3D scene wants in its own units.
-      const free = Math.min(middle - beside.right, document.documentElement.clientWidth - middle - 4);
+      const free = Math.min(middle - beside.right, document.documentElement.clientWidth - middle - 10);
       return { card: size, fade: [wide.matches ? Math.min(0.16, 140 / box.width) : 0, 0, 0, 0.3], room: (free / card.width - 0.045) / 0.2254, quiet: beside.quiet };
     }
 
@@ -131,17 +132,36 @@ export default function Collection({ cards, signature }) {
       stage.current = globe.current = null;
       setView("picture");
     };
-  }, [cards, signature, winter]);
+  }, [cards, signature, winter, still]);
 
   const turn = (steps) => setActive((active + steps + cards.length) % cards.length);
 
-  // On the picture, a click beside the front card brings the card there forward. The live table does this itself.
-  function pick(event) {
-    if (stage.current || event.target !== surface.current) return;
-    const { left, width } = front.current.getBoundingClientRect();
-    turn(event.clientX < left + width / 2 ? -1 : 1);
-  }
+  // The picture can be turned as well, by a swipe or by a click beside the front card. The live table does this itself.
+  const picture = {
+    onPointerDown({ button, clientX: x, clientY: y }) { swipe.current = stage.current || button ? null : { x, y }; },
+    onPointerUp({ clientX, clientY }) {
+      const from = swipe.current;
+      if (!from) return;
+      const across = clientX - from.x;
+      from.turned = Math.abs(across) > 32 && Math.abs(across) > Math.abs(clientY - from.y);
+      if (from.turned) turn(across < 0 ? 1 : -1);
+    },
+    onPointerCancel() { swipe.current = null; },
+    // The click that ends a swipe isn't a click on a card.
+    onClickCapture(event) {
+      if (!swipe.current?.turned) return;
+      swipe.current = null;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    onClick(event) {
+      if (stage.current || event.target !== surface.current) return;
+      const { left, width } = front.current.getBoundingClientRect();
+      turn(event.clientX < left + width / 2 ? -1 : 1);
+    },
+  };
 
+  const words = <p aria-live="polite"><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>;
   return (
     <section className={styles.collection} data-view={view} aria-label="Project cards">
       <div ref={drawings} className={styles.pictures} data-winter={winter || undefined} aria-hidden="true">
@@ -149,7 +169,7 @@ export default function Collection({ cards, signature }) {
           const [slug, season = ""] = name.split("/").reverse(), folder = `/table/${season && `${season}/`}`;
           return (
             <picture key={name}>
-              <source type="image/avif" media="(max-width: 430px)" srcSet={`${folder}narrow/${slug}.avif`} />
+              <source type="image/avif" media={`(max-width: ${winter ? 600 : 430}px)`} srcSet={`${folder}narrow/${slug}.avif`} />
               <source type="image/avif" srcSet={`${folder}wide/${slug}.avif`} />
               {/* Lazy, so that a picture hidden by the season is never fetched. The layout asks for the right one early. */}
               <img src={`${folder}wide/${slug}.webp`} alt="" loading="lazy" fetchPriority="high" />
@@ -157,9 +177,10 @@ export default function Collection({ cards, signature }) {
           );
         })}
       </div>
-      <canvas key={winter ? "seat" : "table"} ref={canvas} className={styles.canvas} aria-hidden="true" />
+      {/* A canvas that was drawn on once can't be started again, so every new beginning gets a new one. */}
+      <canvas key={`${winter ? "seat" : "table"}-${still}`} ref={canvas} className={styles.canvas} aria-hidden="true" />
       <div className={styles.tray}>
-        <div ref={surface} className={styles.surface} onClick={pick}>
+        <div ref={surface} className={styles.surface} {...picture}>
           {edition === "christmas" && <Crystal stage={stage} view={view} />}
           <SeasonalArt edition={edition} active={active} />
           {/* Unseen, but it marks the front card's place, and it's what travels to the next page. */}
@@ -170,12 +191,12 @@ export default function Collection({ cards, signature }) {
           <Link className={styles.open} href={`/projects/${current.slug}`} tabIndex={-1} aria-hidden="true" draggable={false} />
         </div>
         <div className={styles.caption}>
-          <button type="button" aria-label="Previous project" onClick={() => turn(-1)}><Arrow direction="left" /></button>
-          <p aria-live="polite"><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>
-          <button type="button" aria-label="Next project" onClick={() => turn(1)}><Arrow direction="right" /></button>
+          <button type="button" className={styles.arrow} aria-label="Previous project" onClick={() => turn(-1)}><Arrow direction="left" /></button>
+          {winter ? <ShakeGlobe globe={globe} /> : words}
+          <button type="button" className={styles.arrow} aria-label="Next project" onClick={() => turn(1)}><Arrow direction="right" /></button>
+          {winter && words}
         </div>
         {edition === "new-year" && <NewYear active={active} />}
-        {winter && <ShakeGlobe globe={globe} />}
       </div>
     </section>
   );

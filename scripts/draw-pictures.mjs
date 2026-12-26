@@ -23,8 +23,8 @@ const TABLE = {
 };
 // In winter the globe reaches higher, and there is sky around it instead of plain green.
 const WINTER = {
-  wide: { card: 190, sides: [3.1, 3.4, 2, 1.8], detail: 1.35, room: 8.8 },
-  narrow: { card: 150, sides: [1.4, 1.4, 1.8, 1.8], detail: 1.8, room: 5.95 },
+  wide: { card: 190, sides: [3.1, 3.4, 2, 1.8], detail: 1.35, room: 8.2 },
+  narrow: { card: 140, sides: [1.79, 1.79, 1.9, 1.8], detail: 1.75, room: 7.2 },
 };
 const wanted = process.argv.slice(2);
 const asked = (name) => !wanted.length || wanted.includes(name);

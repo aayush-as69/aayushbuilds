@@ -4,20 +4,20 @@ import { useEffect, useRef } from "react";
 import { useEdition } from "@/components/Editions";
 import { Enamel } from "@/components/SeasonalArt";
 import { play } from "@/lib/sound";
+import { useStill } from "@/lib/still";
 import styles from "./Winter.module.css";
-
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The night behind the top of the homepage. The live table and its snow are drawn on the first of these, and only the
 // snow on the second, where a browser can't draw the table.
 export function WinterSky() {
   const { edition } = useEdition();
+  const still = useStill();
   if (edition !== "winter") return null;
   return (
     <>
       <Enamel edition="winter" />
-      <canvas className={styles.sky} data-air aria-hidden="true" />
-      <canvas className={styles.sky} data-flakes aria-hidden="true" />
+      <canvas key={`air-${still}`} className={styles.sky} data-air aria-hidden="true" />
+      <canvas key={`flakes-${still}`} className={styles.sky} data-flakes aria-hidden="true" />
     </>
   );
 }
@@ -25,6 +25,7 @@ export function WinterSky() {
 // Shakes the snow globe, by button or by shaking the phone. `globe` is whatever draws the snow at the moment.
 export default function ShakeGlobe({ globe }) {
   const { snowing } = useEdition();
+  const still = useStill();
   const button = useRef(null);
 
   useEffect(() => {
@@ -64,10 +65,10 @@ export default function ShakeGlobe({ globe }) {
       globe.current?.shake();
       play("globe");
     }
-    const feels = !still() && typeof DeviceMotionEvent !== "undefined" && !DeviceMotionEvent.requestPermission;
+    const feels = !still && typeof DeviceMotionEvent !== "undefined" && !DeviceMotionEvent.requestPermission;
     if (feels) addEventListener("devicemotion", feel);
 
-    if (!still() && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (!still && matchMedia("(hover: hover) and (pointer: fine)").matches) {
       import("@/lib/ice").then(({ trail }) => { if (!gone) stopIce = trail(); }).catch(() => {});
     }
     return () => {
@@ -78,7 +79,7 @@ export default function ShakeGlobe({ globe }) {
       band.removeEventListener("click", brush);
       if (feels) removeEventListener("devicemotion", feel);
     };
-  }, [globe]);
+  }, [globe, still]);
 
   function shake() {
     globe.current?.shake();

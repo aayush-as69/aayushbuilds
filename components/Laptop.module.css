@@ -19,7 +19,7 @@
 
 /* In winter. The corners are those in lib/screens/place.js. */
 @property --melt { syntax: "<percentage>"; inherits: false; initial-value: -24%; }
-.laptop[data-winter] { background: #0f2444; }
+.laptop[data-winter] { --knob: #0a1a34e6; background: #0f2444; }
 .laptop[data-winter] .scene > img, .laptop[data-winter] .lid { filter: url("#enamel"); }
 .shot { position: absolute; inset: 0; background-size: 100% 100%; clip-path: polygon(32.68% 10.98%, 85.37% 13.41%, 82.73% 71.04%, 30.05% 64.12%); }
 .frost {
@@ -28,7 +28,6 @@
   mask-image: radial-gradient(ellipse 78% 86% at 45% 54%, transparent var(--melt), #000 calc(var(--melt) + 24%));
 }
 .frost[data-melted] { visibility: hidden; }
-.laptop[data-winter] .buttons button { background: #0a1a34e6; }
 @media (prefers-reduced-motion: no-preference) {
   .frost[data-melted] { animation: melt 2.3s 160ms cubic-bezier(.5, .05, .6, 1) backwards; }
 }
@@ -46,7 +45,7 @@
 }
 .buttons button {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 0; border-radius: 50%; background: #0b1f19e6; color: #e3c27e; cursor: pointer; pointer-events: auto;
+  border: 0; border-radius: 50%; background: var(--knob, #0b1f19e6); color: #e3c27e; cursor: pointer; pointer-events: auto;
 }
 .buttons button:focus-visible { outline: 3px solid #ffe5a4; outline-offset: 2px; }
 .buttons button:active { transform: scale(.94); }

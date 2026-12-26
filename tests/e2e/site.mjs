@@ -9,6 +9,10 @@ import { launchBrowser } from "../../scripts/launch-browser.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve("axe-core"), "utf8");
 
+// The homepage's look follows the calendar, but the tests see the same one every day. EDITION=winter, for instance, runs
+// them all in another.
+const LOOK = process.env.EDITION ?? "classic";
+
 // Runs the production build and a browser for one test file. Each file takes its own port.
 export function visitSite(port) {
   const url = `http://127.0.0.1:${port}`;
@@ -34,11 +38,13 @@ export function visitSite(port) {
   });
 
   // Opens a page and waits until React has taken it over, so the first click isn't lost. It doesn't wait for the
-  // pictures, which a slow computer takes a while to resize. `before` runs in the page before anything else does.
+  // pictures, which a slow computer takes a while to resize. `before` runs in the page before anything else does, and
+  // `look` is what the visitor chose earlier.
   // Errors on the page are kept in `page.errors`.
-  async function open(t, route = "/", { before, ...options } = {}) {
+  async function open(t, route = "/", { before, look = LOOK, ...options } = {}) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
     t.after(() => context.close());
+    await context.addInitScript((key) => { try { localStorage.getItem("ab:edition") ?? localStorage.setItem("ab:edition", key); } catch { /* No storage on this page */ } }, look);
     if (before) await context.addInitScript(before);
     const page = await context.newPage();
     page.errors = [];
@@ -65,6 +71,25 @@ export async function violations(page, part) {
     return results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target }) => target) }));
   }, part);
 }
+
+// How well something can be read on the first solid colour behind it.
+export const contrast = (locator) => locator.evaluate((element) => {
+  const paper = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const mix = (colour, [r, g, b]) => {
+    paper.fillStyle = `rgb(${r} ${g} ${b})`;
+    paper.fillRect(0, 0, 1, 1);
+    paper.fillStyle = colour;
+    paper.fillRect(0, 0, 1, 1);
+    return [...paper.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const behind = [];
+  for (let at = element; at; at = at.parentElement) behind.unshift(getComputedStyle(at).backgroundColor);
+  const under = behind.reduce((below, colour) => mix(colour, below), [255, 255, 255]), ink = mix(getComputedStyle(element).color, under);
+  const [dark, light] = [under, ink].map((colour) => colour
+    .map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)).sort((a, b) => a - b);
+  return (light + 0.05) / (dark + 0.05);
+});
 
 export const setTheme = (page, theme) => page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
 export const pageWidth = (page) => page.evaluate(() => document.documentElement.scrollWidth);

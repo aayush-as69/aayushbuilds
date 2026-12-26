@@ -6,6 +6,15 @@
 .words p { max-width: 38ch; margin-top: 18px; color: var(--muted); font-size: clamp(1.05rem, 1.5vw, 1.2rem); text-wrap: pretty; }
 .words :global(.actions) { margin-top: 22px; }
 
+/* On a phone everything moves closer together, so that the buttons under the cards are there at first sight. */
+@media (max-width: 559px) {
+  .inner { gap: 18px; padding-top: 10px; }
+  .inner > section { margin-top: -10px; }
+  .words h1 { font-size: clamp(2.1rem, 9.6vw, 2.35rem); }
+  .words p { margin-top: 10px; line-height: 1.5; }
+  .words :global(.actions) { margin-top: 13px; column-gap: 18px; }
+}
+
 /* Under the cards on a phone, so they stay in the first view, and under the words where there is room beside them. */
 .result { position: relative; z-index: 1; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 16px; align-items: center; }
 .result p { max-width: 44ch; color: var(--muted); line-height: 1.42; text-wrap: pretty; }

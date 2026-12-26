@@ -5,9 +5,9 @@
 :global(.band:has([data-view="table"])) .sky[data-flakes] { display: none; }
 
 .shake {
-  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 9px;
-  width: fit-content; min-height: 44px; margin: 4px auto 0; padding: 0 18px 0 14px;
-  border: 1px solid var(--line); border-radius: 24px; background: #0b1a33b0; color: var(--accent);
+  display: flex; align-items: center; justify-content: center; gap: 9px; justify-self: center;
+  min-height: 46px; padding: 0 18px 0 14px;
+  border: 1px solid var(--line); border-radius: 24px; background: var(--plate); color: var(--accent); white-space: nowrap;
   font-size: .98rem; font-weight: 550; cursor: pointer;
 }
 .shake svg { width: 22px; height: 22px; }

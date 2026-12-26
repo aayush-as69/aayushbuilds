@@ -20,6 +20,8 @@
   .trigger { gap: 8px; width: auto; padding-inline: 13px; }
   .trigger span { display: inline; font-weight: 550; font-size: .91rem; }
 }
+.trigger { position: relative; }
+.trigger::after { content: ""; position: absolute; inset: -4px; border-radius: 28px; }
 .trigger:hover, .close:hover { border-color: currentColor; }
 .dialog {
   color-scheme: dark;

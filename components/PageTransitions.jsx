@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { still } from "@/lib/still";
 
 // Opening a project carries its card or its picture across to the next page. Browsers without
 // view transitions, and people who prefer less motion, just get the normal navigation.
@@ -23,7 +24,7 @@ export default function PageTransitions() {
     function open(event) {
       const link = event.target.closest?.('a[href^="/projects/"]');
       if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!document.startViewTransition || still()) return;
 
       const { pathname: target } = new URL(link.href);
       if (target === location.pathname) return;

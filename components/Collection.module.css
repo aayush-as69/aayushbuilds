@@ -1,5 +1,5 @@
 /* On a phone the live table belongs to this section. On wider screens it fills the whole green band. */
-.collection { --card: min(43vw, 178px); position: relative; min-width: 0; }
+.collection { --card: min(41vw, 178px); position: relative; min-width: 0; }
 
 /* The table drawn ahead of time by scripts/draw-pictures.mjs, which has these measures too: from the middle of the front
    card it reaches 3.1 cards to the left, 3.4 to the right, 1 up and 1.8 down, or 1.22 to each side on a phone. */
@@ -34,11 +34,11 @@
 .caption p { min-height: 4.6em; line-height: 1.4; text-wrap: balance; }
 .caption a { display: inline-block; padding-block: 2px; font-size: 1.16rem; font-weight: 600; letter-spacing: -.02em; }
 .caption span { display: block; color: var(--muted); font-size: clamp(.94rem, 4.7vw, 1.0625rem); }
-.caption button {
+.arrow {
   display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
-  border: 1px solid var(--accent); border-radius: 50%; background: transparent; color: var(--accent); font-size: 1.1rem; cursor: pointer;
+  border: 1px solid var(--accent); border-radius: 50%; background: var(--plate, transparent); color: var(--accent); font-size: 1.1rem; cursor: pointer;
 }
-.caption button:active { background: var(--accent); color: var(--button-ink); }
+.arrow:active { background: var(--accent); color: var(--button-ink); }
 
 @media (min-width: 520px) { .caption p { min-height: 3.2em; } }
 @media (min-width: 1000px) {
@@ -49,17 +49,23 @@
   .surface { height: calc(var(--card) * 2.34); }
 }
 @media (hover: hover) and (pointer: fine) {
-  .caption button { transition: background-color 160ms ease, color 160ms ease; }
-  .caption button:hover { background: var(--accent); color: var(--button-ink); }
+  .arrow { transition: background-color 160ms ease, color 160ms ease; }
+  .arrow:hover { background: var(--accent); color: var(--button-ink); }
 }
-@media (scripting: none) { .caption { grid-template-columns: 1fr; } .caption button { display: none; } }
+@media (scripting: none) { .caption { grid-template-columns: 1fr; } .arrow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pictures picture + picture img { animation: none; } .collection[data-view="table"] .canvas { transition: none; } }
 
 .tray { position: relative; }
 
 /* In winter the globe stands higher than the cards, and its pictures reach further up: 2 cards from the middle of the
-   front one, or 1.8 on a phone. */
-:global(html[data-edition="winter"]) .collection { --card: min(36vw, 172px, 25svh); padding-top: calc(1.03 * var(--card)); }
+   front one, or 1.9 on a phone, where they also reach 1.79 to each side, which is the whole width of the screen. */
+:global(html[data-edition="winter"]) .collection { --card: min(28vw, 172px, 25svh); padding-top: calc(1.03 * var(--card)); }
+/* The buttons are right under the table, with the one that shakes it between them, and the words come after. */
+:global(html[data-edition="winter"]) .surface { height: calc(2.17 * var(--card) - 6px); }
+:global(html[data-edition="winter"]) .caption { --plate: #0b1a33e0; gap: 5px 10px; }
+:global(html[data-edition="winter"]) .caption p { grid-column: 1 / -1; min-height: 3.2em; }
+/* So that every line fits on the smallest phones, and nothing below moves when the card changes. */
+:global(html[data-edition="winter"]) .caption span { font-size: clamp(.88rem, 4.4vw, 1.0625rem); }
 :global(html[data-edition="winter"]) .pictures img { translate: var(--tremble, 0) 0; }
 :global(html[data-edition="winter"]) .pictures img { top: calc(var(--card) * -1.12); height: calc(var(--card) * 3.8); mask-image: linear-gradient(#000 74%, transparent); }
 /* Until the page knows the season, the first picture comes from here, so that the other one is never seen. */
@@ -68,19 +74,20 @@
   content: ""; position: absolute; top: calc(var(--card) * -1.12); left: calc(50% - var(--card) * 3.1); width: calc(var(--card) * 6.5); height: calc(var(--card) * 3.8);
   background: url("/table/winter/wide/flowforge.avif") 0 0 / 100% 100%; mask-image: linear-gradient(#000 74%, transparent);
 }
-@media (max-width: 430px) {
+@media (max-width: 600px) {
   /* A narrow globe is lower, too. */
-  :global(html[data-edition="winter"]) .collection { margin-top: -14px; padding-top: calc(.74 * var(--card)); }
-  :global(html[data-edition="winter"]) .pictures img { top: calc(var(--card) * -.92); left: calc(50% - var(--card) * 1.4); width: calc(var(--card) * 2.8); height: calc(var(--card) * 3.6); }
-  :global(html[data-edition="winter"]) .pictures:not([data-winter])::before {
-    top: calc(var(--card) * -.92); left: calc(50% - var(--card) * 1.4); width: calc(var(--card) * 2.8); height: calc(var(--card) * 3.6); background-image: url("/table/winter/narrow/flowforge.avif");
+  :global(html[data-edition="winter"]) .collection { padding-top: calc(.88 * var(--card)); }
+  :global(html[data-edition="winter"]) .pictures img, :global(html[data-edition="winter"]) .pictures:not([data-winter])::before {
+    top: calc(var(--card) * -1.02); left: calc(50% - var(--card) * 1.79); width: calc(var(--card) * 3.58); height: calc(var(--card) * 3.7); object-fit: cover; object-position: 46.3% 0;
   }
+  :global(html[data-edition="winter"]) .pictures:not([data-winter])::before { background-image: url("/table/winter/narrow/flowforge.avif"); }
 }
 @media (min-width: 1000px) {
-  :global(html[data-edition="winter"]) .collection { --card: clamp(142px, min(12.2vw, 22.5svh), 200px); padding-top: calc(.96 * var(--card)); }
+  /* Low screens get a smaller table, so that everything down to the words under it is there at first sight. */
+  :global(html[data-edition="winter"]) .collection { --card: clamp(112px, min(12.2vw, 31.8svh - 70px), 188px); padding-top: calc(.96 * var(--card)); }
+  :global(html[data-edition="winter"]) .caption { max-width: 430px; }
   :global(html[data-edition="winter"]) .pictures img, :global(html[data-edition="winter"]) .pictures:not([data-winter])::before { mask-image: linear-gradient(#000 74%, transparent), linear-gradient(90deg, transparent 6%, #000 17%); mask-composite: intersect; }
 }
-:global(html[data-edition="winter"]) .caption { margin-top: calc(.09 * var(--card)); }
 /* The snow can be seen through the canvas that is only there to measure with. */
 :global(html[data-edition="winter"]) .collection[data-view="table"] .canvas { opacity: 0; }
 :global(html[data-edition="new-year"]) .collection { padding-top: calc(.33 * var(--card)); }

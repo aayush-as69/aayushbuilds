@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { visitSite, violations, pageWidth } from "./site.mjs";
+import { contrast, visitSite, violations, pageWidth, setTheme } from "./site.mjs";
 
 const { open } = visitSite(3194);
 const launcher = (page) => page.getByRole("button", { name: /^Seasonal editions,/ });
@@ -14,7 +14,7 @@ async function choose(page, key) {
 }
 
 test("keyboard selection, close and reload keep appearance and edition independent", async (t) => {
-  const page = await open(t, "/", { reducedMotion: "reduce" });
+  const page = await open(t, "/", { reducedMotion: "reduce", look: "auto" });
   await launcher(page).press("Enter");
   assert.ok(await dialog(page).isVisible());
   assert.equal(await page.locator(":focus").getAttribute("data-option"), "auto");
@@ -76,7 +76,7 @@ test("snow pauses offscreen and by choice, while the crystal cards stay usable",
 });
 
 test("automatic follows IST across midnight and manual Classic survives a date change", async (t) => {
-  const page = await open(t, "/", { timezoneId: "America/New_York", reducedMotion: "reduce" });
+  const page = await open(t, "/", { timezoneId: "America/New_York", reducedMotion: "reduce", look: "auto" });
   await page.clock.setFixedTime(new Date("2026-12-25T01:00:00Z"));
   await page.visit("/");
   assert.equal(await edition(page), "christmas");
@@ -126,6 +126,55 @@ test("all editions fit without WebGL, accept card turns and respect reduced moti
   assert.deepEqual(page.errors, []);
 });
 
+test("a look stays behind on the homepage when someone goes on to another page", async (t) => {
+  const page = await open(t, "/", { reducedMotion: "reduce" });
+  for (const key of ["christmas", "winter", "new-year", "diwali", "holi"]) for (const theme of ["light", "dark"]) {
+    await choose(page, key);
+    await setTheme(page, theme);
+    for (const [go, there] of [[() => page.locator('.site-footer a[href="/resume"]').click(), "**/resume"], [() => page.locator("#work li a").first().click(), "**/projects/flowforge"]]) {
+      await go();
+      await page.waitForURL(there);
+      await page.locator("h1").waitFor();
+      for (const part of [".site-header", ".site-footer"]) assert.deepEqual(await violations(page, part), [], `${part} after ${key} in ${theme} on ${there}`);
+      await page.goBack();
+      await page.locator("#work").waitFor();
+    }
+  }
+  assert.deepEqual(page.errors, []);
+});
+
+test("the buttons and the words under the cards are there at first sight", async (t) => {
+  const page = await open(t, "/", { reducedMotion: "reduce" });
+  const ends = (locator) => locator.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
+  const next = page.getByRole("button", { name: "Next project" }), words = page.locator("[data-view] [aria-live]");
+  await choose(page, "winter");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[390, 844], [412, 915], [1024, 640], [1280, 720], [1366, 650], [1440, 900], [1920, 1000]]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await ends(words) <= height, `The words end at ${await ends(words)} on ${width}×${height}`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const key of ["classic", "christmas", "diwali", "holi"]) {
+    await choose(page, key);
+    assert.ok(await ends(next) <= 844, `The arrows end at ${await ends(next)} in ${key}`);
+  }
+});
+
+test("nothing that can be pressed in winter disappears under the pointer", async (t) => {
+  const page = await open(t, "/", { reducedMotion: "reduce" });
+  await choose(page, "winter");
+  for (const theme of ["light", "dark"]) {
+    await setTheme(page, theme);
+    for (const button of await page.locator("main button:visible, main .button, main .text-link").all()) {
+      await button.scrollIntoViewIfNeeded();
+      assert.ok(await contrast(button) >= 4.5, `${await button.innerText()} at rest in ${theme}`);
+      await button.hover();
+      await page.waitForTimeout(60);
+      assert.ok(await contrast(button) >= 4.5, `${await button.getAttribute("aria-label") ?? await button.innerText()} under the pointer in ${theme}`);
+    }
+  }
+});
+
 // What is on a canvas, as one number that changes when the picture does.
 const seen = (canvas) => canvas.evaluate((from) => {
   const small = Object.assign(document.createElement("canvas"), { width: 64, height: 64 }), paper = small.getContext("2d");
@@ -155,6 +204,13 @@ test("in winter it snows on the picture of the globe, until the snow is turned o
   await shake.click();
   await page.waitForTimeout(200);
   assert.ok(await moves(), "a storm runs its course all the same");
+  // Less motion, asked for halfway, counts from that moment on.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(500);
+  assert.ok(!(await moves()), "nothing moves any more");
+  assert.ok(!(await shake.isVisible()));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await shake.waitFor();
   await page.getByRole("button", { name: "Next project" }).click();
   assert.ok(await page.getByRole("region", { name: "Project cards" }).getByRole("link", { name: "AnnSetu" }).isVisible());
   assert.deepEqual(page.errors, []);
@@ -176,6 +232,18 @@ test("the live snow globe thaws the front card, turns, survives a shake and give
   await page.getByRole("button", { name: "Shake the globe" }).click();
   await page.waitForTimeout(1500);
   assert.equal(await cards.getAttribute("data-view"), "table");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(() => document.querySelector("[data-air]").width > 300 && document.querySelector('[data-view="table"]'), null, { timeout: 60000 });
+  // Without a graphics chip the last few pictures take a while.
+  const look = () => page.screenshot({ clip: { x: 640, y: 80, width: 600, height: 520 } });
+  let still = false;
+  for (let tries = 0, before = await look(); tries < 30 && !still; tries += 1) {
+    await page.waitForTimeout(900);
+    const now = await look();
+    still = now.equals(before);
+    before = now;
+  }
+  assert.ok(still, "the globe comes to rest for whoever asks for less motion");
   await choose(page, "classic");
   assert.equal(await page.locator("[data-air]").count(), 0);
   await page.locator('[data-view="table"]').waitFor({ timeout: 60000 });

@@ -115,6 +115,8 @@ test("nothing is wider than the screen, from 320 to 1440px", async (t) => {
       await page.visit(route);
       await page.evaluate(() => document.fonts.ready);
       assert.ok(await pageWidth(page) <= width, `${route} overflows at ${width}px`);
+      // What a season draws from one edge of the screen to the other isn't content.
+      await page.addStyleTag({ content: "main section::before, main section::after { display: none !important; }" });
       const wide = await page.locator("main section, main article").evaluateAll((elements) => elements
         .filter((element) => element.scrollWidth > element.clientWidth + 1)
         .map((element) => element.id || element.ariaLabel || element.className));

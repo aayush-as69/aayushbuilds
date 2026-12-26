@@ -161,7 +161,7 @@ The festival dates in `data/editions.js` cover 2026–2028. For later years add 
 | `npm start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 | `npm test` | Unit tests: project data, plain writing, card artwork and the table’s geometry (`tests/unit`) |
-| `npm run test:e2e` | Browser tests against the production build (`tests/e2e`) |
+| `npm run test:e2e` | Browser tests against the production build (`tests/e2e`). They start in the Classic look whatever the date, or in another with `EDITION=winter` in front |
 
 ## Testing
 

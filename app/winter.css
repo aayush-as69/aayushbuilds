@@ -1,5 +1,6 @@
 /* The homepage in winter: midnight blue, pearl and champagne, with snow on whatever would catch it. Everything here only
-   applies while the winter look is on. The colours of the night are also in lib/clockwork/winter/renderer.js. */
+   applies while the winter look is on. These styles are still there after someone goes on to another page, so each rule
+   also asks for the band that only the homepage has. The colours of the night are also in lib/clockwork/winter/renderer.js. */
 html[data-edition="winter"] body:has(.band) {
   --paper: #f3f6fb; --ink: #17212f; --muted: #536077; --line: #cdd8e8; --accent: #1b4877; --button-ink: #f3f6fb;
   --field: linear-gradient(#fff, var(--paper) 62%); --eave: linear-gradient(var(--paper) 30%, #cfe1f3 62%, #8fb7de);
@@ -8,13 +9,18 @@ html[data-edition="winter"][data-theme="dark"] body:has(.band) {
   --paper: #0b121f; --ink: #eef3fb; --muted: #a3b0c6; --surface: #131d2e; --line: #26364f; --accent: #ecd5a4; --button-ink: #131b28;
   --field: linear-gradient(#c3d8ef, #45628a 22%, var(--paper) 74%); --eave: linear-gradient(var(--paper), #6f8fb8 46%, #cfe2f6 66%, #9cc2e8);
 }
-html[data-edition="winter"] :is(.band, #contact, .site-footer, body:has(.band) .site-header) {
+html[data-edition="winter"] body:has(.band) :is(.band, #contact, .site-footer, .site-header) {
   color-scheme: dark;
   --ink: #f3f6fb; --muted: #c4d0e3; --line: #223c61; --accent: #efd8a8; --button-ink: #0f1c31;
 }
-html[data-edition="winter"] :is(.band, body:has(.band) .site-header) { --paper: #071225; }
+html[data-edition="winter"] body:has(.band) :is(.band, .site-header) { --paper: #071225; }
 html[data-edition="winter"] .band { padding-bottom: clamp(28px, 4vw, 52px);
-  background: url("/editions/winter/lights.webp") 50% 0 / max(100%, 900px) 78% no-repeat, linear-gradient(#071225, #0e2546 62%, #0a1a34); background-blend-mode: screen, normal; }
+  background: #0d2140 linear-gradient(#071225, #0e2546 62%, #0a1a34); }
+/* The northern lights until the live ones are drawn over them, and as faint as those, because there are words in front. */
+html[data-edition="winter"] .band::before {
+  content: ""; position: absolute; z-index: 0; inset: 0 0 22%; opacity: .4; mix-blend-mode: screen; pointer-events: none;
+  background: url("/editions/winter/lights.webp") 50% 0 / max(100%, 900px) 100% no-repeat; mask-image: linear-gradient(transparent, #000 28%);
+}
 
 /* The page below begins as a field of snow. */
 html[data-edition="winter"] .band::after {
@@ -55,7 +61,7 @@ html[data-edition="winter"] body:has(.band) #about::after {
   content: ""; position: absolute; top: calc(100% - 1px); left: 50%; width: 100vw; height: clamp(46px, 5.4vw, 74px); translate: -50%;
   background: var(--eave); mask: url("/editions/winter/eave.svg") 0 0 / max(100%, 900px) 100% repeat-x; pointer-events: none;
 }
-html[data-edition="winter"] body:has(.band) #contact { isolation: isolate; overflow: visible clip; border-color: transparent; color: var(--ink); padding-block: clamp(96px, 11vw, 160px) clamp(80px, 9vw, 130px); }
+html[data-edition="winter"] body:has(.band) #contact { isolation: isolate; overflow: visible clip; border-color: transparent; background-color: #0d2343; color: var(--ink); padding-block: clamp(96px, 11vw, 160px) clamp(80px, 9vw, 130px); }
 html[data-edition="winter"] body:has(.band) .section + #contact::before {
   z-index: -2; inset: 0 auto 0 50%; width: 100vw; height: auto; margin: 0; translate: -50%;
   background: linear-gradient(#0a1a34, #0d2343 45%, #071225);
