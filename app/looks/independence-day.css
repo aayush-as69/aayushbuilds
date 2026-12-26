@@ -1,0 +1,30 @@
+/* Independence Day: sunrise over the roofs of an old town. The kites and the light on the gold are in
+   lib/clockwork/looks/independence-day.js. The sun and the town keep their place beside the table, so they are measured in cards. */
+html[data-edition="independence-day"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: dark;
+  --paper: #2a1634; --ink: #fff5e8; --muted: #edd6ca; --line: #5b3551; --accent: #f7d08a; --button-ink: #2c1527;
+}
+html[data-edition="independence-day"] .band { background: #291128 url("/editions/independence-day/dawn.webp") 33% 0 / cover; }
+html[data-edition="independence-day"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+/* More sky for the kites. */
+html[data-edition="independence-day"] .band [data-view] { --card: min(33.6vw, 158px); padding-top: calc(.41 * var(--card)); }
+/* The sun, low at the right of the cards. */
+html[data-edition="independence-day"] .band [data-near] > i:nth-child(1) {
+  top: calc(.03 * var(--card)); left: calc(4.24 * var(--card)); width: calc(3 * var(--card)); aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(closest-side, #fff3cd 7%, #ffdf96 8.5%, #ffb35c80 12.5%, #fb955028 20%, #ee744a0f 36%, #d8605000);
+}
+/* The ground that the town stands on, and the town. */
+html[data-edition="independence-day"] .band [data-near] > i:nth-child(n + 2) { right: calc(-5 * var(--card)); left: calc(-7 * var(--card)); }
+html[data-edition="independence-day"] .band [data-near] > i:nth-child(2) { top: calc(.2 * var(--card)); height: calc(9 * var(--card)); background: linear-gradient(#29112800, #291128 calc(.34 * var(--card))); }
+html[data-edition="independence-day"] .band [data-near] > i:nth-child(3) { top: calc(-.62 * var(--card)); height: calc(1.2 * var(--card)); background: url("/editions/independence-day/town.svg") 50% 0 / auto 100%; }
+@media (min-width: 1000px) {
+  html[data-edition="independence-day"] .band { background-position: 100% 0; }
+  html[data-edition="independence-day"] .band [data-view] { --card: clamp(124px, min(14.6vw, 35svh - 70px), 212px); padding-top: calc(.46 * var(--card)); }
+  html[data-edition="independence-day"] .band [data-near] > i:nth-child(1) { top: calc(.86 * var(--card)); left: calc(4.85 * var(--card)); width: calc(7 * var(--card)); background-image: radial-gradient(closest-side, #fff3cd 3.2%, #ffdf96 3.7%, #ffc06c8f 6%, #ff9d5452 17%, #f07c4a24 45%, #d8605000); }
+  html[data-edition="independence-day"] .band [data-near] > i:nth-child(2) { top: calc(1.2 * var(--card)); }
+  html[data-edition="independence-day"] .band [data-near] > i:nth-child(3) {
+    top: calc(.16 * var(--card)); height: calc(1.42 * var(--card));
+    /* Lost in the haze where there are words. */
+    mask-image: linear-gradient(90deg, #0009 calc(4.5 * var(--card)), #0000 calc(5.3 * var(--card)) calc(8.1 * var(--card)), #000 calc(8.9 * var(--card)));
+  }
+}

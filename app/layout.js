@@ -55,7 +55,7 @@ const themeInit = `try {
   // Ask for the first picture of the table at once, and only for this season's.
   if (location.pathname === "/") {
     const size = matchMedia("(max-width: " + (edition === "winter" ? 600 : 430) + "px)").matches ? "narrow" : "wide";
-    const first = "/table/" + (${JSON.stringify(["christmas", "winter", ...Object.keys(looks)])}.includes(edition) ? edition + "/" : "") + size + "/flowforge.avif";
+    const first = "/table/" + (edition === "classic" ? "" : edition + "/") + size + "/flowforge.avif";
     root.style.setProperty("--first", 'url("' + first + '")');
     document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: first, fetchPriority: "high" }));
   }

@@ -52,7 +52,7 @@
   border-radius: 12px;
   padding: 12px;
   min-height: 92px;
-  font-size: .97rem;
+  font-size: .94rem;
   cursor: pointer;
   overflow: hidden;
 }
@@ -70,7 +70,7 @@
   background: #edc67d;
   font-size: .85rem;
 }
-.choices strong { font-weight: 600; }
+.choices strong { font-weight: 600; text-align: left; line-height: 1.24; }
 .today { margin: auto 15px auto 0; text-align: left; color: #f1d79d; font-size: .82rem; line-height: 1.24; }
 .mini { display: block; width: 42px; height: 42px; }
 .art { display: block; height: 100%; background: var(--art) no-repeat center / contain; }
@@ -79,8 +79,25 @@
 .choices [data-option="christmas"] { --tile: #76132a; --art: url("/editions/fir.webp"); }
 .choices [data-option="winter"] { --tile: #0f2748; --art: url("/editions/winter/globe.svg"); }
 .choices [data-option="new-year"] { --tile: #15130f; --art: url("/editions/new-year/icon.svg"); }
-.choices [data-option="diwali"] { --tile: #411c2e; --art: url("/editions/diya.webp"); }
-.choices [data-option="holi"] { --tile: #064047; --art: url("/editions/gulal.webp"); }
+.choices [data-option="republic-day"] { --tile: #14234c; --art: url("/editions/republic-day/icon.svg"); }
+.choices [data-option="eid"] { --tile: #0a2e23; --art: url("/editions/eid/icon.svg"); }
+.choices [data-option="holi"] { --tile: #0b3a3d; --art: url("/editions/holi/icon.svg"); }
+.choices [data-option="monsoon"] { --tile: #12303f; --art: url("/editions/monsoon/icon.svg"); }
+/* The longest name takes two places, which also fills the last row. */
+.choices [data-option="independence-day"] { grid-column: span 2; --tile: #143528; --art: url("/editions/independence-day/icon.svg"); }
+.choices [data-option="engineers-day"] { --tile: #0e2a4d; --art: url("/editions/engineers-day/icon.svg"); }
+.choices [data-option="diwali"] { --tile: #321427; --art: url("/editions/diwali/icon.svg"); }
+/* On a phone all twelve only fit when each picture stands beside its name. */
+@media (max-width: 619px) {
+  .choices { gap: 8px; }
+  .choices button { grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 9px; min-height: 58px; padding: 8px 10px; }
+  .choices [data-option="auto"] { grid-template-columns: 1fr; gap: 5px; min-height: 66px; padding-inline: 12px; }
+  .mini { width: 34px; height: 34px; }
+}
+@media (min-width: 620px) {
+  .dialog { width: 620px; }
+  .choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .snow {
   display: flex; width: 100%; justify-content: space-between; align-items: center;
   margin-top: 12px; padding: 12px 2px 2px; border: 0; border-top: 1px solid var(--line);

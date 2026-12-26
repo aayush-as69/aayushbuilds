@@ -25,7 +25,7 @@ export default function Collection({ cards, signature }) {
   const winter = edition === "winter", still = useStill();
   const christmas = edition === "christmas";
   const look = looks[edition];
-  const folder = winter || christmas || look ? `/table/${edition}/` : "/table/";
+  const folder = edition === "classic" ? "/table/" : `/table/${edition}/`;
   const kind = winter || look ? edition : "table"; // each of these is drawn in its own way
   const [active, setActive] = useState(lastActive);
   const [view, setView] = useState("picture");
@@ -72,13 +72,13 @@ export default function Collection({ cards, signature }) {
     const wide = matchMedia("(min-width: 1000px)");
 
     // In winter the table is drawn on the whole night sky, and the canvas only marks where it goes.
-    const band = surface.current.closest(".band"), seat = canvas.current;
+    const band = surface.current.closest(".band"), seat = canvas.current, middlemost = front.current;
     const night = winter ? band.querySelector("[data-air]") : null;
     const words = band.querySelector("h1");
     let beside = null; // how far the words reach, measured once for each width of the window
 
     function place() {
-      const card = front.current.getBoundingClientRect(), box = seat.getBoundingClientRect(), middle = card.left + card.width / 2;
+      const card = middlemost.getBoundingClientRect(), box = seat.getBoundingClientRect(), middle = card.left + card.width / 2;
       const size = { x: middle - box.left, y: card.top + card.height / 2 - box.top, width: card.width };
       if (kind !== "table" && beside?.at !== innerWidth) {
         const range = document.createRange(), sky = band.getBoundingClientRect();

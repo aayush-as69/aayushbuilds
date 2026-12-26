@@ -1,0 +1,14 @@
+/* The monsoon: a storm over a lake. The rain, the water on the table and the lightning are drawn by lib/clockwork/looks/monsoon.js,
+   which lays its lightning exactly over these clouds, so the place and size of the picture are there as well. */
+html[data-edition="monsoon"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: dark;
+  --paper: #0f1d29; --ink: #f1f6f9; --muted: #c6d4dd; --line: #2f4c5f; --accent: #ecd09a; --button-ink: #0f202d;
+}
+/* On a phone the words are in front of the brightest part of the sky, which is darker there. */
+html[data-edition="monsoon"] .band { background: linear-gradient(#0f1d29, #0f1d2973 9%, #0f1d29a6 21% 31%, #0f1d2900 40%), #0f1d29 url("/editions/monsoon/sky.webp") 60% 0 / cover; }
+html[data-edition="monsoon"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+html[data-edition="monsoon"] .band [data-view] { --card: min(37.4vw, 170px); padding-top: calc(.1 * var(--card)); }
+@media (min-width: 1000px) {
+  html[data-edition="monsoon"] .band { background: linear-gradient(#0f1d29, #0f1d2900 96px), #0f1d29 url("/editions/monsoon/sky.webp") 76% 26% / cover; }
+  html[data-edition="monsoon"] .band [data-view] { --card: clamp(128px, min(15vw, 38.5svh - 88px), 218px); padding-top: calc(.16 * var(--card)); }
+}

@@ -1,0 +1,28 @@
+/* Holi: dark teal, with clouds of coloured powder behind the table. What is thrown is drawn by lib/clockwork/looks/holi.js. */
+html[data-edition="holi"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: dark;
+  --paper: #03171a; --ink: #f8f1e2; --muted: #b9cdca; --line: #1d4a4c; --accent: #f2c878; --button-ink: #0a2325;
+}
+html[data-edition="holi"] .band { background: #03171a linear-gradient(#03171a, #07343a 58%, #041c1f); }
+html[data-edition="holi"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+/* Room for the powder above the cards. */
+html[data-edition="holi"] .band [data-view] { --card: min(33vw, 150px); padding-top: calc(.42 * var(--card)); }
+/* The clouds are grey as they come. Each is dyed and cut out here. On a phone they end below the links under the words. */
+html[data-edition="holi"] .band [data-near] > i { aspect-ratio: 1.2; background: var(--cloud) 0 0 / 100% 100%, var(--dye); background-blend-mode: multiply; mask: var(--cloud) 0 0 / 100% 100%; }
+html[data-edition="holi"] .band [data-near] > :nth-child(1) { --cloud: url("/editions/holi/cloud-one.avif"); --dye: #1fd3cf; left: 28.5%; top: -12%; width: 15%; }
+html[data-edition="holi"] .band [data-near] > :nth-child(2) { --cloud: url("/editions/holi/cloud-two.avif"); --dye: #ff3d9e; left: 26%; top: -2%; width: 12%; }
+html[data-edition="holi"] .band [data-near] > :nth-child(3) { --cloud: url("/editions/holi/cloud-three.avif"); --dye: #ffa51e; left: 53%; top: -11%; width: 15%; }
+html[data-edition="holi"] .band [data-near] > :nth-child(4) { --cloud: url("/editions/holi/cloud-two.avif"); --dye: #ff3d9e; left: 46%; top: -12.5%; width: 12%; scale: -1 1; }
+@media (min-width: 1000px) {
+  html[data-edition="holi"] .band [data-view] { --card: clamp(124px, min(15.4vw, 37.5svh - 86px), 214px); padding-top: calc(.5 * var(--card)); }
+  html[data-edition="holi"] .band [data-near] > :nth-child(1) { left: 22%; top: -20%; width: 20%; }
+  html[data-edition="holi"] .band [data-near] > :nth-child(2) { left: 19%; top: -6%; width: 18%; }
+  html[data-edition="holi"] .band [data-near] > :nth-child(3) { left: 66%; top: -10%; width: 26%; }
+  html[data-edition="holi"] .band [data-near] > :nth-child(4) { left: 62%; top: -20%; width: 18%; }
+}
+/* They hang in the air, and that is never quite still. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-edition="holi"] .band [data-near] > i { animation: hover 17s ease-in-out infinite alternate; }
+  html[data-edition="holi"] .band [data-near] > :nth-child(even) { animation-duration: 23s; animation-direction: alternate-reverse; }
+}
+@keyframes hover { from { transform: translate(-1.5%, 1.5%) scale(.98); } to { transform: translate(2%, -2.5%) scale(1.04) rotate(1.5deg); } }

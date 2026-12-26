@@ -1,0 +1,18 @@
+/* Eid: a deep emerald night with a new moon. The lanterns and their light are drawn by lib/clockwork/looks/eid.js. */
+html[data-edition="eid"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: dark;
+  --paper: #03110c; --ink: #f6f1e0; --muted: #b3c6b8; --line: #1d4636; --accent: #e8cb8c; --button-ink: #07211a;
+}
+html[data-edition="eid"] .band { background: #03110c linear-gradient(#03110c, #08281e 58%, #04150f); }
+html[data-edition="eid"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+/* Room above the cards for the lanterns. */
+html[data-edition="eid"] .band [data-view] { --card: min(31vw, 150px); padding-top: calc(.62 * var(--card)); }
+/* On a phone the moon is beside the first line of the words, and on wider screens above the cards. */
+html[data-edition="eid"] .band :is([data-scene], [data-near]) > :first-child { aspect-ratio: 1; background: url("/editions/eid/moon.svg") 50% / contain no-repeat; }
+html[data-edition="eid"] .band [data-scene] > :first-child { top: 3px; right: 4.6vw; width: min(12.6vw, 92px); }
+html[data-edition="eid"] .band [data-scene] > :last-child { inset: 0; background: url("/editions/eid/stars.svg") 50% 0; opacity: .5; mask-image: linear-gradient(#000 20%, transparent 56%); }
+@media (min-width: 1000px) {
+  html[data-edition="eid"] .band [data-view] { --card: clamp(120px, min(15.4vw, 34.8svh - 83px), 222px); padding-top: calc(.7 * var(--card)); }
+  html[data-edition="eid"] .band [data-near] > :first-child { left: 33%; top: -21.5%; width: 9%; }
+  html[data-edition="eid"] .band [data-scene] > :first-child { display: none; }
+}

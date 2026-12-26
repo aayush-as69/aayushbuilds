@@ -12,6 +12,13 @@ import { education, profile, resumeData, siteUrl } from "@/data/site";
 import styles from "./page.module.css";
 import "./winter.css";
 import "./looks/new-year.css";
+import "./looks/republic-day.css";
+import "./looks/eid.css";
+import "./looks/holi.css";
+import "./looks/monsoon.css";
+import "./looks/independence-day.css";
+import "./looks/engineers-day.css";
+import "./looks/diwali.css";
 
 export const metadata = { alternates: { canonical: "/" } };
 

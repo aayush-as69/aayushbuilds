@@ -40,7 +40,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
 - **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
 - **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
-- **Seasonal editions.** The homepage table has five looks, for Christmas, winter, New Year, Holi and Diwali. In winter it becomes a mechanical snow globe you can shake, and at New Year a clock that strikes midnight. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
+- **Seasonal editions.** The homepage table has ten looks for special days besides its own, from Republic Day to Christmas. In winter it becomes a mechanical snow globe you can shake, at New Year a clock that strikes midnight, and in the monsoon it stands in the rain. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all using the address the site is served at. Every page has its own preview picture.
 - **Accessibility**: skip link, keyboard-reachable controls, a live region for the card table, reduced-motion support, and axe-core checks in the browser test suite.
@@ -119,7 +119,7 @@ cp .env.example .env.local
 After changing a screenshot, a card, the mark or a project’s name, make the pictures that depend on it again:
 
 ```bash
-node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table christmas winter new-year resume preview flowforge
+node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table christmas winter new-year republic-day eid holi monsoon independence-day engineers-day diwali resume preview flowforge
 ```
 
 After changing résumé content, rebuild and regenerate the single-page PDF:
@@ -133,17 +133,33 @@ The script fails if the PDF is not exactly one page.
 
 ## Seasonal editions
 
-Automatic uses Indian Standard Time, even for visitors abroad. Christmas runs December 24–26, winter December 27–30, New Year December 31 through January 2, and winter again January 3–14. Holi and Diwali each run for three days centred on the local festival date. On other dates Automatic shows Classic. Choosing an edition manually keeps it in this browser until you switch back to Automatic. Light and dark mode stay independent.
+Automatic uses Indian Standard Time, even for visitors abroad.
+
+| Look | When Automatic shows it | What its button does |
+| --- | --- | --- |
+| Winter | December 27–30 and January 3–14 | Shake the globe |
+| New Year | December 31 – January 2 | Strike midnight |
+| Republic Day | January 26 | Turn the wheel |
+| Eid | Once its date is confirmed, see below | Light the lanterns |
+| Holi | The day of the festival, the day before and the day after | Throw colour |
+| Monsoon | July 1–7 | Let it pour |
+| Independence Day | August 15 | Fly the kites |
+| Engineers’ Day | September 15 | Draw the plans |
+| Diwali | The day of the festival, the day before and the day after | Light the lamps |
+| Christmas | December 24–26 | – |
+| Classic | Every other day | – |
+
+Choosing an edition manually keeps it in this browser until you switch back to Automatic. Light and dark mode stay independent.
 
 The Christmas Ruby Deck has red enamel on both sides of every card, with gold engravings on an evergreen table. The live table and its static pictures share the same faceted glass. Run `node scripts/draw-pictures.mjs christmas` to refresh just the Christmas pictures. Three layers of snow drift across the introduction and pause offscreen. Turn off **Animate snowfall** in Editions to keep the cards and stop the snow. The browser remembers that setting. Reduced motion keeps the ornaments still.
 
 ### New Year: midnight clockwork
 
-Black enamel and champagne gold, with a big clock behind the cards that shows the time in India. The twelve cards are its hours. In the last twelve seconds of December 31 they light up one after another, and at midnight the whole table glows and throws a few sparks. “Strike midnight” plays the same thing faster on any day. The 2026 recap links to three projects.
+Black enamel and champagne gold, with a big clock behind the cards that shows the time in India. The twelve cards are its hours. In the last twelve seconds of December 31 the table goes once around, each card lights up as it comes forward, and at midnight the whole table glows and throws sparks. “Strike midnight” plays the same thing faster on any day. The 2026 recap links to three projects.
 
 ### How a look is made
 
-New Year has a file of its own, and so can every other season:
+Every season but Christmas and winter is made of the same few files:
 
 - `data/looks.js` has the words and the picture of its button, and the colour behind the laptops further down.
 - `lib/clockwork/looks/<name>.js` has the colours and patterns of the table, as pieces of GLSL that `look()` in `lib/clockwork/shaders.js` puts together, and `live()` for everything that moves. The table is only drawn again while something on it changes. Whatever moves all the time is drawn on two flat canvases behind and in front of it (`lib/clockwork/air.js`).
@@ -163,6 +179,10 @@ Every card is frozen until it comes to the front, where it thaws and its own pic
 - `app/winter.css` has the rest of the page. **Animate snowfall** in Editions stops the snow and everything that moves by itself. Reduced motion keeps it all still and hides the shake button.
 
 The festival dates in `data/editions.js` cover 2026–2028. For later years add the dates for [Rangwali Holi](https://www.drikpanchang.com/festivals/holi/festivals-holi-rangwali.html?geoname-id=7279746) and [Lakshmi Puja](https://www.drikpanchang.com/festivals/lakshmipuja/festivals-lakshmipuja-timings.html?geoname-id=7279746) in Noida, then check the boundaries in `tests/unit/editions.test.mjs`.
+
+Eid depends on the moon, so nothing here guesses its day. Add it to `announced.eid` in `data/editions.js` as `YYYY-MM-DD` once it has been confirmed. Until then the look can only be chosen by hand.
+
+The looks for Republic Day and Independence Day have no flag, emblem, chakra or government building in them. The [Emblems and Names Act](https://indiacode.nic.in/bitstream/123456789/1896/5/A1950-12.pdf) doesn’t allow those for professional use, so the star, the kites and the buildings are invented.
 
 ## Scripts
 

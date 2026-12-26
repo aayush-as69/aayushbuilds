@@ -4,14 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clockAt } from "@/data/editions";
 import { play } from "@/lib/sound";
-import { CloseButton, EnamelFilter, useEdition } from "./Editions";
+import { CloseButton, useEdition } from "./Editions";
 import menu from "./Editions.module.css";
 import styles from "./SeasonalArt.module.css";
 
 const series = (n, draw) => Array.from({ length: n }, (_, i) => draw(i));
-
-// Remaps the green enamel in both the static picture and the moving table.
-const enamel = { diwali: [1.6, -0.8, 0.6], holi: [-0.2, 0.65, 1.25] };
 
 // The weather runs independently of the table, even when a new card comes forward.
 export function Snowfall() {
@@ -91,30 +88,6 @@ function Christmas() {
   );
 }
 
-function Diwali() {
-  return (
-    <>
-      <svg className={styles.scene} viewBox="0 0 1948 839">
-        <g className={styles.rim} stroke="#ffc166" strokeWidth="1.8" fill="none">
-          {series(12, (i) => {
-            const x = (i - 5.5) * 90;
-            return (
-              <g key={i} transform={`translate(${929+x} ${524-x*x*0.000331}) rotate(${-x*0.04})`}>
-                <path d="M-43 0Q0 -14 43 0Q0 14 -43 0Z" />
-                <path d="M-30 0Q-12 2 0 -10Q12 2 30 0Q10 0 0 10Q-10 0 -30 0Z" fill="#bc4a14" />
-                <circle r="4" fill="#ffe495" />
-              </g>
-            );
-          })}
-        </g>
-      </svg>
-      {[styles.left, styles.right].map((side) => (
-        <div key={side} className={`${styles.lamp} ${side}`}><img alt="" src="/editions/diya.webp" /></div>
-      ))}
-    </>
-  );
-}
-
 function YearInReview() {
   const dialog = useRef(null);
   return (
@@ -162,19 +135,12 @@ export function NewYear() {
   );
 }
 
+// The lights and the fir of Christmas. The other looks have files of their own.
 export default function SeasonalArt({ edition, active }) {
-  if (edition !== "christmas" && !enamel[edition]) return null;
+  if (edition !== "christmas") return null;
   return (
     <div className={styles.space} aria-hidden="true">
-      {enamel[edition] && <EnamelFilter id="enamel" tint={enamel[edition]} />}
-      <div className={styles.stage} key={active}>
-        {edition === "christmas" && <Christmas />}
-        {edition === "diwali" && <Diwali />}
-        {edition === "holi" && <>
-          <img alt="" src="/editions/gulal.webp" className={`${styles.powder} ${styles.left}`} />
-          <img alt="" src="/editions/gulal.webp" className={`${styles.powder} ${styles.right}`} />
-        </>}
-      </div>
+      <div className={styles.stage} key={active}><Christmas /></div>
     </div>
   );
 }

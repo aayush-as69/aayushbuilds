@@ -1,0 +1,32 @@
+/* Engineers' Day: the wall behind the table is a blueprint, with the table itself on it from above and from the side.
+   What turns on that drawing comes from lib/clockwork/looks/engineers-day.js. */
+html[data-edition="engineers-day"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: dark;
+  --paper: #062540; --ink: #f5f0e1; --muted: #c7d8e5; --line: #1e4b71; --accent: #eecd8e; --button-ink: #0a2238;
+}
+html[data-edition="engineers-day"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+html[data-edition="engineers-day"] .band { --c: min(37.5vw, 164px); --clear: 81%; --glow: 60% 44% at 50% 66%; background: #062540 linear-gradient(#062540, #0a3759 56%, #07294a); }
+html[data-edition="engineers-day"] .band [data-view] { --card: var(--c); padding-top: calc(.08 * var(--c)); }
+/* The gear stands in full light, and only the drum below it fades. */
+html[data-edition="engineers-day"] .band [data-view] > canvas { height: calc(100% + .8 * var(--c)); }
+
+/* The sheet: squares, and light from behind the table. */
+html[data-edition="engineers-day"] .band [data-scene] i:nth-child(1) {
+  inset: 0; mask: linear-gradient(transparent, #000 22%);
+  background: url("/editions/engineers-day/grid.svg"), radial-gradient(ellipse var(--glow), #2f7db859, transparent);
+}
+html[data-edition="engineers-day"] .band [data-near] i:nth-child(1) {
+  left: .7%; top: -71%; width: 100.8%; height: 218%; opacity: .3;
+  background: url("/editions/engineers-day/plan.svg") 0 0 / 100% 100%; mask: linear-gradient(transparent 26%, #0003 33%, #000 42%);
+}
+@media (min-width: 1000px) {
+  html[data-edition="engineers-day"] .band { --c: clamp(124px, min(15.4vw, 37svh - 82px), 222px); --glow: 44% 70% at 66% 44%; }
+  html[data-edition="engineers-day"] .band [data-view] { padding-top: calc(.35 * var(--c)); }
+  html[data-edition="engineers-day"] .band [data-near] i:nth-child(1) { opacity: .46; mask: linear-gradient(90deg, #0002 22%, #000 46%); }
+  /* Seen from the side, and how the teeth meet, eight times as large. Both are faint behind the words. */
+  html[data-edition="engineers-day"] .band [data-scene] i:nth-child(2) {
+    left: calc(21vw - 307px); top: calc(1.77 * var(--c) - 171px); width: 800px; height: 470px; opacity: .4;
+    background: url("/editions/engineers-day/side.svg"); mask: linear-gradient(90deg, #000 calc(29vw - 340px), #0001 calc(29vw - 262px));
+  }
+  html[data-edition="engineers-day"] .band [data-scene] i:nth-child(3) { left: calc(50vw - 900px); top: 38px; width: 220px; height: 220px; opacity: .4; background: url("/editions/engineers-day/detail.svg") 0 0 / 100% 100%; }
+}

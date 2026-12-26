@@ -1,0 +1,18 @@
+/* Diwali: an aubergine room with a lamp in every niche of its wall. The flames on the table are drawn by lib/clockwork/looks/diwali.js. */
+html[data-edition="diwali"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: dark;
+  --paper: #1a0818; --ink: #fbf0e2; --muted: #d6bfca; --line: #4c2440; --accent: #f3c578; --button-ink: #2a0f22;
+}
+html[data-edition="diwali"] .band { background: #1a0818 radial-gradient(ellipse 100% 50% at 50% 66%, #5a1f33a6, #1a081800) no-repeat; }
+html[data-edition="diwali"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+html[data-edition="diwali"] .band [data-view] { --card: min(37.4vw, 168px); padding-top: calc(.1 * var(--card)); }
+/* Lamplight on the floor, on both sides of the table's foot. */
+html[data-edition="diwali"] .band [data-near] > :first-child { inset: 58% -4% -16%; background: radial-gradient(closest-side, #ff8a3a3d, #ff8a3a14 55%, #ff8a3a00); }
+@media (min-width: 1000px) {
+  html[data-edition="diwali"] .band { background-image: radial-gradient(ellipse 52% 74% at 70% 58%, #5e2134b3, #1a081800); }
+  html[data-edition="diwali"] .band [data-view] { --card: clamp(128px, min(15.4vw, 40svh - 88px), 222px); }
+  html[data-edition="diwali"] .band [data-scene] > :first-child {
+    inset: 0; background: url("/editions/diwali/niches.svg") calc(50% + 70px) 6px / 140px 180px; opacity: .62;
+    mask-image: linear-gradient(transparent, #000 5%, #000 44%, transparent 78%), linear-gradient(90deg, #000 calc(50% - 660px), transparent calc(50% - 540px), transparent calc(50% + 40px), #000 calc(50% + 420px)), radial-gradient(circle at calc(50% + 254px) 200px, #000 560px, transparent 1240px); mask-composite: intersect;
+  }
+}

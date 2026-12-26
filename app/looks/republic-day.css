@@ -1,0 +1,30 @@
+/* Republic Day: ivory and royal navy, on an avenue before an invented hall, drawn in sepia. */
+html[data-edition="republic-day"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: light;
+  --paper: #f6eedd; --ink: #111d45; --muted: #454f6e; --line: #d8cbb0; --accent: #1d2f6f; --button-ink: #fbf6ea; --medal: #14225a;
+}
+html[data-edition="republic-day"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+html[data-edition="republic-day"] .band { --c: min(37.5vw, 164px); --clear: 81%; background: #f6eedd linear-gradient(#f6eedd, #fcf7eb 46%, #eee1c7); }
+html[data-edition="republic-day"] .band [data-view] { --card: var(--c); padding-top: calc(.08 * var(--c)); }
+/* The gear stands in full light, and only the drum below it fades. */
+html[data-edition="republic-day"] .band [data-view] > canvas { height: calc(100% + .8 * var(--c)); }
+
+/* A domed pavilion with a lamp post, on a phone beside the first words. */
+html[data-edition="republic-day"] .band :is([data-scene], [data-near]) i:nth-child(1) { background: url("/editions/republic-day/pavilion.svg") 0 0 / 100% 100%; }
+html[data-edition="republic-day"] .band [data-scene] i:nth-child(1) {
+  top: 2px; right: -78px; width: 248px; height: 307px; opacity: .62;
+  mask: linear-gradient(90deg, #0004 24%, #000 60%), linear-gradient(#000 33%, transparent 58%); mask-composite: intersect;
+}
+@media (min-width: 1000px) {
+  html[data-edition="republic-day"] .band { --c: clamp(124px, min(15.4vw, 37svh - 82px), 222px); --ground: calc(34px + 1.62 * var(--c)); --side: calc(50vw - 560px); --words: calc(.54 * var(--side) + .733 * var(--c)); }
+  html[data-edition="republic-day"] .band [data-view] { padding-top: calc(.35 * var(--c)); }
+  /* One stands at each end of a long colonnade, and everything is faint behind the words. */
+  html[data-edition="republic-day"] .band :is([data-scene], [data-near]) i:nth-child(1) { width: calc(1.62 * var(--c)); height: calc(2.006 * var(--c)); opacity: .74; }
+  html[data-edition="republic-day"] .band [data-scene] i:nth-child(1) { top: calc(var(--ground) - 1.512 * var(--c)); right: auto; left: calc(.46 * var(--side) - .733 * var(--c)); mask: linear-gradient(90deg, #000 calc(var(--words) - 50px), #0002 calc(var(--words) + 10px)); }
+  html[data-edition="republic-day"] .band [data-near] i:nth-child(1) { top: -5.5%; left: 71.3%; scale: -1 1; }
+  html[data-edition="republic-day"] .band [data-scene] i:nth-child(2) {
+    top: calc(var(--ground) - .771 * var(--c)); right: 0; left: 0; height: calc(.825 * var(--c)); opacity: .42; background: url("/editions/republic-day/bay.svg") 50% 0 / calc(.2237 * var(--c)) 100%;
+    mask: linear-gradient(90deg, #000 calc(var(--side) - 50px), #0003 calc(var(--side) + 10px) calc(50vw + 80px), #000 calc(50vw + 420px));
+  }
+  html[data-edition="republic-day"] .band [data-scene] i:nth-child(3) { inset: var(--ground) 0 auto; height: 280px; opacity: .2; background: url("/editions/republic-day/paving.svg") calc(50% + 254px) 0 / 1600px 100%; mask: linear-gradient(#000, transparent); }
+}
