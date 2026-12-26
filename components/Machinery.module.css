@@ -1,0 +1,34 @@
+.bench { display: grid; gap: 20px; padding-block: clamp(22px, 3.4vw, 46px) clamp(34px, 4.6vw, 64px); }
+.words h1 { font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 630; letter-spacing: -.065em; }
+.words p { max-width: 36ch; margin-top: 14px; color: var(--muted); font-size: clamp(1.05rem, 1.7vw, 1.26rem); line-height: 1.45; text-wrap: pretty; }
+
+/* Exactly the shape that ROOM in lib/clockwork/apart.js has, so the picture and the live table cover each other. */
+.surface { position: relative; width: min(100%, (100svh - 200px) * .7321); aspect-ratio: 24.6 / 33.6; margin-inline: auto; touch-action: pan-y; }
+.surface :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.surface canvas { visibility: hidden; }
+.bench[data-live] .surface { cursor: grab; }
+.bench[data-live] .surface[data-held] { cursor: grabbing; }
+.bench[data-live] canvas { visibility: visible; }
+.bench[data-live] picture { visibility: hidden; }
+
+.pin { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; color: var(--ink); text-decoration: none; opacity: var(--shown, 1); user-select: none; }
+.number { display: grid; place-items: center; min-width: 27px; height: 27px; padding: 2px 5px 0; border: 1px solid #b49154; border-radius: 14px; background: #0e2f26; color: #f3dbab; font: 400 .95rem/1 var(--card-font); }
+.name { position: absolute; right: calc(50% + 21px); display: none; font-size: .95rem; font-weight: 550; white-space: nowrap; }
+.pin[data-piece="crank"] .name { right: auto; left: calc(50% + 21px); }
+.pin:hover .number, .pin:focus-visible .number { background: #c8a667; color: #0b1f19; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.pull { flex: 1 1 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; color: var(--muted); }
+.pull input { width: 100%; height: 40px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.button { min-height: 46px; padding: 9px 20px; border: 1px solid #b49154; border-radius: 24px; background: transparent; color: var(--ink); font-weight: 550; cursor: pointer; }
+.button[aria-pressed="true"] { background: var(--accent); color: var(--button-ink); }
+.count { flex: 1 1 100%; min-height: 3em; color: var(--muted); font-size: .95rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 900px) {
+  .bench { grid-template: "words table" auto "controls table" 1fr / minmax(0, .8fr) minmax(0, 1.2fr); gap: 34px 40px; }
+  .words { grid-area: words; padding-top: clamp(10px, 6vh, 70px); }
+  .surface { grid-area: table; width: min(100%, (100svh - 150px) * .7321, 620px); margin-inline: auto 40px; }
+  .name { display: block; }
+  .controls { grid-area: controls; align-self: start; max-width: 440px; }
+}
+@media (hover: hover) and (pointer: fine) { .button:hover { border-color: var(--accent); } }

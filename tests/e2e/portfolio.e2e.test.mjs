@@ -86,7 +86,7 @@ test("every page shares its own picture, small enough for WhatsApp", async (t) =
   const page = await open(t);
   const content = (property) => page.locator(`meta[property="${property}"]`).getAttribute("content");
   const seen = new Set();
-  for (const route of ["/", "/projects", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
+  for (const route of ["/", "/projects", "/machinery", ...projects.map(({ slug }) => `/projects/${slug}`)]) {
     await page.visit(route);
     assert.match(await content("og:image:alt"), /Aayush Singh/, route);
     const { pathname, search } = new URL(await content("og:image"));
@@ -99,7 +99,7 @@ test("every page shares its own picture, small enough for WhatsApp", async (t) =
     assert.ok(bytes < 600_000, `The picture for ${route} is ${bytes} bytes`);
     seen.add(pathname);
   }
-  assert.equal(seen.size, projects.length + 2, "Two pages share the same picture");
+  assert.equal(seen.size, projects.length + 3, "Two pages share the same picture");
 
   const sitemap = await (await page.request.get(`${url}/sitemap.xml`)).text();
   for (const { slug } of projects) assert.ok(sitemap.includes(`/projects/${slug}</loc>`), slug);

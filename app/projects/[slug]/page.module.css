@@ -27,6 +27,8 @@
 .story { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(46px, 6.4vw, 88px); padding-block: clamp(46px, 6.4vw, 88px); }
 .story h2 { font-size: clamp(1.6rem, 2.9vw, 2.3rem); font-weight: 600; letter-spacing: -.045em; }
 
+.hint { max-width: 26ch; margin-top: 8px; color: var(--muted); }
+
 .steps { display: grid; gap: 14px; margin-top: clamp(18px, 2.4vw, 30px); list-style: none; }
 .steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; padding: 18px 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .number { grid-row: span 2; font: 400 1.7rem/1.1 var(--card-font); color: var(--muted); }

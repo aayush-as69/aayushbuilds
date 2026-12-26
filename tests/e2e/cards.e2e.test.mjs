@@ -2,28 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { projects } from "../../data/projects.js";
-import { visitSite } from "./site.mjs";
+import { allowSlowGraphics, noGraphics, visitSite } from "./site.mjs";
 
 const { url, open } = visitSite(3196);
 const phone = { viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true };
 const names = projects.map(({ name }) => name);
-
-// The table only appears where the graphics are fast. Tests may run without a graphics chip, so let it in anyway…
-function allowSlowGraphics() {
-  try { localStorage.setItem("ab:snowfall", "paused"); } catch { /* No storage on this page */ } // or it would never come to rest
-  const { getContext } = HTMLCanvasElement.prototype;
-  HTMLCanvasElement.prototype.getContext = function get(type, options) {
-    return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
-  };
-  const { getExtension } = WebGL2RenderingContext.prototype;
-  WebGL2RenderingContext.prototype.getExtension = function get(name) {
-    return name === "WEBGL_debug_renderer_info" ? null : getExtension.call(this, name);
-  };
-}
-// …or keep it out.
-function noGraphics() {
-  HTMLCanvasElement.prototype.getContext = () => null;
-}
 
 const collection = (page) => page.getByRole("region", { name: "Project cards" });
 const caption = (page) => collection(page).locator("[aria-live]").getByRole("link");

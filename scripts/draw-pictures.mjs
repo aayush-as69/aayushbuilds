@@ -1,8 +1,9 @@
 // Makes the site's pictures ahead of time, at the sizes they are shown at: every project's screenshot on a brass
 // laptop, in public/laptops, with a strip of frames of the laptop opening, a small copy of the screenshot for the
-// gallery, in public/projects/small, the card table with each card in front, in public/table, and the homepage's
-// preview picture for links, in app/opengraph-image.jpg. Run it after changing a screenshot, a card, the mark or the name:
-// node scripts/draw-pictures.mjs [opening] [table] [christmas] [winter] [new-year and the other looks] [resume] [preview] [slug ...]
+// gallery, in public/projects/small, the card table with each card in front, in public/table, the same table in pieces,
+// in public/machinery.avif, and the preview pictures for links to the homepage and to the page about the table. Run it after
+// changing a screenshot, a card, the mark or the name:
+// node scripts/draw-pictures.mjs [opening] [table] [christmas] [winter] [new-year and the other looks] [machinery] [resume] [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -168,6 +169,35 @@ async function layLook({ cards, name, look }) {
   };
 }
 
+// The table in pieces, for the page about how it works, and the same with that page's name beside it for links.
+async function drawMachine({ cards, name, title, width }) {
+  const [{ Renderer }, { buildPieces, compose, ROOM }, { cardBack, cardFace, signature }] = await Promise.all(["renderer", "apart", "pictures"].map((file) => import(`/lib/clockwork/${file}.js`)));
+  const canvas = document.createElement("canvas"), renderer = new Renderer(canvas, { preserveDrawingBuffer: true }), { mesh, groups } = buildPieces();
+  renderer.setMesh(mesh);
+  renderer.check();
+  const faces = await Promise.all(cards.map(async (each) => renderer.picture(await cardFace({ ...each, roman: "Roman" }))));
+  const reverse = renderer.picture(await cardBack()), engraved = renderer.picture(signature({ name, roman: "Roman" }), renderer.gl.REPEAT);
+  const height = Math.round((width * ROOM.tall) / ROOM.wide), pixels = 2;
+  renderer.resize(width * pixels, height * pixels);
+  // Several pictures, each shifted by part of a pixel, average into one with smooth edges.
+  [[-0.125, -0.375], [0.375, -0.125], [0.125, 0.375], [-0.375, 0.125]].forEach((shift, i) => renderer.render(compose(groups, {
+    width, height, pixels, shift, turn: 0, apart: 1, faces, reverse, signature: engraved, ground: [0x0b / 255, 0x1f / 255, 0x19 / 255],
+  }), i + 1));
+  const paper = Object.assign(document.createElement("canvas"), { width: 1200, height: 630 }), context = paper.getContext("2d");
+  context.fillStyle = "#0b1f19";
+  context.fillRect(0, 0, 1200, 630);
+  context.imageSmoothingQuality = "high";
+  context.drawImage(canvas, 690, 4, (622 * width) / height, 622);
+  context.fillStyle = "#f3dbab";
+  context.font = "84px Roman";
+  title.forEach((line, i) => context.fillText(line, 72, 138 + i * 92));
+  context.fillStyle = "#eee5cf";
+  context.font = "640 44px Sans";
+  context.letterSpacing = "-2px";
+  context.fillText(name, 72, 556);
+  return [window.shrink(canvas, width * 1.5, "image/png"), paper.toDataURL("image/jpeg", 0.9).split(",")[1]];
+}
+
 // The table at the top of the résumé, twice as fine as it is shown.
 const drawBanner = ({ width, height, card }) => window.shrink(window.drawTable({ width, height, card, fade: [0.42, 0, 0, 0] }), width * 2, "image/jpeg", 0.86);
 
@@ -232,7 +262,7 @@ if (asked("opening")) {
   await save("public/laptops/shut.webp", first);
 }
 const all = projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) }));
-if (["table", "christmas", "preview", "resume", "winter", ...Object.keys(looks)].some(asked)) await page.evaluate(layTable, { name: profile.name, cards: all });
+if (["table", "christmas", "preview", "resume", "winter", "machinery", ...Object.keys(looks)].some(asked)) await page.evaluate(layTable, { name: profile.name, cards: all });
 // See-through pictures, for the browsers that read AVIF and for the others.
 async function saveBoth(folder, name, drawn, [fine, coarse, width]) {
   await save(`${folder}/${name}.avif`, (await drawn.avif({ quality: fine, effort: 5 }).toBuffer()).toString("base64"));
@@ -269,6 +299,13 @@ for (const look of ["table", "christmas"].filter(asked)) {
       if (folder === "wide") await save(`${root}/wide/${slug}.webp`, (await drawn.webp({ quality: 58 }).toBuffer()).toString("base64"));
     }
   }
+}
+if (asked("machinery")) {
+  const [table, preview] = await page.evaluate(drawMachine, { name: profile.name, cards: all, title: ["Behind the", "machinery"], width: 820 });
+  const drawn = sharp(Buffer.from(table, "base64"));
+  await save("public/machinery.avif", (await drawn.avif({ quality: 44, effort: 6 }).toBuffer()).toString("base64"));
+  await save("public/machinery.webp", (await drawn.resize(984).webp({ quality: 58 }).toBuffer()).toString("base64"));
+  await save("app/machinery/opengraph-image.jpg", preview);
 }
 if (asked("resume")) {
   // The PDF keeps JPEGs as they are, and would make anything else much bigger.

@@ -3,12 +3,10 @@ import assert from "node:assert/strict";
 
 import { featured, projects } from "../../data/projects.js";
 import { resumeData } from "../../data/site.js";
+import { JARGON } from "../jargon.mjs";
 
 const words = (text) => text.split(/\s+/).length;
 const sentences = (text) => text.match(/[.](?= |$)/g).length;
-
-// The site should make sense to someone who doesn't write code.
-const JARGON = /\b(API|LLM|SQL|RBAC|CI|SLA|RAG|JSON|JWT|CSRF|schema|idempoten\w*|deterministic|repo|pipeline|backend workers|middleware|endpoint|deployment|commit|localhost|\w+\.(py|js|md))\b/i;
 
 test("every project is explained in a few short, plain sentences", () => {
   for (const { slug, name, tagline, about, problem, steps, learned, now } of projects) {

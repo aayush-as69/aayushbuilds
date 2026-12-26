@@ -7,10 +7,10 @@ import styles from "./Gallery.module.css";
 function Column({ projects }) {
   return (
     <ul className={styles.track}>
-      {[false, true].flatMap((copy) => projects.map(({ slug, name }) => (
+      {[false, true].flatMap((copy) => projects.map(({ slug, name }, index) => (
         <li key={`${slug}-${copy}`} className={copy ? styles.copy : undefined} aria-hidden={copy || undefined}>
           <Link className={styles.card} href={`/projects/${slug}`} tabIndex={copy ? -1 : undefined} aria-label={name}>
-            <img src={`/projects/small/${slug}.webp`} alt="" width={640} height={400} loading="lazy" decoding="async" />
+            <img src={`/projects/small/${slug}.webp`} alt="" width={640} height={400} loading={index < 2 ? "eager" : "lazy"} decoding="async" />
             <span className={styles.name}>{name} <Arrow direction="right" /></span>
           </Link>
         </li>

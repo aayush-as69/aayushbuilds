@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { featured, projects } from "../../data/projects.js";
+import { JARGON } from "../jargon.mjs";
 import { pageWidth, setTheme, violations, visitSite } from "./site.mjs";
 
 const { open } = visitSite(3197);
@@ -151,11 +152,64 @@ test("reduced motion shows every landing page once and nothing moves", async (t)
   }
 });
 
+// What to press in every little example, and what it says after each press.
+const TRIES = {
+  flowforge: [["Send all eight at once", /Three fit/], ["Start again", /try again/], ["Set the money aside first", /try again/], ["Send all eight at once", /₹1,400 too much/]],
+  annsetu: [["Let AnnSetu share them out", /Every meal has a place/]],
+  handover: [["It’s in the note", /^Right/], ["Next sentence", /2 of 3/], ["It’s in the note", /^Not quite/], ["Next sentence", /3 of 3/], ["It isn’t", /^Right/]],
+  briefready: [["modern", /2 more/], ["online payments", /is clear/], ["soon", /1 more/], ["a few pages", /all three/]],
+  brandguard: [["50% off this week", /2 to go/], ["The best coffee in India", /1 to go/], ["Order now", /All three are fixed/], ["Show it before", /All three are fixed/]],
+  maskchat: [["Mentor", /made-up name too/], ["Moderator", /unless one of them reports it/]],
+  terrasync: [["Roads", /would choose “Water”/], ["Next report", /2 of 2/], ["Ask a person", /TerraSync agrees/]],
+  mentiq: [["The heavy one", /asks again later/], ["Start again", /next question/], ["Both together", /^Right/]],
+  exceptionpilot: [["Delivery", /Try another line/], ["Chairs", /10%/]],
+  "bharatcode-atlas": [["This one", /Only Fasal Guide/]],
+  voiceops: [["Start the call", /What do you say/], ["1234", /until it knows who is asking/]],
+  meetloop: [["Make it a task", /Thursday, not Friday/], ["Approve", /Done: Priya, by Thursday/]],
+};
+
+test("every project has a small example to try, in plain words and for everyone", async (t) => {
+  const page = await open(t, "/projects", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  assert.deepEqual(Object.keys(TRIES).sort(), projects.map(({ slug }) => slug).sort());
+  for (const [slug, presses] of Object.entries(TRIES)) {
+    await page.visit(`/projects/${slug}`);
+    await page.getByRole("link", { name: "Try an example" }).click();
+    const example = page.locator("#try"), said = example.getByRole("status");
+    for (const [button, answer] of presses) {
+      // With the keyboard, which must never be left without a place on the page.
+      const press = example.getByRole(button.startsWith("Set the money") ? "checkbox" : "button", { name: button, exact: true }).first();
+      await press.focus();
+      await page.keyboard.press(" ");
+      await said.filter({ hasText: answer }).waitFor({ timeout: 8000 });
+      assert.ok(await page.evaluate(() => document.querySelector("#try").contains(document.activeElement)), `${slug}: lost the keyboard after “${button}”`);
+      assert.doesNotMatch(await example.innerText(), JARGON, slug);
+    }
+    for (const theme of ["light", "dark"]) {
+      await setTheme(page, theme);
+      assert.deepEqual(await violations(page, "#try"), [], `${slug}, ${theme}`);
+    }
+    await page.setViewportSize({ width: 320, height: 800 });
+    assert.ok(await pageWidth(page) <= 320, `${slug} is too wide`);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  // A person can change what the app understood.
+  await page.getByRole("button", { name: "Start again" }).click();
+  await page.getByRole("button", { name: "Make it a task" }).click();
+  await page.getByRole("textbox", { name: "Who" }).fill("Meera");
+  await page.getByRole("combobox", { name: "When" }).selectOption("Monday");
+  await page.getByRole("button", { name: "Approve" }).click();
+  await page.getByText("Done: Meera, by Monday").waitFor();
+  assert.deepEqual(page.errors, []);
+});
+
 test("without JavaScript every project is there and no dead buttons are", async (t) => {
   const page = await open(t, "/projects", { javaScriptEnabled: false });
   assert.equal(await tiles(page).count(), projects.length);
   assert.equal(await gallery(page).locator("li:visible").count(), projects.length);
   assert.equal(await page.locator("main button:visible").count(), 0);
+  await page.visit("/projects/flowforge");
+  await page.waitForLoadState("load"); // with its styles, which hide them
+  assert.equal(await page.locator("#try:visible, a[href='#try']:visible, main button:visible").count(), 0);
 });
 
 test("no project page is wider than the screen, from 320 to 1440px", async (t) => {

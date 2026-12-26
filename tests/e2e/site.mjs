@@ -93,5 +93,22 @@ export const contrast = (locator) => locator.evaluate((element) => {
   return (light + 0.05) / (dark + 0.05);
 });
 
+// The table only appears where the graphics are fast. Tests may run without a graphics chip, so let it in anyway…
+export function allowSlowGraphics() {
+  try { localStorage.setItem("ab:snowfall", "paused"); } catch { /* No storage on this page */ } // or it would never come to rest
+  const { getContext } = HTMLCanvasElement.prototype;
+  HTMLCanvasElement.prototype.getContext = function get(type, options) {
+    return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false });
+  };
+  const { getExtension } = WebGL2RenderingContext.prototype;
+  WebGL2RenderingContext.prototype.getExtension = function get(name) {
+    return name === "WEBGL_debug_renderer_info" ? null : getExtension.call(this, name);
+  };
+}
+// …or keep it out.
+export function noGraphics() {
+  HTMLCanvasElement.prototype.getContext = () => null;
+}
+
 export const setTheme = (page, theme) => page.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
 export const pageWidth = (page) => page.evaluate(() => document.documentElement.scrollWidth);

@@ -75,6 +75,7 @@ export default function Home() {
             <p>I’m a B.Tech Computer Science student at {education.school} in Greater Noida, India. I build full-stack web apps and AI tools, and I’m looking for a software engineering internship.</p>
             <p>Most of my projects are about things that get lost between people: spare food that never reaches a shelter, the reasons behind a decision when someone leaves, or what a client really meant.</p>
             <p>Many of them began at hackathons. Some I built on my own, from the first sketch to deployment, and in others I led the team or its backend work. FlowForge ranked 45th of 179 shortlisted teams at Homingo, and BriefReady reached the final round of CodeAstra.</p>
+            <p>The card table at the top of this page is a small machine too, and you can <Link href="/machinery">take it apart</Link>.</p>
             <dl className={styles.skills}>
               {resumeData.skillCategories.map(({ name, items }) => (
                 <div key={name}><dt>{name}</dt><dd>{items.join(", ")}</dd></div>
