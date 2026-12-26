@@ -30,9 +30,12 @@ test("every project is explained in a few short, plain sentences", () => {
   }
 });
 
-test("the homepage shows six projects, and each of them says how it was built", () => {
+test("the homepage shows six projects, and every project says how it was built and what kind it is", () => {
   assert.equal(featured.length, 6);
-  for (const { slug, build: { hardest, choice, outcome } } of featured) {
+  for (const { slug, context, kinds, build: { hardest, choice, outcome } } of projects) {
+    assert.equal(kinds.filter((kind) => ["Solo", "Team"].includes(kind)).length, 1, slug);
+    assert.equal(kinds.includes("Team"), /team of|^Team BitBenders/i.test(context), `${slug}: ${context}`);
+    assert.equal(kinds.includes("Hackathon"), /hack/i.test(context), `${slug}: ${context}`);
     for (const text of [hardest, choice, outcome]) {
       assert.doesNotMatch(text, JARGON, `${slug}: ${text}`);
       assert.doesNotMatch(text, /[—'"]/, `Em dash or straight quote, ${slug}: ${text}`);

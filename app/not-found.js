@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
-import Engraving from "@/components/Engraving";
+import DrawCard from "@/components/DrawCard";
+import { projects } from "@/data/projects";
 import styles from "./not-found.module.css";
 
 export const metadata = { title: "Page not found" };
@@ -17,8 +18,7 @@ export default function NotFound() {
           <Link className="text-link" href="/projects">See all my work <Arrow direction="right" /></Link>
         </div>
       </header>
-      {/* CDIV is 404. */}
-      <div className={styles.card} aria-hidden="true"><Engraving slug="star" name="The Star" number="CDIV" /></div>
+      <DrawCard cards={projects.map(({ slug, name, tagline }) => ({ slug, name, tagline }))} />
       </div>
     </main>
   );

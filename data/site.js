@@ -43,50 +43,18 @@ export const interests = [
   "Weekend side projects and AI experiments",
 ];
 
-export const experience = [
-  {
-    role: "Team Leader",
-    org: "Team BitBenders",
-    points: [
-      "Led the team and the backend work on our hackathon and college projects.",
-      "TerraSync — led the backend of an app that sends city complaints to the right department.",
-      "CivicSync — rebuilt TerraSync as a larger app with work orders, deadlines and maps.",
-      "MaskChat — led the team of four that built an anonymous chat app for students and mentors.",
-    ],
-  },
-  {
-    role: "Hackathon and independent projects",
-    org: "STARTEND",
-    points: [
-      "FlowForge (Homingo Hackathon) — built on my own, and ranked 45th of 179 shortlisted teams. It takes an office purchase from request to invoice.",
-      "AnnSetu (Winter Hacks, team of four) — worked on the backend and infrastructure of an app that brings leftover food to shelters.",
-      "Handover (CodeFrontier Round 2) — built on my own. It helps someone new take over a project.",
-      "BriefReady (CodeAstra, final round) — built on my own. It turns a messy client message into a clear brief.",
-      "BrandGuard (CodeTitan Round 2) — built on my own. It checks adverts against a brand’s own rules.",
-      "VoiceOps — my college capstone, built on my own. It answers customer questions by text or voice.",
-      "Mentiq — a private study app that runs on the student’s own computer.",
-    ],
-  },
-  {
-    role: "Class Representative",
-    org: "Galgotias College of Engineering and Technology",
-    points: [
-      "The day-to-day link between faculty and the batch, since 2026.",
-      "Keep classmates up to date on schedules, deadlines and academic activities.",
-    ],
-  },
-];
-
-// Hackathon entries and coursework, listed on the résumé page.
-export const entries = [
-  { event: "Homingo Hackathon", project: "FlowForge", note: "Solo build · 45th of 179 shortlisted teams, 6,100+ participants", link: "/projects/flowforge" },
-  { event: "Winter Hacks (WeMakeDevs × AWS)", project: "AnnSetu", note: "Team STARTEND, four of us · 17–20 Dec 2026", link: "/projects/annsetu" },
-  { event: "CodeFrontier Hackathon", project: "Handover", note: "Team STARTEND, solo build · Round 2", link: "/projects/handover" },
-  { event: "CodeAstra Hackathon", project: "BriefReady", note: "Team STARTEND, solo build · Final round", link: "/projects/briefready" },
-  { event: "CodeTitan Hackathon", project: "BrandGuard", note: "Team STARTEND, solo build · Round 2", link: "/projects/brandguard" },
-  { event: "HackBase HackDays (Edition 2)", project: "TerraSync", note: "Team BitBenders, backend and agent lead · Civic tech", link: "/projects/terrasync" },
-  { event: "VibeX Codes", project: "VibeX Shield", note: "Cyber safety track · Next.js and a Chrome/Edge extension", link: "https://github.com/aayush-as69/vibex" },
-  { event: "Academic capstone", project: "VoiceOps", note: "Solo build, registered as Team BitBenders · Nov 2026", link: "/projects/voiceops" },
+// The year so far, month by month: hackathons, college work and what came out of them. `rank` gets a medal.
+export const year = [
+  { month: "October", name: "TerraSync", event: "HackBase HackDays, Edition 2", note: "Led the backend for Team BitBenders", link: "/projects/terrasync" },
+  { month: "October", name: "MaskChat", event: "College mini project", note: "Led a team of four", link: "/projects/maskchat" },
+  { month: "October", name: "Meetloop", event: "Four-hour hackathon", note: "A working prototype", link: "/projects/meetloop" },
+  { month: "November", name: "VoiceOps", event: "College capstone", note: "Built solo, registered as Team BitBenders", link: "/projects/voiceops" },
+  { month: "November", name: "Handover", event: "CodeFrontier Hackathon", note: "Built solo · Round\u00a02", link: "/projects/handover" },
+  { month: "November", name: "BrandGuard", event: "CodeTitan Hackathon", note: "Built solo · Round\u00a02", link: "/projects/brandguard" },
+  { month: "November", name: "VibeX Shield", event: "VibeX Codes, cyber safety track", note: "A web app and a browser extension", link: "https://github.com/aayush-as69/vibex" },
+  { month: "December", name: "FlowForge", event: "Homingo Hackathon", note: "Built solo · 45th of 179 shortlisted teams", link: "/projects/flowforge", rank: 45 },
+  { month: "December", name: "BriefReady", event: "CodeAstra India", note: "Built solo · Final round", link: "/projects/briefready", final: true },
+  { month: "December", name: "AnnSetu", event: "Winter Hacks", note: "Team of four, 17–20\u00a0Dec", link: "/projects/annsetu" },
 ];
 
 // Dedicated human-toned résumé dataset matching the structured single-page layout.

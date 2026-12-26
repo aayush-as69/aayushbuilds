@@ -1,0 +1,18 @@
+.line { --brass: linear-gradient(90deg, #8d6b34, #e9c98b 45%, #a37d40); position: relative; max-width: 620px; padding-left: 34px; }
+/* The brass itself, with a rounded end at the top and at the bottom. */
+.line::before { content: ""; position: absolute; top: 8px; bottom: 6px; left: 9px; width: 5px; border-radius: 3px; background: var(--brass); }
+.line section + section { margin-top: 26px; }
+.line h3 { position: relative; color: var(--accent); font-size: 1.22rem; font-weight: 600; letter-spacing: -.03em; }
+/* A gear for each month and a pin for each entry. */
+.line h3::before {
+  content: ""; position: absolute; top: .1em; left: -34px; width: 23px; height: 23px; border-radius: 50%;
+  background: radial-gradient(circle, var(--paper) 24%, transparent 26%), repeating-conic-gradient(#c49a55 0 18deg, transparent 18deg 36deg), radial-gradient(circle, #d8b06c 56%, transparent 58%);
+}
+.line ol { margin-top: 8px; list-style: none; }
+.line li { position: relative; display: flex; gap: 14px; align-items: center; padding-block: 8px; }
+.line li::before { content: ""; position: absolute; top: 1.05em; left: -27px; width: 9px; height: 9px; border-radius: 50%; background: #e9c98b; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px #a37d40; }
+.line li a { font-weight: 600; }
+.line li p { color: var(--muted); line-height: 1.45; }
+.line li p span::before { content: " · "; }
+.line li > svg { flex: none; width: 56px; }
+@media (max-width: 640px) { .line section + section { margin-top: 18px; } .line li { padding-block: 3px; } .line li::before { top: .75em; } }

@@ -9,3 +9,7 @@ export function numeral(number) {
     return letter.repeat(times);
   }).join("");
 }
+
+// The screens that get the narrow picture of the table: tall ones, where the front card is so wide that the picture reaches
+// both sides. The looks in data/looks.js have no narrow ones. The same screens are in components/Collection.module.css.
+export const narrowOn = (edition) => (edition === "winter" ? "(max-width: 600px)" : "(max-width: 430px) and (max-aspect-ratio: 465/1000)");

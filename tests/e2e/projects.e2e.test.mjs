@@ -28,13 +28,40 @@ test("the work page lists every project with its picture, name and one line", as
   assert.deepEqual(page.errors, []);
 });
 
+test("the work page can show one kind of project, and a short list, and both stay in the address", async (t) => {
+  const page = await open(t, "/projects"), names = () => page.locator("main li h2").allInnerTexts();
+  const of = (kind) => projects.filter(({ kinds, liveDemo }) => (kind === "Live demo" ? liveDemo : kinds.includes(kind))).map(({ name }) => name);
+  for (const kind of ["Solo", "Team", "AI", "Hackathon", "Live demo"]) {
+    const filter = page.getByRole("button", { name: `${kind} ${of(kind).length}` });
+    await filter.click();
+    assert.equal(await filter.getAttribute("aria-pressed"), "true");
+    assert.deepEqual(await names(), of(kind), kind);
+  }
+  await page.getByRole("button", { name: "List" }).click();
+  assert.equal(await page.locator("main [data-picture]").count(), 0);
+  assert.deepEqual(await names(), of("Live demo"));
+  assert.match(page.url(), /\?show=live-demo&as=list$/);
+  assert.deepEqual(await violations(page), []);
+
+  // The choice is still there after a visit to a project, and for whoever gets the link.
+  await page.getByRole("link", { name: "BriefReady", exact: true }).last().click();
+  await page.waitForURL("**/projects/briefready");
+  await page.goBack();
+  await page.getByRole("button", { name: "List" }).waitFor();
+  assert.deepEqual(await names(), of("Live demo"));
+  await page.getByRole("button", { name: /^All/ }).click();
+  assert.equal((await names()).length, projects.length);
+  assert.match(page.url(), /\/projects\?as=list$/);
+  assert.deepEqual(page.errors, []);
+});
+
 test("every project page says what it is, how it works and where to see it", async (t) => {
   const page = await open(t, "/projects");
-  for (const [index, { slug, name, about, problem, steps, learned, now, context, github, liveDemo }] of projects.entries()) {
+  for (const [index, { slug, name, about, problem, steps, build, learned, now, context, github, liveDemo }] of projects.entries()) {
     await page.visit(`/projects/${slug}`);
     const main = page.locator("main");
     assert.equal(await page.locator("h1").innerText(), name);
-    for (const text of [about, problem, learned, now, context]) assert.ok(await main.getByText(text, { exact: true }).isVisible(), `${slug}: ${text}`);
+    for (const text of [about, problem, build.hardest, build.choice, build.outcome, learned, now, context]) assert.ok(await main.getByText(text, { exact: true }).isVisible(), `${slug}: ${text}`);
     assert.deepEqual(await main.locator("ol h3").allInnerTexts(), steps.map(({ title }) => title), slug);
     await main.getByRole("img", { name: `${name} open on a laptop` }).evaluate((image) => image.decode());
     assert.equal(await main.getByRole("link", { name: `${name} on GitHub` }).getAttribute("href"), github);
@@ -46,6 +73,18 @@ test("every project page says what it is, how it works and where to see it", asy
     assert.deepEqual(around, [projects.at(index - 1), projects[(index + 1) % projects.length]].map((project) => `/projects/${project.slug}`));
   }
   assert.deepEqual(page.errors, []);
+});
+
+test("a demo that has to wake up is woken as soon as someone opens its project, once", async (t) => {
+  const page = await open(t, "/projects/handover"), calls = [];
+  await page.context().route(/onrender\.com/, (route) => { calls.push(route.request().url()); return route.abort(); });
+  await page.getByText("The demo can take a minute to wake up.").waitFor();
+  await page.waitForTimeout(3000);
+  assert.deepEqual(calls, ["https://handover-6s91.onrender.com/"]);
+  await page.visit("/projects/briefready");
+  await page.waitForTimeout(1600);
+  assert.equal(calls.length, 1, "BriefReady’s demo never sleeps");
+  assert.equal(await page.getByText("wake up").count(), 0);
 });
 
 test("headings never skip a level", async (t) => {

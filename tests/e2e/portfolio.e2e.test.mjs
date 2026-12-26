@@ -72,6 +72,16 @@ test("the résumé can be reached, printed and downloaded", async (t) => {
   assert.equal((await download).suggestedFilename(), "Aayush-Singh-Resume.pdf");
 });
 
+test("on a phone the résumé is short, and has the whole year in it", async (t) => {
+  const page = await open(t, "/resume", { viewport: { width: 390, height: 844 } });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollHeight) < 844 * 6, "Less than six screens");
+  assert.ok(await page.getByText("Office purchases, from request to invoice").isVisible());
+  assert.deepEqual(await page.locator("#year h3").allInnerTexts(), ["October", "November", "December"]);
+  await page.locator("#year").getByRole("link", { name: "FlowForge" }).click();
+  await page.waitForURL("**/projects/flowforge");
+  assert.deepEqual(page.errors, []);
+});
+
 test("every page shares its own picture, small enough for WhatsApp", async (t) => {
   const page = await open(t);
   const content = (property) => page.locator(`meta[property="${property}"]`).getAttribute("content");
@@ -105,6 +115,15 @@ test("a missing page shows the star card and a way back", async (t) => {
   await page.getByRole("link", { name: "See all my work" }).click();
   await page.waitForURL("**/projects");
   assert.equal((await page.visit("/projects/unknown-project")).status(), 404);
+
+  // The star is the deck: it draws one project after another, and never the same one twice in a row.
+  await page.getByRole("button", { name: "Draw a card" }).click();
+  const drawn = page.locator("main p[aria-live] a"), first = await drawn.innerText();
+  await page.getByRole("button", { name: "Draw another card" }).click();
+  assert.notEqual(await drawn.innerText(), first);
+  await drawn.click();
+  await page.waitForURL("**/projects/*");
+  assert.deepEqual(page.errors, []);
 });
 
 test("nothing is wider than the screen, from 320 to 1440px", async (t) => {

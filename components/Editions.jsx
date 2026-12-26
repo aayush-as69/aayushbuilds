@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { choiceOf, editionAt, labels, untilMidnight } from "@/data/editions";
+import { choiceOf, editionAt, labels, seasonsAfter, untilMidnight } from "@/data/editions";
 import { looks } from "@/data/looks";
 import { play } from "@/lib/sound";
 import styles from "./Editions.module.css";
@@ -53,7 +53,9 @@ export function EditionProvider({ children }) {
       if (event.key === SNOW || event.key === null) setSnowing(event.newValue !== "paused");
     }
     try {
-      current.current = choiceOf(localStorage.getItem(KEY));
+      // A shared link can ask for a look. It counts for this visit only.
+      const asked = new URLSearchParams(location.search).get("edition");
+      current.current = choiceOf(asked in labels ? asked : localStorage.getItem(KEY));
       setSnowing(localStorage.getItem(SNOW) !== "paused");
     } catch { /* Private browsing */ }
     refresh();
@@ -71,6 +73,8 @@ export function EditionProvider({ children }) {
   function choose(choice) {
     apply(choice);
     try { localStorage.setItem(KEY, choice); } catch { /* The selection still lasts for this visit. */ }
+    // From here on, loading the page again shows this choice and not the shared one.
+    if (new URLSearchParams(location.search).has("edition")) history.replaceState(history.state, "", location.pathname + location.hash);
   }
 
   function toggleSnow() {
@@ -96,10 +100,30 @@ export function CloseButton({ dialog }) {
   );
 }
 
+// A link that opens the page in this look, with the project that is in front now. Phones offer their own way to share it.
+function ShareButton({ edition }) {
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    const project = document.querySelector("[data-view] [data-card]")?.dataset.card, url = `${location.origin}/?edition=${edition}${project ? `&project=${project}` : ""}`;
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: document.title, url });
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* Someone changed their mind, or the browser doesn't allow it. */ }
+  }
+  return (
+    <>
+      <button type="button" className={styles.share} onClick={share}>{copied ? "Link copied" : `Share the ${labels[edition]} look`}</button>
+      <span className="unseen" role="status">{copied ? "Link copied" : ""}</span>
+    </>
+  );
+}
+
 export function EditionPicker() {
   const { choice, edition, today, choose, snowing, toggleSnow } = useEdition();
   const dialog = useRef(null);
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(null); // when each look comes next, worked out when the menu is opened
 
   function pick(key) {
     choose(key);
@@ -108,7 +132,7 @@ export function EditionPicker() {
   }
 
   function show() {
-    setOpened(true);
+    setOpened(seasonsAfter(Date.now()));
     dialog.current.showModal();
     dialog.current.querySelector('[aria-pressed="true"]').focus();
   }
@@ -137,10 +161,11 @@ export function EditionPicker() {
                   <span aria-hidden="true" className={styles.mini}>
                     {opened && <span className={styles.art} />}
                   </span>}
-                <strong>{label}</strong>
+                <strong>{label}{opened?.[key] && <small>{opened[key]}</small>}</strong>
               </button>
             ))}
           </div>
+          <ShareButton edition={edition} />
           {(edition === "christmas" || edition === "winter") && (
             <button type="button" className={styles.snow} role="switch" aria-checked={snowing} onClick={toggleSnow}>
               Animate snowfall

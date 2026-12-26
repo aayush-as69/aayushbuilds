@@ -6,7 +6,7 @@ html[data-edition="holi"] body:has(.band) :is(.band, .site-header, .site-footer)
 html[data-edition="holi"] .band { background: #03171a linear-gradient(#03171a, #07343a 58%, #041c1f); }
 html[data-edition="holi"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
 /* Room for the powder above the cards. */
-html[data-edition="holi"] .band [data-view] { --card: min(33vw, 150px); padding-top: calc(.42 * var(--card)); }
+html[data-edition="holi"] .band [data-view] { --card: min(33vw, 150px, max(92px, 25svh - 77px)); padding-top: calc(.42 * var(--card)); }
 /* The clouds are grey as they come. Each is dyed and cut out here. On a phone they end below the links under the words. */
 html[data-edition="holi"] .band [data-near] > i { aspect-ratio: 1.2; background: var(--cloud) 0 0 / 100% 100%, var(--dye); background-blend-mode: multiply; mask: var(--cloud) 0 0 / 100% 100%; }
 html[data-edition="holi"] .band [data-near] > :nth-child(1) { --cloud: url("/editions/holi/cloud-one.avif"); --dye: #1fd3cf; left: 28.5%; top: -12%; width: 15%; }

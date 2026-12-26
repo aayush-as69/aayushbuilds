@@ -65,10 +65,11 @@ for (const look of ["table", "christmas", ...Object.keys(looks)]) test(`every ca
   const folderRoot = look === "table" ? "table" : `table/${look}`;
   const styles = fs.readFileSync(new URL("../../components/Collection.module.css", import.meta.url), "utf8");
   const widths = [...styles.matchAll(/ width: calc\(var\(--card\) \* ([\d.]+)\)/g)].map(([, cards]) => Number(cards));
-  // The looks from data/looks.js have smaller cards on a phone, so their pictures show more of the table.
-  const wide = widths[0], narrow = look in looks ? widths[3] : widths[1];
+  const [wide, narrow] = widths;
   const [, tall] = styles.match(/ height: calc\(var\(--card\) \* ([\d.]+)\); max-width/);
-  for (const [folder, kind, across, most] of [["wide", "avif", wide, 80_000], ["wide", "webp", wide, 130_000], ["narrow", "avif", narrow, 50_000]]) {
+  // The looks from data/looks.js have small cards on a phone, so their wide picture is the right one there too.
+  const kinds = [["wide", "avif", wide, 80_000], ["wide", "webp", wide, 130_000], ["narrow", "avif", narrow, 50_000]].slice(0, look in looks ? 2 : 3);
+  for (const [folder, kind, across, most] of kinds) {
     for (const { slug } of projects) {
       const image = fs.readFileSync(new URL(`../../public/${folderRoot}/${folder}/${slug}.${kind}`, import.meta.url));
       const [width, height] = sizeOf(image, kind);

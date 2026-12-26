@@ -5,7 +5,7 @@ html[data-edition="diwali"] body:has(.band) :is(.band, .site-header, .site-foote
 }
 html[data-edition="diwali"] .band { background: #1a0818 radial-gradient(ellipse 100% 50% at 50% 66%, #5a1f33a6, #1a081800) no-repeat; }
 html[data-edition="diwali"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
-html[data-edition="diwali"] .band [data-view] { --card: min(37.4vw, 168px); padding-top: calc(.1 * var(--card)); }
+html[data-edition="diwali"] .band [data-view] { --card: min(37.4vw, 168px, max(100px, 26.5svh - 72px)); padding-top: calc(.1 * var(--card)); }
 /* Lamplight on the floor, on both sides of the table's foot. */
 html[data-edition="diwali"] .band [data-near] > :first-child { inset: 58% -4% -16%; background: radial-gradient(closest-side, #ff8a3a3d, #ff8a3a14 55%, #ff8a3a00); }
 @media (min-width: 1000px) {

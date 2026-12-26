@@ -7,7 +7,7 @@ html[data-edition="independence-day"] body:has(.band) :is(.band, .site-header, .
 html[data-edition="independence-day"] .band { background: #291128 url("/editions/independence-day/dawn.webp") 33% 0 / cover; }
 html[data-edition="independence-day"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
 /* More sky for the kites. */
-html[data-edition="independence-day"] .band [data-view] { --card: min(33.6vw, 158px); padding-top: calc(.41 * var(--card)); }
+html[data-edition="independence-day"] .band [data-view] { --card: min(33.6vw, 158px, max(92px, 29svh - 106px)); padding-top: calc(.41 * var(--card)); }
 /* The sun, low at the right of the cards. */
 html[data-edition="independence-day"] .band [data-near] > i:nth-child(1) {
   top: calc(.03 * var(--card)); left: calc(4.24 * var(--card)); width: calc(3 * var(--card)); aspect-ratio: 1; translate: -50% -50%;

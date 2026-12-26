@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import { calendar, IST, labels } from "@/data/editions";
+import { narrowOn } from "@/data/cards";
 import { looks } from "@/data/looks";
 import { EditionProvider } from "@/components/Editions";
 import Navbar from "@/components/Navbar";
@@ -48,13 +49,16 @@ const themeInit = `try {
   const day = new Date(Date.now() + ${IST}).toISOString().slice(0, 10);
   let saved;
   try { saved = localStorage.getItem("ab:edition"); } catch {}
+  // A shared link can ask for a look. It counts for this visit only.
+  const names = ${JSON.stringify(Object.keys(labels))}, asked = new URLSearchParams(location.search).get("edition");
+  if (names.includes(asked)) saved = asked;
   const root = document.documentElement;
-  const edition = root.dataset.edition = saved !== "auto" && ${JSON.stringify(Object.keys(labels))}.includes(saved)
+  const edition = root.dataset.edition = saved !== "auto" && names.includes(saved)
     ? saved : calendar[day] || calendar[day.slice(5)] || "classic";
   root.toggleAttribute("data-act", ${JSON.stringify(["winter", ...Object.keys(looks)])}.includes(edition));
   // Ask for the first picture of the table at once, and only for this season's.
   if (location.pathname === "/") {
-    const size = matchMedia("(max-width: " + (edition === "winter" ? 600 : 430) + "px)").matches ? "narrow" : "wide";
+    const size = !${JSON.stringify(Object.keys(looks))}.includes(edition) && matchMedia(edition === "winter" ? "${narrowOn("winter")}" : "${narrowOn()}").matches ? "narrow" : "wide";
     const first = "/table/" + (edition === "classic" ? "" : edition + "/") + size + "/flowforge.avif";
     root.style.setProperty("--first", 'url("' + first + '")');
     document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: first, fetchPriority: "high" }));

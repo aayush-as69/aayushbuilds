@@ -4,6 +4,7 @@ export const projects = [
   {
     name: "FlowForge",
     slug: "flowforge",
+    kinds: ["Solo", "AI", "Hackathon"],
     featured: true,
     context: "Solo build · Homingo Hackathon",
     result: {
@@ -36,6 +37,7 @@ export const projects = [
   {
     name: "AnnSetu",
     slug: "annsetu",
+    kinds: ["Team", "Hackathon"],
     featured: true,
     context: "Team STARTEND (team of four) · Backend and infrastructure · Winter Hacks",
     tagline: "Leftover food, delivered to shelters",
@@ -63,6 +65,7 @@ export const projects = [
   {
     name: "Handover",
     slug: "handover",
+    kinds: ["Solo", "AI", "Hackathon"],
     featured: true,
     context: "Solo build · CodeFrontier Hackathon (Round 2)",
     tagline: "Taking over a project, made easier",
@@ -89,6 +92,7 @@ export const projects = [
   {
     name: "BriefReady",
     slug: "briefready",
+    kinds: ["Solo", "Hackathon"],
     featured: true,
     context: "Solo build · CodeAstra Hackathon (final round)",
     tagline: "Messy messages, turned into clear briefs",
@@ -115,6 +119,7 @@ export const projects = [
   {
     name: "BrandGuard",
     slug: "brandguard",
+    kinds: ["Solo", "Hackathon"],
     featured: true,
     context: "Solo build · CodeTitan Hackathon (Round 2)",
     tagline: "Brand rules, checked before launch",
@@ -141,6 +146,7 @@ export const projects = [
   {
     name: "MaskChat",
     slug: "maskchat",
+    kinds: ["Team"],
     featured: true,
     context: "Team leader, team of four · College mini project",
     tagline: "Ask a senior, without saying who you are",
@@ -168,6 +174,7 @@ export const projects = [
   {
     name: "TerraSync",
     slug: "terrasync",
+    kinds: ["Team", "AI", "Hackathon"],
     context: "Team BitBenders (Backend Lead) · HackBase HackDays Ed. 2",
     tagline: "City problems, sent to the right team",
     about: "TerraSync lets people report problems in their city and sends each one to the right department. I led the backend for Team BitBenders.",
@@ -178,6 +185,12 @@ export const projects = [
       { title: "Check", text: "The app checks that suggestion, and a person takes over when it isn’t sure." },
       { title: "Follow up", text: "The citizen can follow the repair and confirm that it’s really fixed." },
     ],
+    build: {
+      team: true,
+      hardest: "AI can send a complaint to the wrong department, or take a private quarrel for a city problem. So everything it suggests is checked against the city’s real list of departments before anything happens.",
+      choice: "The AI only gives advice. When it isn’t sure, or isn’t available, the report is still saved and a person decides where it goes.",
+      outcome: "A complaint can be followed from the first report to a repair that the citizen confirms. All 28 automated tests pass on a real database.",
+    },
     learned: "An AI feature is only as reliable as the plain parts under it, like the database.",
     now: "It’s a working prototype that runs on your own computer. It isn’t online yet.",
     tech: ["Python", "Flask", "MySQL", "LLM APIs (Gemini)", "Docker"],
@@ -188,6 +201,7 @@ export const projects = [
   {
     name: "Mentiq",
     slug: "mentiq",
+    kinds: ["Solo"],
     context: "Independent project",
     tagline: "A private study app on your own computer",
     about: "Mentiq is a study app that remembers what you got wrong and picks what to practise next. It runs on your own computer, so your notes and results stay with you.",
@@ -198,6 +212,11 @@ export const projects = [
       { title: "Review", text: "The topics you find hard come back for another try." },
       { title: "Ask", text: "A built-in tutor can explain things, even without internet." },
     ],
+    build: {
+      hardest: "A slip and a real misunderstanding look the same from outside. Mentiq looks at the kind of mistake, goes back to an easier question, and only crosses a mistake off once the student has got it right later.",
+      choice: "Marking and planning follow fixed rules, not AI. So it works without the internet, and the same answers always get the same marks.",
+      outcome: "Everything runs without an account, and stays on the student’s own computer. All 78 automated tests pass.",
+    },
     learned: "Keeping the marking separate from the AI made the app useful even with no AI connected. The downside is that people have to install it before they can see it.",
     now: "It comes with 18 study packs, from Class 10 Physics to B.Tech subjects. You install it yourself, so there’s no online demo.",
     tech: ["Next.js", "React", "JavaScript", "Tailwind CSS", "PostgreSQL (PGlite)", "Drizzle ORM", "GitHub Actions"],
@@ -208,6 +227,7 @@ export const projects = [
   {
     name: "ExceptionPilot",
     slug: "exceptionpilot",
+    kinds: ["Solo", "AI"],
     context: "Independent project",
     tagline: "Invoices that don’t match, explained",
     about: "ExceptionPilot helps a finance team deal with invoices that don’t match the order. It shows what’s different and which company rule applies, and a second person approves the decision.",
@@ -218,6 +238,11 @@ export const projects = [
       { title: "Look up", text: "It finds the company rule that applies to the problem." },
       { title: "Decide", text: "One person suggests what to do and another approves it. Every step is recorded." },
     ],
+    build: {
+      hardest: "Nobody should be able to approve their own request, or use one approval twice. The app checks both every time, no matter which button was pressed.",
+      choice: "Fixed rules decide how risky an invoice is, and every reason is shown. The AI can only answer questions about the company’s rules, and has to show the rule it used.",
+      outcome: "You can follow an invoice from the first mismatch to a signed decision. So far only the security rules have automated tests, so I’d test the rest before anyone relied on it.",
+    },
     learned: "Matching invoices gets the attention, but the record of who decided what matters more. Next time I’d put a demo online first.",
     now: "It’s a working demo that you run yourself. It never pays anyone.",
     tech: ["Next.js", "React", "Node.js", "PostgreSQL", "Drizzle ORM", "RAG", "LLM APIs (Gemini, OpenAI)", "Docker"],
@@ -228,6 +253,7 @@ export const projects = [
   {
     name: "BharatCode Atlas",
     slug: "bharatcode-atlas",
+    kinds: ["Solo"],
     context: "Independent project",
     tagline: "294 hackathon projects in one place",
     about: "BharatCode Atlas is a searchable guide to 294 hackathon projects. You can compare them side by side and see what each one was really built with.",
@@ -238,6 +264,11 @@ export const projects = [
       { title: "Compare", text: "Put two to four projects side by side." },
       { title: "Keep track", text: "Mark what you want to study and what you’ve learned." },
     ],
+    build: {
+      hardest: "A project’s description often says more than its files do. So the app reads which tools each project really uses, and shows next to every claim where it found it.",
+      choice: "I keep the league’s published facts apart from my own scores, so nobody mistakes my scores for official ones.",
+      outcome: "All 294 projects can be searched, and up to four compared side by side. All 140 automated tests pass.",
+    },
     learned: "A project’s files say more than its description, so the app trusts the files first.",
     now: "You can run it on your own computer. The scores are my own, not the league’s official ones.",
     tech: ["Next.js", "React", "JavaScript", "Node.js", "GitHub API", "Playwright", "GitHub Actions", "Vercel"],
@@ -248,6 +279,7 @@ export const projects = [
   {
     name: "VoiceOps",
     slug: "voiceops",
+    kinds: ["Solo", "AI"],
     context: "Solo build, registered as Team BitBenders · Academic capstone",
     tagline: "Customer support by text or voice",
     about: "VoiceOps answers customer questions for a made-up online store, by text or voice. It answers from the store’s own documents, and checks who’s asking before it shares order details.",
@@ -258,6 +290,11 @@ export const projects = [
       { title: "Check", text: "For order details, it first checks the phone number or PIN code." },
       { title: "Answer", text: "It replies by text or voice, and says so when it doesn’t know." },
     ],
+    build: {
+      hardest: "The AI sounds sure even when it’s making things up. On its own it got 11 of 52 practice questions right. Now it has to find the answer in the store’s documents first.",
+      choice: "It says nothing about an order until the caller gives the last four digits of their phone number or their pincode.",
+      outcome: "With the documents it got all 52 right, though I had tuned it on those same questions. More than 110 automated tests pass.",
+    },
     learned: "A perfect score on practice questions doesn’t prove much, because I had tuned it on those same questions. Next time I’d keep some aside for a fair test.",
     now: "It was my college capstone, and you can run it on your own computer.",
     tech: ["Python", "FastAPI", "RAG", "LLM APIs", "Gnani.ai", "Vercel"],
@@ -268,6 +305,7 @@ export const projects = [
   {
     name: "Meetloop",
     slug: "meetloop",
+    kinds: ["Solo", "AI", "Hackathon"],
     context: "Hackathon prototype, built in four hours",
     tagline: "Meeting notes that turn into tasks",
     about: "Meetloop reads a meeting transcript, finds the decisions and tasks, and posts a task only after someone approves it. I built it in four hours at a hackathon.",
@@ -278,6 +316,11 @@ export const projects = [
       { title: "Check", text: "It warns you when a new decision clashes with an old one." },
       { title: "Post", text: "You approve a task, and it goes onto the project’s task list on GitHub." },
     ],
+    build: {
+      hardest: "People change their minds while they talk, as in “Friday, no wait, Thursday”. Meetloop keeps what was said last, and works out the real date from the day of the meeting.",
+      choice: "Every task needs a sentence from the meeting to back it up. If nobody said who does it or by when, it asks instead of guessing.",
+      outcome: "It still works when the AI doesn’t, with simpler rules. All 116 automated tests pass.",
+    },
     learned: "Building a simple version that works without AI saved the project. Next time I’d test everything together much earlier.",
     now: "It’s a working prototype that runs on your own computer.",
     tech: ["Python", "Flask", "SQLite", "LLM APIs (Gemini, Anthropic)", "GitHub API"],

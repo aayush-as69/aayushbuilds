@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useEdition } from "@/components/Editions";
 import SoundToggle from "@/components/SoundToggle";
 import { looks } from "@/data/looks";
 import { opened } from "@/lib/screens/opened";
-import { setSound } from "@/lib/sound";
+import { isMuted, listen, setSound } from "@/lib/sound";
 import styles from "./Laptop.module.css";
 
 // The picture of a project's laptop, with a screen that acts out what the project does in four steps, named by
@@ -25,6 +25,7 @@ export default function Laptop({ slug, name, titles, shuts = false, seasonal = f
   const winter = edition === "winter" && seasonal;
   const tile = !seasonal ? null : winter ? "#0f2444" : looks[edition]?.tile;
   const [melted, setMelted] = useState(() => thawed.has(slug));
+  const muted = useSyncExternalStore(listen, isMuted, () => false);
 
   useEffect(() => {
     let left = false;
@@ -49,8 +50,8 @@ export default function Laptop({ slug, name, titles, shuts = false, seasonal = f
   }, [winter, melted, slug]);
 
   async function press() {
-    // Sound has to be asked for within the tap itself.
-    if (!playing) setSound(true);
+    // Sound has to be asked for within the tap itself. Whoever has switched it off doesn't get it.
+    if (!playing && !muted) setSound(true);
     const laptop = await seat.current;
     if (playing) laptop?.stop(); else laptop?.play();
   }
@@ -66,7 +67,7 @@ export default function Laptop({ slug, name, titles, shuts = false, seasonal = f
         <span ref={lid} className={styles.lid} aria-hidden="true" />
       </div>
       <div className={styles.buttons}>
-        <button type="button" className={styles.play} aria-label={playing ? `Stop ${name}` : `Play ${name} with sound`} onClick={press}>
+        <button type="button" className={styles.play} aria-label={playing ? `Stop ${name}` : `Play ${name}${muted ? "" : " with sound"}`} onClick={press}>
           <svg viewBox="0 0 48 48" aria-hidden="true">
             <circle className={styles.track} cx="24" cy="24" r="21.5" />
             <circle className={styles.played} cx="24" cy="24" r="21.5" pathLength="1" />

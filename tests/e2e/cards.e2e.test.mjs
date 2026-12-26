@@ -93,7 +93,7 @@ async function rubyShare(page) {
 }
 
 for (const live of [false, true]) test(`Christmas puts ruby on the ${live ? "live" : "fallback"} deck and Classic takes it off`, async (t) => {
-  const options = { ...phone, look: "christmas", reducedMotion: "reduce" };
+  const options = { ...phone, viewport: { width: 390, height: 844 }, look: "christmas", reducedMotion: "reduce" };
   const page = live ? await openTable(t, options) : await open(t, "/", { ...options, before: noGraphics });
   if (!page) return;
   const region = collection(page);

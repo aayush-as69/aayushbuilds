@@ -1,5 +1,5 @@
-import WorkGrid from "@/components/WorkGrid";
 import Gallery from "@/components/projects/Gallery";
+import WorkList from "@/components/projects/WorkList";
 import { projects } from "@/data/projects";
 import { pageMetadata } from "@/lib/metadata";
 import styles from "./page.module.css";
@@ -21,7 +21,7 @@ export default function WorkPage() {
           </div>
           <Gallery projects={projects} />
         </header>
-        <div className={styles.grid}><WorkGrid projects={projects} as="h2" /></div>
+        <div className={styles.grid}><WorkList projects={projects.map(({ slug, name, tagline, steps, kinds, liveDemo }) => ({ slug, name, tagline, steps: steps.map(({ title }) => ({ title })), kinds: liveDemo ? [...kinds, "Live demo"] : kinds }))} /></div>
       </div>
     </main>
   );

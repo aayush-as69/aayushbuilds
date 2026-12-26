@@ -2,7 +2,9 @@ import Arrow from "@/components/Arrow";
 import Link from "next/link";
 import PrintResumeButton from "@/components/PrintResumeButton";
 import Seal from "@/components/Seal";
-import { education, entries, experience, interests, profile, resumeData, spokenLanguages } from "@/data/site";
+import Timeline from "@/components/Timeline";
+import { projects } from "@/data/projects";
+import { education, interests, profile, resumeData, spokenLanguages, year } from "@/data/site";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -11,14 +13,7 @@ export const metadata = pageMetadata({
   path: "/resume",
 });
 
-// "TerraSync — built the backend" reads better with the name picked out.
-function Point({ text }) {
-  const [name, ...rest] = text.split(" — ");
-  if (!rest.length) return text;
-  const detail = rest.join(" — ");
-  return <><strong>{name}.</strong> {detail[0].toUpperCase()}{detail.slice(1)}</>;
-}
-
+const tagline = (slug) => projects.find((project) => project.slug === slug).tagline;
 const bare = (address) => address.replace(/^https:\/\/(www\.)?/, "");
 
 export default function ResumePage() {
@@ -64,7 +59,9 @@ export default function ResumePage() {
                       <h4><Link href={`/projects/${project.slug}`}>{project.name}</Link></h4>
                       <p className="resume-period">{project.period}</p>
                     </div>
-                    <p>{project.summary}</p>
+                    {/* A phone gets one line, because the project's own page is a tap away. The PDF has the whole text. */}
+                    <p className="resume-long">{project.summary}</p>
+                    <p className="resume-short">{tagline(project.slug)}</p>
                     <ul className="resume-proof">{project.proof.map((fact) => <li key={fact}>{fact}</li>)}</ul>
                   </div>
                 </div>
@@ -129,25 +126,9 @@ export default function ResumePage() {
         </div>
       </article>
 
-      <section id="experience" className="split section no-print" aria-labelledby="experience-heading">
-        <h2 id="experience-heading">Experience</h2>
-        <ul className="repo-list">
-          {experience.map(({ org, role, points }) => (
-            <li key={org}><h3>{org}</h3><p><strong>{role}</strong></p><ul className="article-list">{points.map((point) => <li key={point}><Point text={point} /></li>)}</ul></li>
-          ))}
-        </ul>
-      </section>
-      <section id="entries" className="split section no-print" aria-labelledby="entries-heading">
-        <h2 id="entries-heading">Hackathons and coursework</h2>
-        <ul className="entry-list">
-          {entries.map(({ event, project, note, link }) => (
-            <li key={project}>
-              <span>{event}</span>
-              <a href={link}>{project} <Arrow direction={link.startsWith("/") ? "right" : "diagonal"} /></a>
-              <span>{note}</span>
-            </li>
-          ))}
-        </ul>
+      <section id="year" className="split section no-print" aria-labelledby="year-heading">
+        <h2 id="year-heading">2026, month by month</h2>
+        <Timeline items={year} />
       </section>
       </div>
     </main>

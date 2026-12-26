@@ -1,0 +1,19 @@
+.deck { order: -1; width: min(260px, 100%); margin: 40px 0 0 6px; }
+.card { display: block; width: 148px; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; perspective: 900px; transform: rotate(-4deg); cursor: pointer; }
+.card > span:first-child { display: block; height: 100%; }
+.card > [data-drawn] { animation: turn 460ms cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes turn { from { transform: rotateY(-86deg); } }
+.deck p { min-height: 4.4em; margin-top: 14px; color: var(--muted); line-height: 1.45; }
+.deck p a { margin-right: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .card { transition: transform 200ms ease; }
+  .card:hover { transform: rotate(-2deg) translateY(-3px); }
+}
+@media (min-width: 640px) {
+  .deck { order: 0; width: auto; margin: 0 14px 0 0; }
+  .card { width: 100%; transform: rotate(4deg); }
+  .deck p { margin: 26px 0 0; text-align: center; }
+}
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) { .card:hover { transform: rotate(2deg) translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .card > [data-drawn] { animation: none; } .card { transition: none; } }
+@media (scripting: none) { .card { pointer-events: none; } }

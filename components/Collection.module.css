@@ -1,5 +1,6 @@
-/* On a phone the live table belongs to this section. On wider screens it fills the whole green band. */
-.collection { --card: min(41vw, 178px); position: relative; min-width: 0; }
+/* On a phone the live table belongs to this section. On wider screens it fills the whole green band. A short phone gets
+   smaller cards, so that everything down to the words under them is there at first sight. */
+.collection { --card: min(41vw, 178px, max(116px, 35svh - 125px)); position: relative; min-width: 0; }
 
 /* The table drawn ahead of time by scripts/draw-pictures.mjs, which has these measures too: from the middle of the front
    card it reaches 3.1 cards to the left, 3.4 to the right, 1 up and 1.8 down, or 1.22 to each side on a phone. */
@@ -10,8 +11,8 @@
 }
 .pictures picture + picture img { animation: appear 360ms ease backwards; }
 @keyframes appear { from { opacity: 0; } }
-/* The backup for older browsers is the wide picture, so on a phone this keeps only the part around the front card. */
-@media (max-width: 430px) {
+/* The backup for older browsers is the wide picture, so on a tall phone this keeps only the part around the front card. */
+@media (max-width: 430px) and (max-aspect-ratio: 465/1000) {
   .pictures img, :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
     left: calc(50% - var(--card) * 1.22); width: calc(var(--card) * 2.44); object-fit: cover; object-position: 46.3% 0;
   }
@@ -68,7 +69,7 @@
 :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before {
   content: ""; background: url("/table/christmas/wide/flowforge.avif") 0 0 / 100% 100% no-repeat;
 }
-@media (max-width: 430px) {
+@media (max-width: 430px) and (max-aspect-ratio: 465/1000) {
   :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before { background-image: url("/table/christmas/narrow/flowforge.avif"); }
 }
 
@@ -105,17 +106,11 @@
 @media (min-width: 1000px) {
   :global(html[data-act]:not([data-edition="winter"])) .pictures img, :global(html[data-act]:not([data-edition="winter"])) .pictures:not([data-look])::before { mask-image: linear-gradient(#000 var(--clear, 68%), transparent), linear-gradient(90deg, transparent 15%, #000 29%); mask-composite: intersect; }
 }
-/* On a phone these pictures reach 1.57 cards to each side, which is the whole width of the screen. */
-@media (max-width: 430px) {
-  :global(html[data-act]:not([data-edition="winter"])) .pictures img, :global(html[data-act]:not([data-edition="winter"])) .pictures:not([data-look])::before {
-    left: calc(50% - var(--card) * 1.57); width: calc(var(--card) * 3.14); object-position: 45.5% 0;
-  }
-}
 
 :global(html[data-edition="winter"]) .caption { --plate: #0b1a33e0; }
 /* In winter the globe stands higher than the cards, and its pictures reach further up: 2 cards from the middle of the
    front one, or 1.9 on a phone, where they also reach 1.79 to each side, which is the whole width of the screen. */
-:global(html[data-edition="winter"]) .collection { --card: min(28vw, 172px, 25svh); padding-top: calc(1.03 * var(--card)); }
+:global(html[data-edition="winter"]) .collection { --card: min(28vw, 172px, max(84px, 29svh - 124px)); padding-top: calc(1.03 * var(--card)); }
 :global(html[data-edition="winter"]) .pictures img { translate: var(--tremble, 0) 0; }
 :global(html[data-edition="winter"]) .pictures img { top: calc(var(--card) * -1.12); height: calc(var(--card) * 3.8); mask-image: linear-gradient(#000 74%, transparent); }
 /* Until the page knows the season, the first picture comes from here, so that the other one is never seen. */
@@ -129,6 +124,7 @@
   :global(html[data-edition="winter"]) .collection { padding-top: calc(.88 * var(--card)); }
   :global(html[data-edition="winter"]) .pictures img, :global(html[data-edition="winter"]) .pictures:not([data-winter])::before {
     top: calc(var(--card) * -1.02); left: calc(50% - var(--card) * 1.79); width: calc(var(--card) * 3.58); height: calc(var(--card) * 3.7); object-fit: cover; object-position: 46.3% 0;
+    mask-image: linear-gradient(#000 74%, transparent), linear-gradient(90deg, transparent, #000 5% 95%, transparent); mask-composite: intersect;
   }
   :global(html[data-edition="winter"]) .pictures:not([data-winter])::before { background-image: url("/table/winter/narrow/flowforge.avif"); }
 }

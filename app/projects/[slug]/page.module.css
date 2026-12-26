@@ -11,6 +11,7 @@
 .lead { grid-area: lead; }
 .lead > p { max-width: 38ch; font-size: clamp(1.08rem, 2.1vw, 1.45rem); line-height: 1.38; letter-spacing: -.018em; text-wrap: pretty; }
 .actions { margin-top: 16px; }
+.lead > .wait { max-width: 46ch; margin-top: 12px; color: var(--muted); font-size: 1rem; line-height: 1.45; letter-spacing: 0; }
 .result { grid-area: result; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 18px; align-items: center; padding-top: 18px; border-top: 1px solid var(--line); }
 .result p { max-width: 52ch; line-height: 1.45; text-wrap: pretty; }
 .result strong { display: block; font-size: 1.3rem; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }

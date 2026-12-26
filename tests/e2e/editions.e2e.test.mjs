@@ -147,8 +147,8 @@ test("a look stays behind on the homepage when someone goes on to another page",
   assert.deepEqual(page.errors, []);
 });
 
-test("the buttons and the words under the cards are there at first sight", async (t) => {
-  const page = await open(t, "/", { reducedMotion: "reduce" });
+for (const reducedMotion of ["reduce", "no-preference"]) test(`the buttons and the words under the cards are there at first sight, with motion: ${reducedMotion}`, async (t) => {
+  const page = await open(t, "/", { reducedMotion });
   const ends = (locator) => locator.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
   const next = page.getByRole("button", { name: "Next project" }), words = page.locator("[data-view] [aria-live]");
   await page.evaluate(() => document.fonts.ready);
@@ -163,6 +163,12 @@ test("the buttons and the words under the cards are there at first sight", async
   for (const key of everyLook) {
     await choose(page, key);
     assert.ok(await ends(next) <= 844, `The arrows end at ${await ends(next)} in ${key}`);
+  }
+  // A short phone: every look, down to the last word.
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const key of everyLook) {
+    await choose(page, key);
+    assert.ok(await ends(words) <= 740, `The words end at ${await ends(words)} on 360×740 in ${key}`);
   }
 });
 
@@ -289,5 +295,42 @@ for (const live of [true, false]) test(`the button of each look plays ${live ? "
   assert.ok(!(await page.getByRole("button", { name: Object.values(looks).at(-1).act }).isVisible()));
   await choose(page, "classic");
   assert.equal(await page.locator("[data-behind], [data-scene], [data-near]").count(), 0);
+  assert.deepEqual(page.errors, []);
+});
+
+test("whoever turns the table during the countdown keeps the project they chose", async (t) => {
+  const page = await open(t, "/");
+  await choose(page, "new-year");
+  await page.waitForFunction(() => document.querySelector("[data-behind]").width > 300, null, { timeout: 30000 });
+  const shown = () => page.locator("[data-view] [aria-live] a").innerText();
+  await page.getByRole("button", { name: "Strike midnight" }).click();
+  await page.waitForFunction(() => document.querySelector("[data-view] [aria-live] a").textContent !== "FlowForge", null, { timeout: 15000 });
+  await page.getByRole("button", { name: "Previous project" }).click();
+  const chosen = await shown();
+  await page.waitForTimeout(2600);
+  assert.equal(await shown(), chosen);
+  assert.deepEqual(page.errors, []);
+});
+
+test("a shared link opens a look and a project without changing what the visitor had chosen", async (t) => {
+  const page = await open(t, "/?edition=holi&project=handover", { look: "eid" });
+  await page.getByRole("region", { name: "Project cards" }).getByRole("link", { name: "Handover" }).waitFor();
+  assert.equal(await edition(page), "holi");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ab:edition")), "eid");
+
+  // The menu says when each look comes, and copies such a link for the one on show.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator('[aria-haspopup="dialog"]').click();
+  assert.match(await page.locator('[data-option="republic-day"]').innerText(), /26 Jan/);
+  await page.getByRole("button", { name: "Share the Holi look" }).click();
+  await page.getByRole("button", { name: "Link copied" }).waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/\?edition=holi&project=handover$/);
+
+  // Choosing another one ends the visit to the shared one.
+  await page.locator('[data-option="monsoon"]').click();
+  assert.equal(await edition(page), "monsoon");
+  assert.equal(new URL(page.url()).search, "");
+  await page.visit("/?edition=nonsense");
+  assert.equal(await edition(page), "monsoon");
   assert.deepEqual(page.errors, []);
 });

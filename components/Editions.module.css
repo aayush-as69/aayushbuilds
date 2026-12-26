@@ -16,10 +16,12 @@
 }
 .trigger svg { width: 19px; height: 19px; }
 .trigger span { display: none; }
-@media (min-width: 800px) {
-  .trigger { gap: 8px; width: auto; padding-inline: 13px; }
+/* The smallest phones only have room for the star. */
+@media (min-width: 345px) {
+  .trigger { gap: 6px; width: auto; padding-inline: 10px 12px; }
   .trigger span { display: inline; font-weight: 550; font-size: .91rem; }
 }
+@media (min-width: 800px) { .trigger { gap: 8px; padding-inline: 13px; } }
 .trigger { position: relative; }
 .trigger::after { content: ""; position: absolute; inset: -4px; border-radius: 28px; }
 .trigger:hover, .close:hover { border-color: currentColor; }
@@ -71,6 +73,7 @@
   font-size: .85rem;
 }
 .choices strong { font-weight: 600; text-align: left; line-height: 1.24; }
+.choices small { display: block; margin-top: 2px; color: #ffe9b8d9; font-weight: 450; font-size: .82rem; letter-spacing: 0; }
 .today { margin: auto 15px auto 0; text-align: left; color: #f1d79d; font-size: .82rem; line-height: 1.24; }
 .mini { display: block; width: 42px; height: 42px; }
 .art { display: block; height: 100%; background: var(--art) no-repeat center / contain; }
@@ -90,17 +93,22 @@
 /* On a phone all twelve only fit when each picture stands beside its name. */
 @media (max-width: 619px) {
   .choices { gap: 8px; }
-  .choices button { grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 9px; min-height: 58px; padding: 8px 10px; }
+  .choices button { grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 8px; min-height: 56px; padding: 7px 10px; }
   .choices [data-option="auto"] { grid-template-columns: 1fr; gap: 5px; min-height: 66px; padding-inline: 12px; }
-  .mini { width: 34px; height: 34px; }
+  .mini { width: 32px; height: 32px; }
+  .choices small { font-size: .79rem; }
 }
 @media (min-width: 620px) {
   .dialog { width: 620px; }
   .choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+.share {
+  display: block; margin-top: 14px; padding: 9px 2px; border: 0; background: transparent; color: var(--accent);
+  font-size: 1rem; font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer;
+}
 .snow {
   display: flex; width: 100%; justify-content: space-between; align-items: center;
-  margin-top: 12px; padding: 12px 2px 2px; border: 0; border-top: 1px solid var(--line);
+  margin-top: 6px; padding: 12px 2px 2px; border: 0; border-top: 1px solid var(--line);
   background: transparent; color: var(--ink); font-size: 1rem; cursor: pointer;
 }
 .snow::after {

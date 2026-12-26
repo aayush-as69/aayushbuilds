@@ -5,6 +5,7 @@ import Engraving from "@/components/Engraving";
 import Laptop from "@/components/Laptop";
 import Seal from "@/components/Seal";
 import Neighbours from "@/components/projects/Neighbours";
+import WakeDemo from "@/components/projects/WakeDemo";
 import { numeral } from "@/data/cards";
 import { projects } from "@/data/projects";
 import { profile, siteUrl } from "@/data/site";
@@ -39,6 +40,9 @@ function Header({ project: { slug, name, about, github, liveDemo, context, tech,
           {liveDemo && <a className="button" href={liveDemo} aria-label={`${name} live demo`}>Live demo <Arrow /></a>}
           <a className={liveDemo ? "text-link" : "button"} href={github} aria-label={`${name} on GitHub`}>GitHub <Arrow /></a>
         </div>
+        {liveDemo?.includes(".onrender.com") && (
+          <p className={styles.wait}>The demo can take a minute to wake up. <a href="#walkthrough">See how it works</a> while you wait.<WakeDemo url={liveDemo} /></p>
+        )}
       </div>
       {result && (
         <div className={styles.result}>
@@ -80,7 +84,7 @@ export default async function ProjectPage({ params }) {
       <article className={styles.article}>
         <div className="shell"><Header project={project} /></div>
 
-        <div className={styles.picture}>
+        <div className={styles.picture} id="walkthrough">
           <Laptop slug={slug} name={name} titles={steps.map(({ title }) => title)} style={{ viewTransitionName: "project-picture" }}>
             {/* Phones get the small one unless their screen is very sharp. */}
             <img
@@ -109,16 +113,14 @@ export default async function ProjectPage({ params }) {
             </ol>
           </section>
 
-          {build && (
-            <section aria-labelledby="build-heading">
-              <h2 id="build-heading">How {build.team ? "we" : "I"} built it</h2>
-              <div className={styles.build}>
-                <div><h3>The hardest part</h3><p>{build.hardest}</p></div>
-                <div><h3>The choice {build.team ? "we" : "I"} made</h3><p>{build.choice}</p></div>
-                <div><h3>How it turned out</h3><p>{build.outcome}</p></div>
-              </div>
-            </section>
-          )}
+          <section aria-labelledby="build-heading">
+            <h2 id="build-heading">How {build.team ? "we" : "I"} built it</h2>
+            <div className={styles.build}>
+              <div><h3>The hardest part</h3><p>{build.hardest}</p></div>
+              <div><h3>The choice {build.team ? "we" : "I"} made</h3><p>{build.choice}</p></div>
+              <div><h3>How it turned out</h3><p>{build.outcome}</p></div>
+            </div>
+          </section>
 
           <section className="split copy" aria-labelledby="learned-heading">
             <h2 id="learned-heading">What I learned</h2>

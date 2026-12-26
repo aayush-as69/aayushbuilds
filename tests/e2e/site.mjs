@@ -46,6 +46,8 @@ export function visitSite(port) {
     t.after(() => context.close());
     await context.addInitScript((key) => { try { localStorage.getItem("ab:edition") ?? localStorage.setItem("ab:edition", key); } catch { /* No storage on this page */ } }, look);
     if (before) await context.addInitScript(before);
+    // The real demos aren't woken by the tests.
+    await context.route(/onrender\.com/, (request) => request.abort());
     const page = await context.newPage();
     page.errors = [];
     page.on("pageerror", (error) => page.errors.push(error.message));

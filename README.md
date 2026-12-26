@@ -28,7 +28,7 @@
 
 ## Overview
 
-AayushBuilds is a statically rendered Next.js site. The homepage opens with every project as a card on a 3D table that you can turn, followed by the six main ones, a short About and my email address. Each project has a page written for people who don’t code: what it is, the problem, how it works in four steps, what I learned and where it is now. The six main ones also say how they were built: the hardest part, the choice I made and how it turned out, with results that can be checked. The code itself is explained in each project’s own repository. A résumé page mirrors the downloadable single-page PDF and has a print layout.
+AayushBuilds is a statically rendered Next.js site. The homepage opens with every project as a card on a 3D table that you can turn, followed by the six main ones, a short About and my email address. Each project has a page written for people who don’t code: what it is, the problem, how it works in four steps, how it was built, what I learned and where it is now. How it was built is the hardest part, the choice I made and how it turned out, with results that can be checked. The code itself is explained in each project’s own repository. A résumé page mirrors the downloadable single-page PDF and has a print layout.
 
 All content is plain JavaScript data in `data/`, so updating the site means editing data files rather than components.
 
@@ -36,11 +36,13 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 
 - **A 3D card table** on the homepage, with my name engraved round it. Turn it by dragging, swiping, picking a card or using the arrow buttons. It is drawn with a small hand-written WebGL2 renderer that shades everything with engraved lines, like the card artwork, and it loads after the page is ready. Until then, and wherever a browser can’t do 3D or JavaScript is off, there is a picture of the same table in exactly the same place, drawn ahead of time by the same renderer.
 - **Laptops that come alive.** Every project sits on a brass laptop with my AS mark on its lid. The laptops open as you scroll to them, then take turns acting out what the project does: one short scene for each of the four steps on its page, drawn on a canvas that is laid onto the tilted screen. Opening a project carries its card or its laptop across to the new page where the browser supports it.
-- **Sound** that is made in the browser with the Web Audio API, so there is nothing to download: typing, stamps, bells, a scooter, and a tick as the card table turns. It is off until someone presses a play button or a sound switch, at the top or beside the laptop that is playing. The switch is remembered.
+- **Sound** that is made in the browser with the Web Audio API, so there is nothing to download: typing, stamps, bells, a scooter, and a tick as the card table turns. It is off until someone presses a play button or a sound switch, at the top or beside the laptop that is playing. The switch is remembered, and once someone has turned the sound off, the play buttons leave it off.
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
-- **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
-- **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
-- **Seasonal editions.** The homepage table has ten looks for special days besides its own, from Republic Day to Christmas. In winter it becomes a mechanical snow globe you can shake, at New Year a clock that strikes midnight, and in the monsoon it stands in the rain. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
+- **Work page** at `/projects`: all twelve projects as laptops or as a short list, with filters for solo, team, AI, hackathon and live demo. Both choices are kept in the address (`/projects?show=ai&as=list`), so they can be shared. Beside the heading are drifting previews of the landing pages (they pause on hover, on focus and with a button).
+- **Résumé** page with a PDF download and a print button, and the year as a line of brass below it. The PDF is made from the page, and its links open the live site. On phones the projects are cut down to one line each.
+- **Live demos that wake up early.** Demos on Render’s free plan sleep when nobody uses them. A project’s page wakes its demo as soon as it opens, and points to the walkthrough for whoever is still waiting.
+- **A page for wrong addresses** with a card to draw: it picks a project at random.
+- **Seasonal editions.** The homepage table has ten looks for special days besides its own, from Republic Day to Christmas. In winter it becomes a mechanical snow globe you can shake, at New Year a clock that strikes midnight, and in the monsoon it stands in the rain. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically. The menu says when each look turns on by itself, and shares the one that is showing together with the card in front (`/?edition=monsoon&project=annsetu`). A shared look lasts for that visit and changes nobody’s own choice.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all using the address the site is served at. Every page has its own preview picture.
 - **Accessibility**: skip link, keyboard-reachable controls, a live region for the card table, reduced-motion support, and axe-core checks in the browser test suite.
@@ -66,9 +68,9 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 | Route | Content |
 | --- | --- |
 | `/` | Introduction with the card table, six main projects, about and contact |
-| `/projects` | Every project, with drifting previews |
+| `/projects` | Every project, with filters, a short list and drifting previews |
 | `/projects/[slug]` | One project in plain words, with its links and previous/next navigation; unknown slugs return 404 |
-| `/resume` | Résumé with PDF download and print layout |
+| `/resume` | Résumé with PDF download and print layout, and 2026 month by month |
 | `/sitemap.xml`, `/robots.txt` | Generated from `app/sitemap.js` and `app/robots.js` |
 
 ## Getting started
@@ -106,8 +108,8 @@ cp .env.example .env.local
 
 | What | Where |
 | --- | --- |
-| Projects (description, steps, how it was built, results, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places) |
-| Profile, education, experience, hackathon entries, résumé data and the skills shown on the homepage | `data/site.js` |
+| Projects (description, steps, how it was built, results, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places; `kinds` are what the filters on the Work page look for) |
+| Profile, education, résumé data, the year month by month and the skills shown on the homepage | `data/site.js` |
 | Seasonal dates, looks and artwork | `data/editions.js`, `data/looks.js`, `lib/clockwork/looks/`, `app/looks/` and `public/editions/` |
 | Homepage copy | `app/page.js` |
 | Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
@@ -155,7 +157,7 @@ The Christmas Ruby Deck has red enamel on both sides of every card, with gold en
 
 ### New Year: midnight clockwork
 
-Black enamel and champagne gold, with a big clock behind the cards that shows the time in India. The twelve cards are its hours. In the last twelve seconds of December 31 the table goes once around, each card lights up as it comes forward, and at midnight the whole table glows and throws sparks. “Strike midnight” plays the same thing faster on any day. The 2026 recap links to three projects.
+Black enamel and champagne gold, with a big clock behind the cards that shows the time in India. The twelve cards are its hours. In the last twelve seconds of December 31 the table goes once around, each card lights up as it comes forward, and at midnight the whole table glows and throws sparks. Whoever turns the table themselves in the meantime keeps the card they chose, while the lights and midnight go on. “Strike midnight” plays the same thing faster on any day. The 2026 recap links to three projects.
 
 ### How a look is made
 
@@ -164,7 +166,7 @@ Every season but Christmas and winter is made of the same few files:
 - `data/looks.js` has the words and the picture of its button, and the colour behind the laptops further down.
 - `lib/clockwork/looks/<name>.js` has the colours and patterns of the table, as pieces of GLSL that `look()` in `lib/clockwork/shaders.js` puts together, and `live()` for everything that moves. The table is only drawn again while something on it changes. Whatever moves all the time is drawn on two flat canvases behind and in front of it (`lib/clockwork/air.js`).
 - `app/looks/<name>.css` has the colours of the top of the page and whatever stands around the table.
-- Browsers without 3D get see-through pictures of the table with the same movement around them (`lib/clockwork/flat.js`). Draw them again after changing a card or the look: `node scripts/draw-pictures.mjs new-year`.
+- Browsers without 3D get see-through pictures of the table with the same movement around them (`lib/clockwork/flat.js`). One set does for every screen size. Draw them again after changing a card or the look: `node scripts/draw-pictures.mjs new-year`.
 - `tests/unit/looks.test.mjs` checks that a look has all of this, that it comes to rest after its button was pressed, and that nothing in it moves for people who asked for less motion.
 
 ### Winter: the frozen clockwork
@@ -231,7 +233,8 @@ aayushbuilds/
 ├── components/
 │   ├── Collection.jsx          # the card table on the homepage: its picture, and the live 3D one
 │   ├── Laptop.jsx              # a project’s laptop, with its screen and play button
-│   ├── projects/               # gallery, previous/next links
+│   ├── Timeline.jsx            # the year on the résumé page
+│   ├── projects/               # gallery, filters and list, previous/next links
 │   └── ...                     # Navbar, Footer, WorkGrid, SocialImage, ...
 ├── lib/
 │   ├── clockwork/              # the 3D table and laptops: maths, shapes, shaders, renderer and movement
@@ -240,7 +243,7 @@ aayushbuilds/
 ├── data/
 │   ├── cards.js                # card numerals
 │   ├── projects.js             # every project, in plain words
-│   └── site.js                 # profile, education, experience, résumé data
+│   └── site.js                 # profile, education, résumé data, the year
 ├── assets/                     # card artwork and fonts for the preview pictures
 ├── public/                     # fonts, project screenshots, card artwork, résumé PDF
 ├── scripts/

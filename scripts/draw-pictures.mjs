@@ -22,8 +22,6 @@ const TABLE = {
   wide: { card: 222, sides: [3.1, 3.4, 1, 1.8], detail: 1.35 },
   narrow: { card: 172, sides: [1.22, 1.22, 1, 1.8], detail: 2 },
 };
-// The looks with a button of their own have smaller cards on a phone, so there is more of the table to see.
-const LOOK = { wide: TABLE.wide, narrow: { card: 132, sides: [1.57, 1.57, 1, 1.8], detail: 2.2 } };
 // In winter the globe reaches higher, and there is sky around it instead of plain green.
 const WINTER = {
   wide: { card: 190, sides: [3.1, 3.4, 2, 1.8], detail: 1.35, room: 8.2 },
@@ -252,7 +250,8 @@ if (asked("winter")) {
 for (const look of Object.keys(looks).filter(asked)) {
   await page.evaluate(layLook, { name: profile.name, cards: all, look });
   for (const [front, { slug }] of projects.entries()) {
-    for (const [folder, measures] of Object.entries(LOOK)) {
+    // Their cards are small on a phone, so the wide picture does for every screen.
+    for (const [folder, measures] of [["wide", TABLE.wide]]) {
       const drawn = sharp(Buffer.from(await page.evaluate((put) => window.drawLook(put), { front, ...measures }), "base64"));
       // Hardly any browser needs both the picture and the older kind of file, so those can be smaller.
       await saveBoth(`public/table/${look}/${folder}`, slug, drawn, [40, 54, 1300]);

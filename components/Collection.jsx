@@ -8,7 +8,7 @@ import SeasonalArt, { Crystal, NewYear } from "@/components/SeasonalArt";
 import ShakeGlobe from "@/components/Winter";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
-import { numeral } from "@/data/cards";
+import { narrowOn, numeral } from "@/data/cards";
 import { looks } from "@/data/looks";
 import { learn, play } from "@/lib/sound";
 import { useStill } from "@/lib/still";
@@ -17,6 +17,7 @@ import styles from "./Collection.module.css";
 // These outlive the component, so coming back from a project finds the table where it was left.
 let lastActive = 0;
 let greeted = false;
+let arrived = false;
 
 // The project cards on their table. Everyone gets a picture of it first, and it stays where a browser can't do
 // better. Where it can, the same table is then drawn live in exactly the same place, and can be turned by hand.
@@ -43,6 +44,14 @@ export default function Collection({ cards, signature }) {
   const current = cards[active];
 
   useEffect(() => { falling.current = snowing; }, [snowing]);
+
+  // A shared link can ask for one of the projects.
+  useEffect(() => {
+    if (arrived) return;
+    arrived = true;
+    const asked = new URLSearchParams(location.search).get("project"), index = cards.findIndex(({ slug }) => slug === asked);
+    if (index > 0) setActive(index);
+  }, [cards]);
 
   useEffect(() => {
     if (active !== lastActive) {
@@ -97,7 +106,9 @@ export default function Collection({ cards, signature }) {
       if (!winter) return { card: size, fade: wide.matches ? [Math.min(0.24, 190 / box.width), 0, 0.1, 0.34] : [0, 0, 0.05, 0.36], quiet: beside?.quiet };
       // The glass takes up the room there is, which the 3D scene wants in its own units.
       const free = Math.min(middle - beside.right, document.documentElement.clientWidth - middle - 10);
-      return { card: size, fade: [wide.matches ? Math.min(0.16, 140 / box.width) : 0, 0, 0, 0.3], room: (free / card.width - 0.045) / 0.2254, quiet: beside.quiet };
+      // On a short phone it stops growing before it gets to the buttons above it.
+      const across = Math.min(free / card.width, wide.matches ? 9 : 1.72);
+      return { card: size, fade: [wide.matches ? Math.min(0.16, 140 / box.width) : 0, 0, 0, 0.3], room: (across - 0.045) / 0.2254, quiet: beside.quiet };
     }
 
     // Lets a look turn the table by itself.
@@ -161,7 +172,11 @@ export default function Collection({ cards, signature }) {
     };
   }, [cards, signature, winter, look, kind, still]);
 
-  const turn = (steps) => setActive((active + steps + cards.length) % cards.length);
+  // By hand, which a look that turns the table by itself gives way to.
+  function turn(steps) {
+    (stage.current ?? flat.current)?.steered();
+    setActive((active + steps + cards.length) % cards.length);
+  }
 
   // The picture can be turned as well, by a swipe or by a click beside the front card. The live table does this itself.
   const swiping = {
@@ -197,7 +212,7 @@ export default function Collection({ cards, signature }) {
           const { slug } = cards[index];
           return (
             <picture key={folder + slug}>
-              <source type="image/avif" media={`(max-width: ${winter ? 600 : 430}px)`} srcSet={`${folder}narrow/${slug}.avif`} />
+              {!look && <source type="image/avif" media={narrowOn(edition)} srcSet={`${folder}narrow/${slug}.avif`} />}
               <source type="image/avif" srcSet={`${folder}wide/${slug}.avif`} />
               {/* Lazy, so that a picture hidden by the season is never fetched. The layout asks for the right one early. */}
               <img src={`${folder}wide/${slug}.webp`} alt="" loading="lazy" fetchPriority="high" />

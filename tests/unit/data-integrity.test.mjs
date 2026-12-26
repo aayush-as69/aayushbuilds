@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { projects } from "../../data/projects.js";
-import { profile, experience, entries, resumeData } from "../../data/site.js";
+import { profile, resumeData, year } from "../../data/site.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -60,14 +60,14 @@ test("résumé project links lead to a project page", () => {
   }
 });
 
-test("profile, experience and entries are well-formed", () => {
+test("the profile and the timeline are well-formed", () => {
   assert.equal(profile.email, "aayush669.as@gmail.com");
   assert.ok(profile.github.startsWith("https://github.com/"));
   assert.ok(profile.linkedin.startsWith("https://www.linkedin.com/"));
-  assert.ok(experience.length >= 3);
-  assert.ok(entries.length >= 6);
-  for (const { event, project, note, link } of entries) {
-    assert.ok(event && project && note, `Incomplete entry for ${project}`);
+  const months = ["October", "November", "December"];
+  assert.deepEqual([...new Set(year.map(({ month }) => month))], months, "Oldest month first");
+  for (const { event, name, note, link } of year) {
+    assert.ok(event && name && note, `Incomplete entry for ${name}`);
     const slug = link.match(/^\/projects\/([\w-]+)$/)?.[1];
     assert.ok(slug ? projects.some((item) => item.slug === slug) : link.startsWith("https://github.com/"), `Broken link: ${link}`);
   }

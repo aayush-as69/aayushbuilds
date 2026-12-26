@@ -138,7 +138,7 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 .text-link { padding: 0; border: 0; background: transparent; color: var(--accent); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; }
 .arrow { display: inline-block; flex: none; width: .9em; height: .9em; vertical-align: -.06em; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
-@media (scripting: none) { .needs-script { display: none; } }
+@media (scripting: none) { .needs-script { display: none !important; } }
 
 .section { padding-block: var(--section-space); }
 .section + .section { border-top: 1px solid var(--line); }
@@ -166,21 +166,6 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 .footer-inner ul { display: flex; flex-wrap: wrap; gap: 0 22px; list-style: none; }
 .footer-inner a { display: inline-flex; align-items: center; min-height: 44px; }
 
-.repo-list { list-style: none; }
-.repo-list li { padding-bottom: 15px; }
-.repo-list > li + li { padding-top: 17px; border-top: 1px solid var(--line); }
-.repo-list h3 { font-size: 1.18rem; font-weight: 600; }
-.repo-list p { margin-top: 7px; color: var(--muted); }
-.repo-list .article-list { color: var(--muted); }
-.repo-list .article-list strong { color: var(--ink); font-weight: 600; }
-.entry-list { list-style: none; }
-.entry-list li { display: grid; gap: 0 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.entry-list li:first-child { padding-top: 0; }
-.entry-list a { width: fit-content; font-weight: 600; text-decoration: none; }
-.entry-list a:hover { text-decoration: underline; }
-.entry-list span:last-child { color: var(--muted); font-size: .95rem; }
-@media (min-width: 640px) { .entry-list li { grid-template-columns: 1.2fr 1fr; } .entry-list span:last-child { grid-column: 1 / -1; } }
-.repo-list .article-list li { padding-bottom: 0; }
 
 .article-list { margin-top: 12px; padding-left: 1.18em; color: var(--muted); }
 .article-list li + li { margin-top: 5px; }
@@ -220,6 +205,9 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 
 .resume-project { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
 .resume-project img { width: 48px; height: 48px; border: 1px solid var(--gold); border-radius: 9px; }
+/* On a phone the page would be nine screens long with every description on it. */
+.resume-short { display: none; }
+@media screen and (max-width: 640px) { .resume-long { display: none; } .resume-short { display: block; } .resume-proof { font-size: .87rem; column-gap: 12px; } }
 .resume-proof { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 3px; color: var(--accent); font-weight: 600; list-style: none; }
 .resume-proof li::before {
   content: ""; display: inline-block; width: .72em; height: .72em; margin-right: .4em; background: var(--gold);

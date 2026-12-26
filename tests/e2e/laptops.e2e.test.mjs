@@ -68,9 +68,20 @@ test("sound comes only when someone asks for it, and stop means stop", async (t)
   await page.waitForTimeout(1500);
   assert.equal(await playing(page).count(), 0, "Nothing starts again by itself");
 
-  await page.getByRole("button", { name: "Play AnnSetu with sound" }).click();
+  // Whoever switched the sound off doesn't get it back by playing a laptop.
+  await page.getByRole("button", { name: "Play AnnSetu", exact: true }).click();
   await playing(page).waitFor();
-  await page.waitForFunction((count) => window.sounds > count, before);
+  await page.waitForTimeout(1200);
+  assert.equal(await sounds(), before, "It plays without sound");
+  await top.getByRole("button", { name: "Turn sound on" }).waitFor();
+
+  // Everyone else gets it with their tap.
+  await page.evaluate(() => localStorage.removeItem("ab:sound"));
+  await page.reload();
+  await laptop.scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "Stop AnnSetu" }).click();
+  await page.getByRole("button", { name: "Play AnnSetu with sound" }).click();
+  await until(page, () => window.sounds > 0);
 
   // Only a switch is remembered for the next visit.
   await page.reload();

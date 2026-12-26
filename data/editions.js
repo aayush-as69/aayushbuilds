@@ -45,6 +45,21 @@ export function editionAt(now, choice = "auto") {
   return calendar[date] ?? calendar[date.slice(5)] ?? "classic";
 }
 
+// When each look comes next, such as "27–30 Dec". One that is on today counts from its first day.
+export function seasonsAfter(now) {
+  const found = {}, today = indiaDate(now), say = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  let first = null, name = null;
+  for (let i = -14; i < 366; i += 1) {
+    const at = now + i * DAY, date = indiaDate(at), after = indiaDate(at + DAY);
+    if (editionAt(at) !== name) [first, name] = [date, editionAt(at)];
+    if (editionAt(at + DAY) === name || date < today || found[name]) continue;
+    const [from, to] = [say(first), say(date)];
+    found[name] = first === date ? to : from.split(" ")[1] === to.split(" ")[1] ? `${from.split(" ")[0]}–${to}` : `${from} – ${to}`;
+    if (after > indiaDate(now + 365 * DAY)) break;
+  }
+  return { ...found, auto: null, classic: "Other days", eid: found.eid ?? "By the moon" };
+}
+
 export function clockAt(now) {
   const date = new Date(now + IST);
   const seconds = date.getUTCSeconds();
