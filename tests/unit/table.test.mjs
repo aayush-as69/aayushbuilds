@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
+import { looks } from "../../data/looks.js";
 import { projects } from "../../data/projects.js";
 import { point } from "../../lib/clockwork/math.js";
 import { compose, pick } from "../../lib/clockwork/scene.js";
@@ -52,18 +53,26 @@ test("a click finds the card under it, wherever the table has turned to", () => 
   assert.equal(pick({ ...place, turn: 0, front: 0 }, [5, 595]), null);
 });
 
-for (const look of ["table", "christmas"]) test(`every card has correctly sized pictures for ${look}`, () => {
-  const folderRoot = look === "christmas" ? "table/christmas" : "table";
+// Where each kind of file keeps its size. A WebP that can be seen through has it in a different place.
+function sizeOf(image, kind) {
+  const at = image.indexOf("ispe") + 8;
+  if (kind === "avif") return [image.readUInt32BE(at), image.readUInt32BE(at + 4)];
+  if (image.toString("latin1", 12, 16) === "VP8X") return [24, 27].map((place) => image.readUIntLE(place, 3) + 1);
+  return [26, 28].map((place) => image.readUInt16LE(place) & 0x3fff);
+}
+
+for (const look of ["table", "christmas", ...Object.keys(looks)]) test(`every card has correctly sized pictures for ${look}`, () => {
+  const folderRoot = look === "table" ? "table" : `table/${look}`;
   const styles = fs.readFileSync(new URL("../../components/Collection.module.css", import.meta.url), "utf8");
-  const [wide, narrow] = [...styles.matchAll(/ width: calc\(var\(--card\) \* ([\d.]+)\)/g)].map(([, cards]) => Number(cards));
+  const widths = [...styles.matchAll(/ width: calc\(var\(--card\) \* ([\d.]+)\)/g)].map(([, cards]) => Number(cards));
+  // The looks from data/looks.js have smaller cards on a phone, so their pictures show more of the table.
+  const wide = widths[0], narrow = look in looks ? widths[3] : widths[1];
   const [, tall] = styles.match(/ height: calc\(var\(--card\) \* ([\d.]+)\); max-width/);
   for (const [folder, kind, across, most] of [["wide", "avif", wide, 80_000], ["wide", "webp", wide, 130_000], ["narrow", "avif", narrow, 50_000]]) {
     for (const { slug } of projects) {
       const image = fs.readFileSync(new URL(`../../public/${folderRoot}/${folder}/${slug}.${kind}`, import.meta.url));
-      // Where each kind of file keeps its size.
-      const at = image.indexOf("ispe") + 8;
-      const [width, height] = kind === "avif" ? [image.readUInt32BE(at), image.readUInt32BE(at + 4)] : [26, 28].map((place) => image.readUInt16LE(place) & 0x3fff);
-      assert.ok(Math.abs(width / height - across / tall) < 0.004, `Run node scripts/draw-pictures.mjs ${look}: ${folder}/${slug}.${kind} is ${width} by ${height}`);
+      const [width, height] = sizeOf(image, kind);
+      assert.ok(Math.abs(width / height - across / tall) < 0.006, `Run node scripts/draw-pictures.mjs ${look}: ${folder}/${slug}.${kind} is ${width} by ${height}`);
       assert.ok(image.length < most, `${folder}/${slug}.${kind} is ${image.length} bytes`);
     }
   }

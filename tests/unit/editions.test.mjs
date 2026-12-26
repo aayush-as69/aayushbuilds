@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { choiceOf, clockAt, editionAt, untilMidnight } from "../../data/editions.js";
+import { choiceOf, clockAt, editionAt, labels, untilMidnight } from "../../data/editions.js";
 
 const ist = (date, time = "00:00:00") => Date.parse(`${date}T${time}+05:30`);
 
@@ -30,7 +30,7 @@ test("manual editions and Classic win over the calendar, invalid data falls back
     assert.equal(choiceOf(value), "auto");
     assert.equal(editionAt(christmas, value), "christmas");
   }
-  for (const pick of ["classic", "diwali", "holi", "new-year", "winter"]) assert.equal(editionAt(christmas, pick), pick);
+  for (const pick of Object.keys(labels).filter((name) => name !== "auto")) assert.equal(editionAt(christmas, pick), pick);
 });
 
 test("countdown, hands and the next refresh agree across New Year", () => {
@@ -39,6 +39,7 @@ test("countdown, hands and the next refresh agree across New Year", () => {
   assert.equal(untilMidnight(midnight), 86_400_000);
   assert.equal(clockAt(midnight - 86_400_000).countdown, "24:00:00");
   assert.equal(clockAt(midnight - 1).countdown, "00:00:01");
-  assert.deepEqual(clockAt(midnight), { year: 2027, hour: 0, minute: 0, time: "00:00", countdown: null });
+  assert.deepEqual(clockAt(midnight), { year: 2027, hour: 0, minute: 0, time: "00:00", countdown: null, fresh: true });
+  assert.equal(clockAt(ist("2027-01-03", "00:00:00")).fresh, false);
   assert.equal(clockAt(ist("2027-01-02", "15:30:00")).hour, 105);
 });

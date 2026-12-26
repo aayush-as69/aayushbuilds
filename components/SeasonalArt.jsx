@@ -10,11 +10,8 @@ import styles from "./SeasonalArt.module.css";
 
 const series = (n, draw) => Array.from({ length: n }, (_, i) => draw(i));
 
-// Remap the green enamel in both the static picture and the moving table.
-const enamel = { "new-year": [0.1, -0.3, 1.1], winter: [0.03, -0.32, 0.98], diwali: [1.6, -0.8, 0.6], holi: [-0.2, 0.65, 1.25] };
-export function Enamel({ edition }) {
-  return <EnamelFilter id="enamel" tint={enamel[edition]} />;
-}
+// Remaps the green enamel in both the static picture and the moving table.
+const enamel = { diwali: [1.6, -0.8, 0.6], holi: [-0.2, 0.65, 1.25] };
 
 // The weather runs independently of the table, even when a new card comes forward.
 export function Snowfall() {
@@ -118,25 +115,6 @@ function Diwali() {
   );
 }
 
-function Fireworks() {
-  return (
-    <svg className={styles.scene} viewBox="0 0 1948 839">
-      {[-1, 1].map((side) => (
-        <g key={side} className={styles.flare}>
-          <g transform={`translate(${929 + side * 473} 280) scale(${side} 1)`}>
-            {series(9, (i) => (
-              <g key={i} transform={`rotate(${i * 7 - 24})`}>
-                <path d="M0 0 Q12 -99 78 -138" pathLength="1" stroke="#f2c37b" strokeWidth="1.7" fill="none" />
-                <circle cx="78" cy="-138" r={i % 2 ? 3 : 5} fill="#fff2b9" />
-              </g>
-            ))}
-          </g>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 function YearInReview() {
   const dialog = useRef(null);
   return (
@@ -159,20 +137,17 @@ function YearInReview() {
   );
 }
 
-// Drive both faces with one timer, aligned to the next second on Dec 31 and to the next minute otherwise.
-export function NewYear({ active }) {
+// The time in India under the cards, on the last day of the year how long there is to go, and after that a wish.
+export function NewYear() {
   const [now, setNow] = useState(Date.now);
   const current = clockAt(now);
   useEffect(() => {
-    let timer, year = clockAt(Date.now()).year;
+    let timer;
     function sync() {
       clearTimeout(timer);
       if (document.hidden) return;
-      const time = Date.now(), clock = clockAt(time);
-      if (clock.year > year) play("bell");
-      year = clock.year;
+      const time = Date.now(), cadence = clockAt(time).countdown ? 1000 : 60000;
       setNow(time);
-      const cadence = clock.countdown ? 1000 : 60000;
       timer = setTimeout(sync, cadence - time % cadence + 10);
     }
     sync();
@@ -180,30 +155,18 @@ export function NewYear({ active }) {
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", sync); };
   }, []);
   return (
-    <>
-      <div className={styles.sky}>
-        <div className={styles.dial} aria-hidden="true">
-          <svg viewBox="0 0 200 200">
-            <path transform={`rotate(${current.hour} 100 100)`} d="M100 105L94 92L100 51L106 92Z" fill="#ffdc8d" />
-            <path transform={`rotate(${current.minute} 100 100)`} d="M100 110L96 92L100 30L104 92Z" fill="#fff0b4" />
-            <circle cx="100" cy="100" r="7" fill="#ac752f" stroke="#ffe2a3" strokeWidth="3" />
-          </svg>
-        </div>
-        <div className={styles.stage} aria-hidden="true"><Fireworks key={`${active}-${current.year}`} /></div>
-      </div>
-      <div className={styles.time}>
-        {current.countdown ? <span>{current.countdown} to midnight IST</span> : <span>{current.time} IST</span>}
-        <YearInReview />
-      </div>
-    </>
+    <div className={styles.time}>
+      <span>{current.countdown ? `${current.countdown} to midnight IST` : current.fresh ? "Happy New Year" : `${current.time} IST`}</span>
+      <YearInReview />
+    </div>
   );
 }
 
 export default function SeasonalArt({ edition, active }) {
-  if (edition === "classic" || edition === "winter") return null;
+  if (edition !== "christmas" && !enamel[edition]) return null;
   return (
     <div className={styles.space} aria-hidden="true">
-      {enamel[edition] && <Enamel edition={edition} />}
+      {enamel[edition] && <EnamelFilter id="enamel" tint={enamel[edition]} />}
       <div className={styles.stage} key={active}>
         {edition === "christmas" && <Christmas />}
         {edition === "diwali" && <Diwali />}

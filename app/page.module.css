@@ -19,6 +19,8 @@
 .result { position: relative; z-index: 1; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 16px; align-items: center; }
 .result p { max-width: 44ch; color: var(--muted); line-height: 1.42; text-wrap: pretty; }
 .result strong { color: var(--ink); font-weight: 600; }
+/* The medal takes on the colour of the season. */
+:global(html[data-act]) .result svg circle:first-of-type { fill: var(--medal, color-mix(in srgb, var(--paper) 84%, var(--accent))); stroke: var(--paper); }
 
 /* Close to the band above, so the first pictures show without scrolling. */
 .work { padding-top: clamp(38px, 4.4vw, 62px); }
@@ -40,5 +42,5 @@
   .result p { max-width: 34ch; }
 }
 @media (min-width: 1000px) {
-  :global(html:is([data-edition="new-year"], [data-edition="winter"])) .words { align-self: center; }
+  :global(html[data-act]) .words { align-self: center; }
 }

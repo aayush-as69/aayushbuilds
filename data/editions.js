@@ -45,13 +45,14 @@ export function clockAt(now) {
   const seconds = date.getUTCSeconds();
   const minutes = date.getUTCMinutes() + seconds / 60;
   const hours = date.getUTCHours() + minutes / 60;
-  const countdown = date.getUTCMonth() === 11 && date.getUTCDate() === 31;
+  const month = date.getUTCMonth(), day = date.getUTCDate(), countdown = month === 11 && day === 31;
   const remaining = Math.ceil(untilMidnight(now) / 1000);
   const digits = (n) => String(n).padStart(2, "0");
   return {
     hour: (hours % 12) * 30, minute: minutes * 6,
     time: date.toISOString().slice(11, 16),
     year: date.getUTCFullYear(),
+    fresh: month === 0 && day < 3, // the first two days of the year
     countdown: countdown ? [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60].map(digits).join(":") : null,
   };
 }

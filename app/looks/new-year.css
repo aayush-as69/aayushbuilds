@@ -1,0 +1,13 @@
+/* New Year: obsidian and champagne. The big clock and the sparks are drawn by lib/clockwork/looks/new-year.js. */
+html[data-edition="new-year"] body:has(.band) :is(.band, .site-header, .site-footer) {
+  color-scheme: dark;
+  --paper: #0d0c0a; --ink: #f7f0e1; --muted: #beb4a0; --line: #40372a; --accent: #ead09a; --button-ink: #1a140b;
+}
+html[data-edition="new-year"] .band { background: #0d0c0a radial-gradient(ellipse 92% 46% at 50% 62%, #33271780, #0d0c0a00) no-repeat; }
+html[data-edition="new-year"] body:has(.band) .site-footer { background: var(--paper); color: var(--ink); }
+/* Room for the clock above the cards. */
+html[data-edition="new-year"] .band [data-view] { --card: min(32vw, 160px); padding-top: calc(.6 * var(--card)); }
+@media (min-width: 1000px) {
+  html[data-edition="new-year"] .band { background-image: radial-gradient(ellipse 46% 66% at 72% 46%, #3a2c1999, #0d0c0a00); }
+  html[data-edition="new-year"] .band [data-view] { --card: clamp(120px, min(15.4vw, 34.8svh - 83px), 222px); padding-top: calc(.7 * var(--card)); }
+}

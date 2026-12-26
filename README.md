@@ -40,7 +40,7 @@ All content is plain JavaScript data in `data/`, so updating the site means edit
 - **A page for every project** in `data/projects.js`, statically generated at `/projects/[slug]`. A unit test keeps the writing short and free of technical terms.
 - **Work page** at `/projects`: all twelve projects in a grid, beside drifting previews of their landing pages (they pause on hover, on focus and with a button).
 - **Résumé** page with a PDF download and a print button. The PDF is made from the page, and its links open the live site.
-- **Seasonal editions.** The homepage table has five looks, for Christmas, winter, New Year, Holi and Diwali. In winter it becomes a mechanical snow globe you can shake. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
+- **Seasonal editions.** The homepage table has five looks, for Christmas, winter, New Year, Holi and Diwali. In winter it becomes a mechanical snow globe you can shake, and at New Year a clock that strikes midnight. Use the star beside the sound switch to choose one, return to Classic or follow the calendar automatically.
 - **Light and dark themes**: light by default, the toggle remembers the choice in `localStorage`, applied before first paint to avoid a flash.
 - **SEO and link previews**: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph/Twitter metadata and Person JSON-LD, all using the address the site is served at. Every page has its own preview picture.
 - **Accessibility**: skip link, keyboard-reachable controls, a live region for the card table, reduced-motion support, and axe-core checks in the browser test suite.
@@ -108,7 +108,7 @@ cp .env.example .env.local
 | --- | --- |
 | Projects (description, steps, how it was built, results, what I learned, links, screenshots) | `data/projects.js` (`featured: true` puts one in the homepage grid; the card table has twelve places) |
 | Profile, education, experience, hackathon entries, résumé data and the skills shown on the homepage | `data/site.js` |
-| Seasonal dates and artwork | `data/editions.js`, `public/editions/` and `components/SeasonalArt.jsx` |
+| Seasonal dates, looks and artwork | `data/editions.js`, `data/looks.js`, `lib/clockwork/looks/`, `app/looks/` and `public/editions/` |
 | Homepage copy | `app/page.js` |
 | Card artwork | `public/cards/<slug>.webp` (350×350), with JPEG copies for share images in `assets/cards/`; `back.svg` is the back of every card |
 | Project screenshots | `public/projects/`; the script below makes the small copies and the ones on laptops from these |
@@ -119,7 +119,7 @@ cp .env.example .env.local
 After changing a screenshot, a card, the mark or a project’s name, make the pictures that depend on it again:
 
 ```bash
-node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table christmas winter resume preview flowforge
+node scripts/draw-pictures.mjs                 # everything, or name what changed: opening table christmas winter new-year resume preview flowforge
 ```
 
 After changing résumé content, rebuild and regenerate the single-page PDF:
@@ -137,7 +137,19 @@ Automatic uses Indian Standard Time, even for visitors abroad. Christmas runs De
 
 The Christmas Ruby Deck has red enamel on both sides of every card, with gold engravings on an evergreen table. The live table and its static pictures share the same faceted glass. Run `node scripts/draw-pictures.mjs christmas` to refresh just the Christmas pictures. Three layers of snow drift across the introduction and pause offscreen. Turn off **Animate snowfall** in Editions to keep the cards and stop the snow. The browser remembers that setting. Reduced motion keeps the ornaments still.
 
-The New Year clock shows Indian time and counts down on December 31. Its hands reset at midnight and the gold sparks play again. The 2026 recap links to three projects. The existing sound switch controls all chimes.
+### New Year: midnight clockwork
+
+Black enamel and champagne gold, with a big clock behind the cards that shows the time in India. The twelve cards are its hours. In the last twelve seconds of December 31 they light up one after another, and at midnight the whole table glows and throws a few sparks. “Strike midnight” plays the same thing faster on any day. The 2026 recap links to three projects.
+
+### How a look is made
+
+New Year has a file of its own, and so can every other season:
+
+- `data/looks.js` has the words and the picture of its button, and the colour behind the laptops further down.
+- `lib/clockwork/looks/<name>.js` has the colours and patterns of the table, as pieces of GLSL that `look()` in `lib/clockwork/shaders.js` puts together, and `live()` for everything that moves. The table is only drawn again while something on it changes. Whatever moves all the time is drawn on two flat canvases behind and in front of it (`lib/clockwork/air.js`).
+- `app/looks/<name>.css` has the colours of the top of the page and whatever stands around the table.
+- Browsers without 3D get see-through pictures of the table with the same movement around them (`lib/clockwork/flat.js`). Draw them again after changing a card or the look: `node scripts/draw-pictures.mjs new-year`.
+- `tests/unit/looks.test.mjs` checks that a look has all of this, that it comes to rest after its button was pressed, and that nothing in it moves for people who asked for less motion.
 
 ### Winter: the frozen clockwork
 

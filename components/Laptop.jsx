@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useEdition } from "@/components/Editions";
 import SoundToggle from "@/components/SoundToggle";
+import { looks } from "@/data/looks";
 import { opened } from "@/lib/screens/opened";
 import { setSound } from "@/lib/sound";
 import styles from "./Laptop.module.css";
 
 // The picture of a project's laptop, with a screen that acts out what the project does in four steps, named by
 // `titles`. The picture itself comes in as `children`, so it is there before and without any of this. With `shuts`,
-// the laptop is shut until someone reaches it. A `seasonal` one stands in the blue of the night in winter, and has
-// frost on its screen that melts once the laptop is open.
+// the laptop is shut until someone reaches it. A `seasonal` one stands in the season's colour. In winter that is the blue of
+// the night, and there is frost on its screen that melts once the laptop is open.
 const thawed = new Set();
 
 export default function Laptop({ slug, name, titles, shuts = false, seasonal = false, children, ...rest }) {
@@ -20,7 +21,9 @@ export default function Laptop({ slug, name, titles, shuts = false, seasonal = f
   const seat = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [arrivesShut] = useState(() => shuts && !opened.has(slug));
-  const winter = useEdition().edition === "winter" && seasonal;
+  const { edition } = useEdition();
+  const winter = edition === "winter" && seasonal;
+  const tile = !seasonal ? null : winter ? "#0f2444" : looks[edition]?.tile;
   const [melted, setMelted] = useState(() => thawed.has(slug));
 
   useEffect(() => {
@@ -53,11 +56,11 @@ export default function Laptop({ slug, name, titles, shuts = false, seasonal = f
   }
 
   return (
-    <div {...rest} ref={root} className={styles.laptop} data-picture={slug} data-winter={winter || undefined} data-lid={arrivesShut ? "shut" : undefined}>
+    <div {...rest} ref={root} className={styles.laptop} data-picture={slug} data-tinted={tile ? "" : undefined} style={tile ? { "--tile": tile } : undefined} data-lid={arrivesShut ? "shut" : undefined}>
       <div className={styles.scene}>
         {children}
-        {/* The blue is laid over everything but the screen, which keeps its own colours. */}
-        {winter && <span className={styles.shot} style={{ backgroundImage: `url("/laptops/small/${slug}.webp")` }} aria-hidden="true" />}
+        {/* The colour is laid over everything but the screen, which keeps its own. */}
+        {tile && <span className={styles.shot} style={{ backgroundImage: `url("/laptops/small/${slug}.webp")` }} aria-hidden="true" />}
         <canvas ref={canvas} className={styles.screen} aria-hidden="true" />
         {winter && <span className={styles.frost} data-melted={melted || undefined} aria-hidden="true" />}
         <span ref={lid} className={styles.lid} aria-hidden="true" />

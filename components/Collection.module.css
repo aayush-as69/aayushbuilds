@@ -72,15 +72,45 @@
   :global(html[data-edition="christmas"]) .pictures:not([data-christmas])::before { background-image: url("/table/christmas/narrow/flowforge.avif"); }
 }
 
+/* Some looks have a button of their own, between the arrows right under the table. The words come after those. */
+:global(html[data-act]) .surface { height: calc(2.17 * var(--card) - 6px); }
+:global(html[data-act]) .caption { --plate: color-mix(in srgb, var(--paper) 88%, transparent); gap: 5px 10px; }
+:global(html[data-act]) .caption p { grid-column: 1 / -1; min-height: 3.2em; }
+/* So that every line fits on the smallest phones, and nothing below moves when the card changes. */
+:global(html[data-act]) .caption span { font-size: clamp(.88rem, 4.4vw, 1.0625rem); }
+@media (min-width: 1000px) {
+  /* Low screens get a smaller table, so that everything down to the words under it is there at first sight. */
+  :global(html[data-act]) .collection { --card: clamp(128px, min(15.4vw, 40svh - 88px), 222px); }
+  :global(html[data-act]) .caption { max-width: 430px; }
+}
+/* Whoever asked for less motion doesn't get the button, so the words are between the arrows as usual. */
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-act]) .surface { height: calc(2.26 * var(--card) + 6px); }
+  :global(html[data-act]) .caption p { grid-area: 1 / 2; min-height: 4.2em; }
+  :global(html[data-act]) .caption .arrow:last-of-type { grid-area: 1 / 3; }
+}
+
+/* What is in front of the table in one of those looks. */
+.over { position: absolute; z-index: 0; top: -14px; left: calc(-1 * var(--gutter)); width: calc(100% + 2 * var(--gutter)); height: calc(100% + 40px); pointer-events: none; }
+@media (min-width: 1000px) { .over { top: 0; right: 0; left: auto; width: min(67%, 50% + 218px); height: 100%; } }
+
+/* Until the page knows which look it is, its first picture comes from here, so that the green one is never seen. */
+:global(html[data-act]:not([data-edition="winter"])) .pictures:not([data-look]) picture { display: none; }
+:global(html[data-act]:not([data-edition="winter"])) .pictures:not([data-look])::before {
+  content: ""; position: absolute; top: calc(var(--card) * -.12); left: calc(50% - var(--card) * 3.1); width: calc(var(--card) * 6.5); height: calc(var(--card) * 2.8);
+  background: var(--first) 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(transparent, #000 9%, #000 68%, transparent);
+}
+/* On a phone these pictures reach 1.57 cards to each side, which is the whole width of the screen. */
+@media (max-width: 430px) {
+  :global(html[data-act]:not([data-edition="winter"])) .pictures img, :global(html[data-act]:not([data-edition="winter"])) .pictures:not([data-look])::before {
+    left: calc(50% - var(--card) * 1.57); width: calc(var(--card) * 3.14); object-position: 45.5% 0;
+  }
+}
+
+:global(html[data-edition="winter"]) .caption { --plate: #0b1a33e0; }
 /* In winter the globe stands higher than the cards, and its pictures reach further up: 2 cards from the middle of the
    front one, or 1.9 on a phone, where they also reach 1.79 to each side, which is the whole width of the screen. */
 :global(html[data-edition="winter"]) .collection { --card: min(28vw, 172px, 25svh); padding-top: calc(1.03 * var(--card)); }
-/* The buttons are right under the table, with the one that shakes it between them, and the words come after. */
-:global(html[data-edition="winter"]) .surface { height: calc(2.17 * var(--card) - 6px); }
-:global(html[data-edition="winter"]) .caption { --plate: #0b1a33e0; gap: 5px 10px; }
-:global(html[data-edition="winter"]) .caption p { grid-column: 1 / -1; min-height: 3.2em; }
-/* So that every line fits on the smallest phones, and nothing below moves when the card changes. */
-:global(html[data-edition="winter"]) .caption span { font-size: clamp(.88rem, 4.4vw, 1.0625rem); }
 :global(html[data-edition="winter"]) .pictures img { translate: var(--tremble, 0) 0; }
 :global(html[data-edition="winter"]) .pictures img { top: calc(var(--card) * -1.12); height: calc(var(--card) * 3.8); mask-image: linear-gradient(#000 74%, transparent); }
 /* Until the page knows the season, the first picture comes from here, so that the other one is never seen. */
@@ -100,15 +130,8 @@
 @media (min-width: 1000px) {
   /* Low screens get a smaller table, so that everything down to the words under it is there at first sight. */
   :global(html[data-edition="winter"]) .collection { --card: clamp(112px, min(12.2vw, 31.8svh - 70px), 188px); padding-top: calc(.96 * var(--card)); }
-  :global(html[data-edition="winter"]) .caption { max-width: 430px; }
   :global(html[data-edition="winter"]) .pictures img, :global(html[data-edition="winter"]) .pictures:not([data-winter])::before { mask-image: linear-gradient(#000 74%, transparent), linear-gradient(90deg, transparent 6%, #000 17%); mask-composite: intersect; }
 }
 /* The snow can be seen through the canvas that is only there to measure with. */
 :global(html[data-edition="winter"]) .collection[data-view="table"] .canvas { opacity: 0; }
-:global(html[data-edition="new-year"]) .collection { padding-top: calc(.33 * var(--card)); }
-:global(html:is([data-edition="new-year"],[data-edition="holi"],[data-edition="diwali"])) .collection :is(.pictures img,.canvas) {
-  filter: url("#enamel");
-}
-@media (min-width: 1000px) {
-  :global(html[data-edition="new-year"]) .collection { --card: clamp(170px, 14vw, 205px); }
-}
+:global(html:is([data-edition="holi"], [data-edition="diwali"])) .collection :is(.pictures img, .canvas) { filter: url("#enamel"); }

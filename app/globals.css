@@ -277,9 +277,6 @@ main[id] { scroll-margin-top: 120px; outline: 0; }
 }
 
 /* Keep the rest of the site and the visitor's light/dark preference independent of the table. */
-:root[data-edition="new-year"] :is(.band, body:has(.band) .site-header) {
-  --paper: #0d192f; --line: #38435a; --muted: #c2c9d8; --accent: #f0cf91; --button-ink: #101a2e;
-}
 :root[data-edition="diwali"] :is(.band, body:has(.band) .site-header) {
   --paper: #2b0f25; --line: #613445; --muted: #d7bfbf; --accent: #ffc473; --button-ink: #321326;
 }

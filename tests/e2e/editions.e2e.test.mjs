@@ -1,11 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { labels } from "../../data/editions.js";
+import { looks } from "../../data/looks.js";
 import { contrast, visitSite, violations, pageWidth, setTheme } from "./site.mjs";
 
 const { open } = visitSite(3194);
 const launcher = (page) => page.getByRole("button", { name: /^Seasonal editions,/ });
 const dialog = (page) => page.getByRole("dialog");
 const edition = (page) => page.locator("html").getAttribute("data-edition");
+const everyLook = Object.keys(labels).filter((key) => key !== "auto");
+const withButton = ["winter", ...Object.keys(looks)];
 
 async function choose(page, key) {
   await launcher(page).click();
@@ -88,7 +92,7 @@ test("automatic follows IST across midnight and manual Classic survives a date c
   assert.equal(await edition(page), "new-year");
   await page.getByText("00:00:03 to midnight IST").waitFor();
   await page.clock.setFixedTime(new Date("2026-12-31T18:30:00Z"));
-  await page.getByText("00:00 IST", { exact: true }).waitFor();
+  await page.getByText("Happy New Year", { exact: true }).waitFor();
   await page.getByRole("button", { name: "2026 in review" }).click();
   assert.equal(await dialog(page).getByRole("link").count(), 3);
   assert.deepEqual(await violations(page), []);
@@ -109,7 +113,7 @@ test("all editions fit without WebGL, accept card turns and respect reduced moti
   const cards = page.getByRole("region", { name: "Project cards" });
   for (const width of [1440, 390, 320, 560, 820, 1024]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const key of ["christmas", "winter", "diwali", "holi", "new-year", "classic"]) {
+    for (const key of [...everyLook.filter((each) => each !== "classic"), "classic"]) {
       await choose(page, key);
       assert.equal(await edition(page), key);
       await page.evaluate(() => document.fonts.ready);
@@ -128,7 +132,7 @@ test("all editions fit without WebGL, accept card turns and respect reduced moti
 
 test("a look stays behind on the homepage when someone goes on to another page", async (t) => {
   const page = await open(t, "/", { reducedMotion: "reduce" });
-  for (const key of ["christmas", "winter", "new-year", "diwali", "holi"]) for (const theme of ["light", "dark"]) {
+  for (const key of everyLook) for (const theme of ["light", "dark"]) {
     await choose(page, key);
     await setTheme(page, theme);
     for (const [go, there] of [[() => page.locator('.site-footer a[href="/resume"]').click(), "**/resume"], [() => page.locator("#work li a").first().click(), "**/projects/flowforge"]]) {
@@ -147,30 +151,32 @@ test("the buttons and the words under the cards are there at first sight", async
   const page = await open(t, "/", { reducedMotion: "reduce" });
   const ends = (locator) => locator.evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
   const next = page.getByRole("button", { name: "Next project" }), words = page.locator("[data-view] [aria-live]");
-  await choose(page, "winter");
   await page.evaluate(() => document.fonts.ready);
-  for (const [width, height] of [[390, 844], [412, 915], [1024, 640], [1280, 720], [1366, 650], [1440, 900], [1920, 1000]]) {
-    await page.setViewportSize({ width, height });
-    assert.ok(await ends(words) <= height, `The words end at ${await ends(words)} on ${width}×${height}`);
+  for (const key of withButton) {
+    await choose(page, key);
+    for (const [width, height] of [[390, 844], [412, 915], [1024, 640], [1280, 720], [1366, 650], [1440, 900], [1920, 1000]]) {
+      await page.setViewportSize({ width, height });
+      assert.ok(await ends(words) <= height, `The words end at ${await ends(words)} on ${width}×${height} in ${key}`);
+    }
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const key of ["classic", "christmas", "diwali", "holi"]) {
+  for (const key of everyLook) {
     await choose(page, key);
     assert.ok(await ends(next) <= 844, `The arrows end at ${await ends(next)} in ${key}`);
   }
 });
 
-test("nothing that can be pressed in winter disappears under the pointer", async (t) => {
+test("nothing that can be pressed disappears under the pointer", async (t) => {
   const page = await open(t, "/", { reducedMotion: "reduce" });
-  await choose(page, "winter");
-  for (const theme of ["light", "dark"]) {
+  for (const key of withButton) for (const theme of ["light", "dark"]) {
+    await choose(page, key);
     await setTheme(page, theme);
     for (const button of await page.locator("main button:visible, main .button, main .text-link").all()) {
       await button.scrollIntoViewIfNeeded();
-      assert.ok(await contrast(button) >= 4.5, `${await button.innerText()} at rest in ${theme}`);
+      assert.ok(await contrast(button) >= 4.5, `${await button.innerText()} at rest in ${key}, ${theme}`);
       await button.hover();
       await page.waitForTimeout(60);
-      assert.ok(await contrast(button) >= 4.5, `${await button.getAttribute("aria-label") ?? await button.innerText()} under the pointer in ${theme}`);
+      assert.ok(await contrast(button) >= 4.5, `${await button.getAttribute("aria-label") ?? await button.innerText()} under the pointer in ${key}, ${theme}`);
     }
   }
 });
@@ -248,5 +254,40 @@ test("the live snow globe thaws the front card, turns, survives a shake and give
   assert.equal(await page.locator("[data-air]").count(), 0);
   await page.locator('[data-view="table"]').waitFor({ timeout: 60000 });
   assert.ok(await cards.getByRole("link", { name: "AnnSetu" }).isVisible());
+  assert.deepEqual(page.errors, []);
+});
+
+// Where a browser can't draw the table, `live` is false and the look moves around a picture of it.
+for (const live of [true, false]) test(`the button of each look plays ${live ? "on the live table" : "around the picture of the table"}`, async (t) => {
+  const page = await open(t, "/", { viewport: { width: 1280, height: 800 }, before: live ? () => {
+    // The software drawing used in tests is turned down by the site itself, so that is hidden from it here.
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function get(type, options) { return getContext.call(this, type, { ...options, failIfMajorPerformanceCaveat: false }); };
+    const { getExtension } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getExtension = function get(name) { return name === "WEBGL_debug_renderer_info" ? null : getExtension.call(this, name); };
+  } : () => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function get(type, ...rest) { return type === "webgl2" ? null : getContext.call(this, type, ...rest); };
+  } });
+  const cards = page.getByRole("region", { name: "Project cards" });
+  for (const [key, { act }] of Object.entries(looks)) {
+    await choose(page, key);
+    await page.locator(`[data-look="${key}"]`).waitFor({ state: "attached" });
+    if (live) await page.locator('[data-view="table"]').waitFor({ timeout: 60000 });
+    // Its canvas is the size of the page once something has been drawn on it.
+    await page.waitForFunction(() => document.querySelector("[data-behind]").width > 300, null, { timeout: 30000 });
+    await page.getByRole("button", { name: act }).click();
+    await page.waitForTimeout(400);
+    // The cards can still be turned by hand while it plays.
+    const shown = () => cards.locator("[aria-live] a").innerText(), before = await shown();
+    await page.getByRole("button", { name: "Next project" }).click();
+    assert.notEqual(await shown(), before);
+    assert.equal(await cards.getAttribute("data-view"), live ? "table" : "picture", key);
+    assert.deepEqual(await violations(page), [], key);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.ok(!(await page.getByRole("button", { name: Object.values(looks).at(-1).act }).isVisible()));
+  await choose(page, "classic");
+  assert.equal(await page.locator("[data-behind], [data-scene], [data-near]").count(), 0);
   assert.deepEqual(page.errors, []);
 });

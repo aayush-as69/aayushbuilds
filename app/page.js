@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import Collection from "@/components/Collection";
+import { LookScene } from "@/components/Look";
 import { Snowfall } from "@/components/SeasonalArt";
 import { WinterSky } from "@/components/Winter";
 import CopyEmail from "@/components/CopyEmail";
@@ -10,6 +11,7 @@ import { featured, projects } from "@/data/projects";
 import { education, profile, resumeData, siteUrl } from "@/data/site";
 import styles from "./page.module.css";
 import "./winter.css";
+import "./looks/new-year.css";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -35,6 +37,7 @@ export default function Home() {
       <section className={`band ${styles.intro}`} aria-labelledby="intro-heading">
         <Snowfall />
         <WinterSky />
+        <LookScene />
         <div className={`shell ${styles.inner}`}>
           <div className={styles.words}>
             <h1 id="intro-heading"><span>Hi, I’m Aayush.</span> <span>I build software for things that get lost between people.</span></h1>

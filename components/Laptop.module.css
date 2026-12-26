@@ -17,10 +17,10 @@
 .screen { visibility: hidden; position: absolute; top: 0; left: 0; width: 720px; height: 450px; transform-origin: 0 0; }
 .laptop[data-playing] .screen { visibility: visible; }
 
-/* In winter. The corners are those in lib/screens/place.js. */
+/* In the colour of the season. The corners are those in lib/screens/place.js. */
 @property --melt { syntax: "<percentage>"; inherits: false; initial-value: -24%; }
-.laptop[data-winter] { --knob: #0a1a34e6; background: #0f2444; }
-.laptop[data-winter] .scene > img, .laptop[data-winter] .lid { filter: url("#enamel"); }
+.laptop[data-tinted] { --knob: color-mix(in srgb, var(--tile) 70%, #000000d9); background: var(--tile); }
+.laptop[data-tinted] .scene > img, .laptop[data-tinted] .lid { filter: url("#enamel"); }
 .shot { position: absolute; inset: 0; background-size: 100% 100%; clip-path: polygon(32.68% 10.98%, 85.37% 13.41%, 82.73% 71.04%, 30.05% 64.12%); }
 .frost {
   position: absolute; top: 10.98%; left: 30.05%; width: 55.32%; height: 60.06%;

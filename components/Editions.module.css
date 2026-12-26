@@ -78,7 +78,7 @@
 .choices [data-option="classic"] { --tile: #0e2f26; --art: url("/cards/flowforge.webp"); }
 .choices [data-option="christmas"] { --tile: #76132a; --art: url("/editions/fir.webp"); }
 .choices [data-option="winter"] { --tile: #0f2748; --art: url("/editions/winter/globe.svg"); }
-.choices [data-option="new-year"] { --tile: #101e36; --art: url("/editions/dial.svg"); }
+.choices [data-option="new-year"] { --tile: #15130f; --art: url("/editions/new-year/icon.svg"); }
 .choices [data-option="diwali"] { --tile: #411c2e; --art: url("/editions/diya.webp"); }
 .choices [data-option="holi"] { --tile: #064047; --art: url("/editions/gulal.webp"); }
 .snow {

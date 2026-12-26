@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import { calendar, IST, labels } from "@/data/editions";
+import { looks } from "@/data/looks";
 import { EditionProvider } from "@/components/Editions";
 import Navbar from "@/components/Navbar";
 import ConsoleGreeting from "@/components/ConsoleGreeting";
@@ -47,14 +48,16 @@ const themeInit = `try {
   const day = new Date(Date.now() + ${IST}).toISOString().slice(0, 10);
   let saved;
   try { saved = localStorage.getItem("ab:edition"); } catch {}
-  document.documentElement.dataset.edition = saved !== "auto" && ${JSON.stringify(Object.keys(labels))}.includes(saved)
+  const root = document.documentElement;
+  const edition = root.dataset.edition = saved !== "auto" && ${JSON.stringify(Object.keys(labels))}.includes(saved)
     ? saved : calendar[day] || calendar[day.slice(5)] || "classic";
+  root.toggleAttribute("data-act", ${JSON.stringify(["winter", ...Object.keys(looks)])}.includes(edition));
   // Ask for the first picture of the table at once, and only for this season's.
   if (location.pathname === "/") {
-    const edition = document.documentElement.dataset.edition;
-    const season = edition === "winter" || edition === "christmas" ? edition + "/" : "";
     const size = matchMedia("(max-width: " + (edition === "winter" ? 600 : 430) + "px)").matches ? "narrow" : "wide";
-    document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: "/table/" + season + size + "/flowforge.avif", fetchPriority: "high" }));
+    const first = "/table/" + (${JSON.stringify(["christmas", "winter", ...Object.keys(looks)])}.includes(edition) ? edition + "/" : "") + size + "/flowforge.avif";
+    root.style.setProperty("--first", 'url("' + first + '")');
+    document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: first, fetchPriority: "high" }));
   }
 }`;
 

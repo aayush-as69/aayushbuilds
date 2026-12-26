@@ -1,0 +1,21 @@
+.scene { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
+.behind { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene > i, .near i { position: absolute; }
+
+/* The same box as the wide picture of the table in Collection.module.css. */
+.near { position: relative; z-index: 0; height: 0; pointer-events: none; }
+.near > div { position: absolute; top: calc(var(--card) * -.12); left: calc(50% - var(--card) * 3.1); width: calc(var(--card) * 6.5); height: calc(var(--card) * 2.8); }
+
+.act {
+  display: flex; align-items: center; justify-content: center; gap: 9px; justify-self: center;
+  min-height: 46px; padding: 0 18px 0 14px;
+  border: 1px solid var(--line); border-radius: 24px; background: var(--plate); color: var(--accent); white-space: nowrap;
+  font-size: .98rem; font-weight: 550; cursor: pointer;
+}
+.act svg { width: 22px; height: 22px; }
+.act:hover { border-color: currentColor; }
+@media (scripting: none), (prefers-reduced-motion: reduce) { .act { display: none; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .act svg { transition: rotate 260ms cubic-bezier(.2, .8, .3, 1.4); }
+  .act:hover svg { rotate: -10deg; }
+}

@@ -2,12 +2,13 @@
 // laptop, in public/laptops, with a strip of frames of the laptop opening, a small copy of the screenshot for the
 // gallery, in public/projects/small, the card table with each card in front, in public/table, and the homepage's
 // preview picture for links, in app/opengraph-image.jpg. Run it after changing a screenshot, a card, the mark or the name:
-// node scripts/draw-pictures.mjs [opening] [table] [christmas] [winter] [resume] [preview] [slug ...]
+// node scripts/draw-pictures.mjs [opening] [table] [christmas] [winter] [new-year and the other looks] [resume] [preview] [slug ...]
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { numeral } from "../data/cards.js";
+import { looks } from "../data/looks.js";
 import { projects } from "../data/projects.js";
 import { profile, resumeData } from "../data/site.js";
 import { launchBrowser } from "./launch-browser.mjs";
@@ -21,6 +22,8 @@ const TABLE = {
   wide: { card: 222, sides: [3.1, 3.4, 1, 1.8], detail: 1.35 },
   narrow: { card: 172, sides: [1.22, 1.22, 1, 1.8], detail: 2 },
 };
+// The looks with a button of their own have smaller cards on a phone, so there is more of the table to see.
+const LOOK = { wide: TABLE.wide, narrow: { card: 132, sides: [1.57, 1.57, 1, 1.8], detail: 2.2 } };
 // In winter the globe reaches higher, and there is sky around it instead of plain green.
 const WINTER = {
   wide: { card: 190, sides: [3.1, 3.4, 2, 1.8], detail: 1.35, room: 8.2 },
@@ -139,6 +142,34 @@ async function layWinter({ cards, name }) {
   };
 }
 
+// The table in one of the looks from data/looks.js, at rest, on nothing: the page puts what is behind it there.
+async function layLook({ cards, name, look }) {
+  const [{ Renderer }, { buildScene, compose }, { cardBack, cardFace, signature }, { STEP }, { turnY }, file] = await Promise.all(
+    ["renderer", "scene", "pictures", "objects/cards", "math", `looks/${look}`].map((each) => import(`/lib/clockwork/${each}.js`)),
+  );
+  const canvas = document.createElement("canvas"), renderer = new Renderer(canvas, { look: file.paint, preserveDrawingBuffer: true });
+  const { mesh, groups } = await buildScene(file.pieces);
+  renderer.setMesh(mesh);
+  renderer.check();
+  const faces = await Promise.all(cards.map(async (each) => renderer.picture(await cardFace({ ...each, roman: "Roman" }))));
+  const reverse = renderer.picture(await cardBack(file.back)), engraved = renderer.picture(signature({ name, roman: "Roman" }), renderer.gl.REPEAT);
+  window.drawLook = ({ front, card, sides: [left, right, up, down], detail }) => {
+    const width = Math.round((left + right) * card), height = Math.round((up + down) * card), turn = front * STEP, pixels = 1.2 * detail;
+    const forward = cards.map((_, i) => Number(i === front)), own = file.live({ cards, still: true, small: false, flat: false, play() {} });
+    own.step(1 / 60, { turn, front, forward, spin: 0 });
+    renderer.resize(Math.round(width * pixels), Math.round(height * pixels));
+    // Several pictures, each shifted by part of a pixel, average into one with smooth edges.
+    [[-0.125, -0.375], [0.375, -0.125], [0.125, 0.375], [-0.375, 0.125]].forEach(([x, y], i) => renderer.render(compose(groups, {
+      width, height, pixels, card: { x: left * card + x / pixels, y: up * card + y / pixels, width: card }, fade: [0, 0, 0, 0], ground: [0, 0, 0], faces, reverse, signature: engraved,
+      turn, lean: [0, 0], lift: cards.map(() => 0), forward, values: own.values?.(), parts: file.parts?.(groups, { table: turnY(-turn), turn, forward }),
+    }), i + 1));
+    const small = Object.assign(document.createElement("canvas"), { width: Math.round(width * detail), height: Math.round(height * detail) }), context = small.getContext("2d");
+    context.imageSmoothingQuality = "high";
+    context.drawImage(canvas, 0, 0, small.width, small.height);
+    return small.toDataURL("image/png").split(",")[1];
+  };
+}
+
 // The table at the top of the résumé, twice as fine as it is shown.
 const drawBanner = ({ width, height, card }) => window.shrink(window.drawTable({ width, height, card, fade: [0.42, 0, 0, 0] }), width * 2, "image/jpeg", 0.86);
 
@@ -203,14 +234,28 @@ if (asked("opening")) {
   await save("public/laptops/shut.webp", first);
 }
 const all = projects.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) }));
-if (["table", "christmas", "preview", "resume", "winter"].some(asked)) await page.evaluate(layTable, { name: profile.name, cards: all });
+if (["table", "christmas", "preview", "resume", "winter", ...Object.keys(looks)].some(asked)) await page.evaluate(layTable, { name: profile.name, cards: all });
+// See-through pictures, for the browsers that read AVIF and for the others.
+async function saveBoth(folder, name, drawn, [fine, coarse, width]) {
+  await save(`${folder}/${name}.avif`, (await drawn.avif({ quality: fine, effort: 5 }).toBuffer()).toString("base64"));
+  if (folder.endsWith("wide")) await save(`${folder}/${name}.webp`, (await drawn.resize(width).webp({ quality: coarse, alphaQuality: 60 }).toBuffer()).toString("base64"));
+}
 if (asked("winter")) {
   await page.evaluate(layWinter, { name: profile.name, cards: all });
   for (const [front, { slug }] of projects.entries()) {
     for (const [folder, measures] of Object.entries(WINTER)) {
       const drawn = sharp(Buffer.from(await page.evaluate((put) => window.drawWinter(put), { front, ...measures }), "base64"));
-      await save(`public/table/winter/${folder}/${slug}.avif`, (await drawn.avif({ quality: 36, effort: 7 }).toBuffer()).toString("base64"));
-      if (folder === "wide") await save(`public/table/winter/wide/${slug}.webp`, (await drawn.webp({ quality: 56, alphaQuality: 60 }).toBuffer()).toString("base64"));
+      await saveBoth(`public/table/winter/${folder}`, slug, drawn, [36, 56]);
+    }
+  }
+}
+for (const look of Object.keys(looks).filter(asked)) {
+  await page.evaluate(layLook, { name: profile.name, cards: all, look });
+  for (const [front, { slug }] of projects.entries()) {
+    for (const [folder, measures] of Object.entries(LOOK)) {
+      const drawn = sharp(Buffer.from(await page.evaluate((put) => window.drawLook(put), { front, ...measures }), "base64"));
+      // Hardly any browser needs both the picture and the older kind of file, so those can be smaller.
+      await saveBoth(`public/table/${look}/${folder}`, slug, drawn, [40, 54, 1300]);
     }
   }
 }

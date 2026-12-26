@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useEdition } from "@/components/Editions";
-import { Enamel } from "@/components/SeasonalArt";
+import { EnamelFilter, tintTo, useEdition } from "@/components/Editions";
 import { play } from "@/lib/sound";
 import { useStill } from "@/lib/still";
 import styles from "./Winter.module.css";
@@ -15,7 +14,7 @@ export function WinterSky() {
   if (edition !== "winter") return null;
   return (
     <>
-      <Enamel edition="winter" />
+      <EnamelFilter id="enamel" tint={tintTo("#0f2446")} />
       <canvas key={`air-${still}`} className={styles.sky} data-air aria-hidden="true" />
       <canvas key={`flakes-${still}`} className={styles.sky} data-flakes aria-hidden="true" />
     </>

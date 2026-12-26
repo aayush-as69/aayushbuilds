@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useEdition } from "@/components/Editions";
+import { ActButton, Near } from "@/components/Look";
 import SeasonalArt, { Crystal, NewYear } from "@/components/SeasonalArt";
 import ShakeGlobe from "@/components/Winter";
 import Arrow from "@/components/Arrow";
 import Engraving from "@/components/Engraving";
 import { numeral } from "@/data/cards";
-import { play } from "@/lib/sound";
+import { looks } from "@/data/looks";
+import { learn, play } from "@/lib/sound";
 import { useStill } from "@/lib/still";
 import styles from "./Collection.module.css";
 
@@ -22,7 +24,9 @@ export default function Collection({ cards, signature }) {
   const { edition, snowing } = useEdition();
   const winter = edition === "winter", still = useStill();
   const christmas = edition === "christmas";
-  const folder = winter || christmas ? `/table/${edition}/` : "/table/";
+  const look = looks[edition];
+  const folder = winter || christmas || look ? `/table/${edition}/` : "/table/";
+  const kind = winter || look ? edition : "table"; // each of these is drawn in its own way
   const [active, setActive] = useState(lastActive);
   const [view, setView] = useState("picture");
   const [pictures, setPictures] = useState([lastActive]); // the one on show, after the one it fades in over
@@ -30,8 +34,10 @@ export default function Collection({ cards, signature }) {
   const canvas = useRef(null);
   const surface = useRef(null);
   const front = useRef(null);
+  const over = useRef(null);
   const stage = useRef(null);
   const globe = useRef(null); // what makes it snow in winter, on the live table or on its picture
+  const flat = useRef(null); // what moves around the picture of the table in one of the looks
   const swipe = useRef(null);
   const falling = useRef(snowing), mounted = useRef(false);
   const current = cards[active];
@@ -40,11 +46,12 @@ export default function Collection({ cards, signature }) {
 
   useEffect(() => {
     if (active !== lastActive) {
-      const sound = { christmas: "bell", winter: "glass", "new-year": "tick", diwali: "ping", holi: "swish" }[edition];
+      const sound = { christmas: "bell", winter: "glass" }[edition] ?? looks[edition]?.turn;
       if (sound) play(sound);
     }
     lastActive = active;
     if (stage.current) stage.current.turnTo(active);
+    else if (flat.current) flat.current.turnTo(active);
     else if (mounted.current) globe.current?.flurry?.();
     mounted.current = true;
   }, [active, edition]);
@@ -73,31 +80,43 @@ export default function Collection({ cards, signature }) {
     function place() {
       const card = front.current.getBoundingClientRect(), box = seat.getBoundingClientRect(), middle = card.left + card.width / 2;
       const size = { x: middle - box.left, y: card.top + card.height / 2 - box.top, width: card.width };
-      // Fades out under the words beside it, and under the caption.
-      if (!winter) return { card: size, fade: wide.matches ? [Math.min(0.24, 190 / box.width), 0, 0.1, 0.34] : [0, 0, 0.05, 0.36] };
-      if (beside?.at !== innerWidth) {
+      if (kind !== "table" && beside?.at !== innerWidth) {
         const range = document.createRange(), sky = band.getBoundingClientRect();
         range.selectNodeContents(words);
         beside = {
           at: innerWidth,
           right: wide.matches ? Math.max(...Array.from(range.getClientRects(), (line) => line.right)) + 40 : 10,
-          // The snow is fainter behind anything that is there to be read.
+          // Whatever moves is fainter behind anything that is there to be read.
           quiet: Array.from(band.querySelectorAll("h1, p"), (text) => {
             const { left, top, right, bottom } = text.getBoundingClientRect();
             return [left - sky.left - 6, top - sky.top - 4, right - sky.left + 6, bottom - sky.top + 4];
           }),
         };
       }
+      // Fades out under the words beside it, and under the caption.
+      if (!winter) return { card: size, fade: wide.matches ? [Math.min(0.24, 190 / box.width), 0, 0.1, 0.34] : [0, 0, 0.05, 0.36], quiet: beside?.quiet };
       // The glass takes up the room there is, which the 3D scene wants in its own units.
       const free = Math.min(middle - beside.right, document.documentElement.clientWidth - middle - 10);
       return { card: size, fade: [wide.matches ? Math.min(0.16, 140 / box.width) : 0, 0, 0, 0.3], room: (free / card.width - 0.045) / 0.2254, quiet: beside.quiet };
     }
 
+    // Lets a look turn the table by itself.
+    const onward = (steps) => setActive((was) => (was + steps) % cards.length);
+
+    // The look's own file, with what moves in it. `picture` says that the table itself is only a picture.
+    async function dress(picture) {
+      if (!look) return {};
+      const [file, { createAir }] = await Promise.all([import(`@/lib/clockwork/looks/${kind}.js`), import("@/lib/clockwork/air")]);
+      const small = Math.min(innerWidth, innerHeight) < 600, own = file.live({ cards, still, small, play, onward, flat: picture });
+      learn(file.sounds);
+      return { look: file, own, air: createAir({ own, behind: band.querySelector("[data-behind]"), before: over.current, seat, still, small, flat: picture }) };
+    }
+
     async function open() {
-      const { createStage } = await import("@/lib/clockwork/stage");
+      const [{ createStage }, dressed] = await Promise.all([import("@/lib/clockwork/stage"), dress(false)]);
       if (left) return;
       const made = await createStage({
-        canvas: night ?? seat, seat, winter, snowing: falling.current, surface: surface.current, front: () => lastActive, still, greet: !greeted, place,
+        ...dressed, canvas: night ?? seat, seat, winter, snowing: falling.current, surface: surface.current, front: () => lastActive, still, greet: !greeted, place,
         cards: cards.map(({ slug, name }, index) => ({ slug, name, numeral: numeral(index + 1) })),
         name: signature,
         roman: getComputedStyle(document.documentElement).getPropertyValue("--font-card"),
@@ -114,13 +133,18 @@ export default function Collection({ cards, signature }) {
       setView("table");
     }
 
-    // Without 3D graphics the picture simply stays. In winter it still snows on it.
-    async function snowOnly() {
-      if (!winter || left) return;
+    // Without 3D graphics the picture simply stays. What is around it still moves, and in winter it snows on it.
+    async function picture() {
+      if (left || kind === "table") return;
+      if (look) {
+        const [{ createFlat }, { own, air }] = await Promise.all([import("@/lib/clockwork/flat"), dress(true)]);
+        if (!left) flat.current = createFlat({ own, air, seat, surface: surface.current, place, front: () => lastActive });
+        return;
+      }
       const { createPlain } = await import("@/lib/clockwork/winter/plain");
       if (!left) globe.current = createPlain({ canvas: band.querySelector("[data-flakes]"), seat, place, still, front: () => lastActive, snowing: falling.current });
     }
-    const tryOpening = () => { open().catch(snowOnly).catch(() => {}); };
+    const tryOpening = () => { open().catch(picture).catch(() => {}); };
     const start = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
     const waiting = start(tryOpening, { timeout: 1500 });
     const drawn = night ?? seat;
@@ -131,15 +155,16 @@ export default function Collection({ cards, signature }) {
       drawn.removeEventListener("webglcontextrestored", tryOpening);
       stage.current?.stop();
       globe.current?.stop?.();
-      stage.current = globe.current = null;
+      flat.current?.stop();
+      stage.current = globe.current = flat.current = null;
       setView("picture");
     };
-  }, [cards, signature, winter, still]);
+  }, [cards, signature, winter, look, kind, still]);
 
   const turn = (steps) => setActive((active + steps + cards.length) % cards.length);
 
   // The picture can be turned as well, by a swipe or by a click beside the front card. The live table does this itself.
-  const picture = {
+  const swiping = {
     onPointerDown({ button, clientX: x, clientY: y }) { swipe.current = stage.current || button ? null : { x, y }; },
     onPointerUp({ clientX, clientY }) {
       const from = swipe.current;
@@ -166,7 +191,8 @@ export default function Collection({ cards, signature }) {
   const words = <p aria-live="polite"><Link href={`/projects/${current.slug}`}>{current.name}</Link> <span>{current.tagline}</span></p>;
   return (
     <section className={styles.collection} data-view={view} aria-label="Project cards">
-      <div ref={drawings} className={styles.pictures} data-winter={winter || undefined} data-christmas={christmas || undefined} aria-hidden="true">
+      {look && <Near key={edition} />}
+      <div ref={drawings} className={styles.pictures} data-winter={winter || undefined} data-christmas={christmas || undefined} data-look={look ? edition : undefined} aria-hidden="true">
         {pictures.map((index) => {
           const { slug } = cards[index];
           return (
@@ -180,9 +206,10 @@ export default function Collection({ cards, signature }) {
         })}
       </div>
       {/* A canvas that was drawn on once can't be started again, so every new beginning gets a new one. */}
-      <canvas key={`${winter ? "seat" : "table"}-${still}`} ref={canvas} className={styles.canvas} aria-hidden="true" />
+      <canvas key={`${kind}-${still}`} ref={canvas} className={styles.canvas} aria-hidden="true" />
+      {look && <canvas key={`over-${edition}`} ref={over} className={styles.over} aria-hidden="true" />}
       <div className={styles.tray}>
-        <div ref={surface} className={styles.surface} {...picture}>
+        <div ref={surface} className={styles.surface} {...swiping}>
           {christmas && <Crystal stage={stage} view={view} />}
           <SeasonalArt edition={edition} active={active} />
           {/* Unseen, but it marks the front card's place, and it's what travels to the next page. */}
@@ -194,11 +221,13 @@ export default function Collection({ cards, signature }) {
         </div>
         <div className={styles.caption}>
           <button type="button" className={styles.arrow} aria-label="Previous project" onClick={() => turn(-1)}><Arrow direction="left" /></button>
-          {winter ? <ShakeGlobe globe={globe} /> : words}
+          {winter && <ShakeGlobe globe={globe} />}
+          {look && <ActButton look={look} onPress={() => (stage.current ?? flat.current)?.act()} />}
+          {!winter && !look && words}
           <button type="button" className={styles.arrow} aria-label="Next project" onClick={() => turn(1)}><Arrow direction="right" /></button>
-          {winter && words}
+          {(winter || look) && words}
         </div>
-        {edition === "new-year" && <NewYear active={active} />}
+        {edition === "new-year" && <NewYear />}
       </div>
     </section>
   );

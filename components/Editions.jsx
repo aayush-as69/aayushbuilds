@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { choiceOf, editionAt, labels, untilMidnight } from "@/data/editions";
+import { looks } from "@/data/looks";
 import { play } from "@/lib/sound";
 import styles from "./Editions.module.css";
 
@@ -22,6 +23,10 @@ export function EnamelFilter({ id, tint: [r, g, b] }) {
   );
 }
 
+// The tint that turns the green of the laptops' tiles, #0e2f26, into another colour.
+const GREEN = [0x0e, 0x2f, 0x26];
+export const tintTo = (colour) => GREEN.map((part, i) => (parseInt(colour.slice(1 + i * 2, 3 + i * 2), 16) - part) / (GREEN[1] - GREEN[0]));
+
 export function EditionProvider({ children }) {
   const [settings, setSettings] = useState({ choice: "auto", edition: "classic", today: "classic" });
   const [snowing, setSnowing] = useState(true);
@@ -31,6 +36,8 @@ export function EditionProvider({ children }) {
     current.current = choice;
     const now = Date.now(), edition = editionAt(now, choice);
     document.documentElement.dataset.edition = edition;
+    // Winter and the looks in data/looks.js have a button of their own under the cards.
+    document.documentElement.toggleAttribute("data-act", edition === "winter" || edition in looks);
     setSettings({ choice, edition, today: editionAt(now) });
   }
 
